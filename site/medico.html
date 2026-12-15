@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMNO · Painel do Consultório Médico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body { background: #f0f4f6; font-family: var(--sans); color: #16242a; margin: 0; padding-bottom: 3rem; }
+  .topo-med { background: #0f4c5c; color: #fff; padding: 0.85rem 0; box-shadow: 0 4px 14px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+  .topo-med .container { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .topo-med h1 { color: #fff; font-size: 1.25rem; font-family: var(--serif); margin: 0; }
+  
+  .card-medico-topo { background: #fff; border-radius: 16px; padding: 1.2rem 1.6rem; border: 1px solid var(--borda); margin: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .consultorio-seletor { display: flex; align-items: center; gap: 0.8rem; }
+  .consultorio-seletor select { font: inherit; padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid var(--borda); font-weight: 700; }
+
+  .grid-consultorio { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem; }
+  @media(max-width: 900px) { .grid-consultorio { grid-template-columns: 1fr; } }
+
+  .painel-box { background: #fff; border-radius: 18px; border: 1px solid var(--borda); padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+  .painel-box h2 { font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.6rem; }
+
+  .item-paciente { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 0.8rem; cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
+  .item-paciente:hover { transform: translateY(-2px); border-color: var(--azul); }
+  .item-paciente.selecionado { border-color: var(--azul); background: #f0fdfa; box-shadow: 0 4px 12px rgba(15,76,92,0.1); }
+  .item-paciente-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+
+  .box-atendimento-atual { background: #fff; border-radius: 18px; border: 2px solid var(--azul); padding: 1.8rem; }
+  .badge-chamada { background: #f59e0b; color: #000; font-weight: 800; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; text-transform: uppercase; }
+</style>
+</head>
+<body>
+
+<header class="topo-med">
+  <div class="container">
+    <div style="display:flex;align-items:center;gap:0.7rem">
+      <h1>Hospital e Maternidade Nova Olímpia</h1>
+      <span class="tag" style="background:#e8736a;color:#fff">MÓDULO DO CONSULTÓRIO</span>
+    </div>
+    <div>
+      <a href="tv.html" target="_blank" style="color:#fff;font-size:0.88rem;margin-right:1rem;text-decoration:none">📺 Ver TV Sala de Espera</a>
+      <a href="painel.html" target="_blank" style="color:#fff;font-size:0.88rem;text-decoration:none">📋 Painel Recepção</a>
+    </div>
+  </div>
+</header>
+
+<main class="container" style="margin-top:1.2rem">
+  
+  <!-- BARRA DE SELEÇÃO DO MÉDICO E CONSULTÓRIO -->
+  <div class="card-medico-topo">
+    <div class="consultorio-seletor">
+      <label><b>Profissional Atendente:</b></label>
+      <select id="sel-medico">
+        <option value="">Dr. Carlos Silva da Cruz (Clínica / Ginecologia)</option>
+        <option value="Dr. Dean Oliveira Souto">Dr. Dean Oliveira Souto (Ginecologia/Obstetrícia)</option>
+        <option value="Dra. Dilvana Achaval">Dra. Dilvana Achaval (Pediatria)</option>
+        <option value="Dra. Monaline Medeiros">Dra. Monaline Medeiros (Cardiologia)</option>
+        <option value="Dr. Fidencio Campos Junior">Dr. Fidencio Campos Junior (Cirurgia Geral)</option>
+        <option value="Dr. Vinícius de Freitas Salmazo">Dr. Vinícius de Freitas Salmazo (Ortopedia)</option>
+      </select>
+    </div>
+    <div class="consultorio-seletor">
+      <label><b>Local / Consultório:</b></label>
+      <select id="sel-consultorio">
+        <option value="Consultório 01">Consultório 01</option>
+        <option value="Consultório 02" selected>Consultório 02</option>
+        <option value="Consultório 03">Consultório 03</option>
+        <option value="Sala de Ultrassom">Sala de Ultrassom</option>
+        <option value="Sala de Pré-Parto">Sala de Pré-Parto</option>
+        <option value="Pronto Atendimento">Pronto Atendimento</option>
+      </select>
+      <input type="date" id="sel-data" style="padding:0.45rem 0.8rem;border-radius:8px;border:1px solid var(--borda)">
+      <button class="btn btn-azul btn-sm" onclick="carregarAgenda()">Atualizar</button>
+    </div>
+  </div>
+
+  <div class="grid-consultorio">
+    
+    <!-- COLUNA 1: FILA DE PACIENTES DO DIA -->
+    <section class="painel-box">
+      <h2>Fila de Atendimento do Dia</h2>
+      <div id="lista-fila-medico">
+        <p style="color:var(--suave)">Carregando pacientes...</p>
+      </div>
+    </section>
+
+    <!-- COLUNA 2: FICHA DO PACIENTE SELECIONADO & ATENDIMENTO -->
+    <section class="painel-box box-atendimento-atual" id="box-atendimento">
+      <h2>Atendimento Clínico</h2>
+      <div id="conteudo-atendimento">
+        <p style="color:var(--suave);text-align:center;padding:3rem 0">
+          Selecione um paciente na lista ao lado para iniciar a consulta ou chamar na TV da sala de espera.
+        </p>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<script src="assets/config.js"></script>
+<script src="assets/agendamento.js"></script>
+<script>
+const C = window.HMNO, A = window.Agendamento;
+let pacientes = [];
+let pacienteAtual = null;
+
+document.getElementById("sel-data").value = new Date().toISOString().slice(0, 10);
+
+async function carregarAgenda() {
+  const data = document.getElementById("sel-data").value;
+  const medico = document.getElementById("sel-medico").value;
+  try {
+    const url = `/api/medico/agenda?data=${data}&medicoNome=${encodeURIComponent(medico)}`;
+    const r = await fetch(url, { headers: { Authorization: "Bearer hmno-segredo-recepcao-2026" } });
+    if (r.ok) {
+      pacientes = await r.json();
+      renderizarFila();
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function renderizarFila() {
+  const div = document.getElementById("lista-fila-medico");
+  if (!pacientes.length) {
+    div.innerHTML = `<p style="color:var(--suave);text-align:center;padding:2rem">Nenhum agendamento para esta data.</p>`;
+    return;
+  }
+
+  div.innerHTML = pacientes.map(p => {
+    const isSel = pacienteAtual && pacienteAtual.id === p.id;
+    const badgeSt = p.status === "aguardando" ? `<span class="badge-chamada">🛋️ Na Recepção</span>` : `<span class="tag">${p.status}</span>`;
+    return `
+      <div class="item-paciente ${isSel ? "selecionado" : ""}" onclick="selecionarPaciente('${p.id}')">
+        <div class="item-paciente-topo">
+          <b style="font-size:1.05rem;color:var(--azul)">${A.esc(p.nome)}</b>
+          ${badgeSt}
+        </div>
+        <div style="font-size:0.85rem;color:var(--suave)">
+          ⏰ <b>${p.hora}</b> · ${A.esc(p.especialidadeNome)} · ${A.esc(p.convenio || "Particular")}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function selecionarPaciente(id) {
+  pacienteAtual = pacientes.find(p => p.id === id);
+  renderizarFila();
+  if (!pacienteAtual) return;
+
+  const p = pacienteAtual;
+  document.getElementById("conteudo-atendimento").innerHTML = `
+    <div style="background:#f8fafc;padding:1.2rem;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:1.2rem">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <h3 style="font-size:1.35rem;margin:0;color:var(--azul)">${A.esc(p.nome)}</h3>
+          <small style="color:var(--suave)">Nascimento: ${p.nascimento ? A.dataBR(p.nascimento) : "Não informado"} · Telefone: ${A.esc(p.telefone)}</small>
+        </div>
+        <span class="tag" style="background:var(--azul);color:#fff">${A.esc(p.convenio || "Particular")}</span>
+      </div>
+      <div style="margin-top:0.8rem;font-size:0.9rem">
+        <b>Especialidade:</b> ${A.esc(p.especialidadeNome)} · <b>Horário:</b> ${p.hora} · <b>Protocolo:</b> ${p.protocolo}
+      </div>
+      ${p.obs ? `<div style="margin-top:0.6rem;background:#fff8db;padding:0.6rem 0.8rem;border-radius:8px;font-size:0.85rem">📝 <b>Observação da Recepção:</b> ${A.esc(p.obs)}</div>` : ""}
+    </div>
+
+    <!-- BOTÃO DE CHAMADA NA TV DA SALA DE ESPERA -->
+    <div style="display:flex;gap:0.8rem;margin-bottom:1.5rem;flex-wrap:wrap">
+      <button class="btn btn-coral" style="flex:1;justify-content:center;padding:0.8rem" onclick="chamarNaTv('${p.id}')">
+        🔔 Chamar Paciente na TV da Sala de Espera
+      </button>
+      <button class="btn btn-linha" style="padding:0.8rem" onclick="iniciarConsulta('${p.id}')">
+        🩺 Iniciar Consulta
+      </button>
+    </div>
+
+    <!-- ANOTAÇÕES DE EVOLUÇÃO MÉDICA -->
+    <div class="campo" style="margin-bottom:1rem">
+      <label for="evolucao-txt"><b>Anotações Clínicas & Evolução do Atendimento:</b></label>
+      <textarea id="evolucao-txt" rows="6" style="width:100%;padding:0.8rem;border-radius:12px;border:1px solid var(--borda);font:inherit" placeholder="Descreva queixas, hipótese diagnóstica, prescrições e conduta médica...">${A.esc(p.evolucaoMedica || "")}</textarea>
+    </div>
+
+    <div style="display:flex;gap:0.8rem;justify-content:flex-end">
+      <button class="btn btn-azul btn-sm" onclick="salvarEvolucao('${p.id}', false)">Salvar Rascunho</button>
+      <button class="btn btn-azul btn-sm" style="background:#15803d" onclick="salvarEvolucao('${p.id}', true)">🏁 Concluir Atendimento</button>
+    </div>
+  `;
+}
+
+async function chamarNaTv(id) {
+  const p = pacientes.find(x => x.id === id);
+  if (!p) return;
+  const consultorio = document.getElementById("sel-consultorio").value;
+  const medico = document.getElementById("sel-medico").value || "Dr. Carlos Silva da Cruz";
+
+  try {
+    const r = await fetch("/api/painel/chamar-paciente", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+      body: JSON.stringify({
+        agendamentoId: p.id,
+        pacienteNome: p.nome,
+        consultorio: consultorio,
+        medicoNome: medico
+      })
+    });
+    if (r.ok) {
+      alert(`🔔 Paciente ${p.nome} chamado com sucesso na TV da sala de espera para o ${consultorio}!`);
+      carregarAgenda();
+    }
+  } catch (e) {
+    alert("Erro ao chamar na TV: " + e.message);
+  }
+}
+
+async function iniciarConsulta(id) {
+  await fetch(`/api/agendamentos/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+    body: JSON.stringify({ status: "em_atendimento" })
+  });
+  carregarAgenda();
+}
+
+async function salvarEvolucao(id, finalizar) {
+  const txt = document.getElementById("evolucao-txt").value.trim();
+  const r = await fetch(`/api/medico/evoluir/${id}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+    body: JSON.stringify({ evolucao: txt, finalizar })
+  });
+  if (r.ok) {
+    alert(finalizar ? "Atendimento finalizado com sucesso!" : "Evolução clínica gravada.");
+    carregarAgenda();
+  }
+}
+
+carregarAgenda();
+</script>
+</body>
+</html>

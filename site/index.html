@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital e Maternidade Nova Olímpia | Pronto Atendimento 24h & Maternidade · MT</title>
+<meta name="description" content="Hospital e Maternidade Nova Olímpia: pronto atendimento 24h pelo SUS e particular, maternidade, centro cirúrgico, corpo clínico especializado, exames de imagem e laboratório. Agende pelo site ou WhatsApp.">
+<meta name="theme-color" content="#0f4c5c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<meta property="og:title" content="Hospital e Maternidade Nova Olímpia · MT">
+<meta property="og:description" content="Cuidado de perto, do primeiro choro a toda a vida. Pronto atendimento 24h, maternidade e especialidades em Nova Olímpia.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Hospital",
+  "name": "Hospital e Maternidade Nova Olímpia",
+  "legalName": "Hospital e Maternidade de Nova Olímpia Ltda",
+  "identifier": "CNES 2472716",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Rua Minas Gerais, 831 - Jardim Shangri-lá",
+    "addressLocality": "Nova Olímpia",
+    "addressRegion": "MT",
+    "postalCode": "78370-000",
+    "addressCountry": "BR"
+  },
+  "telephone": "+55-65-3332-1191",
+  "openingHours": "Mo-Su 00:00-23:59",
+  "medicalSpecialty": [
+    "Obstetric", "Gynecologic", "Pediatric", "Cardiovascular",
+    "Surgical", "Orthopedic", "Radiography", "Emergency"
+  ],
+  "email": "hospitalnovaolimpia@tganet.com"
+}
+</script>
+<style>
+.linha-tempo{list-style:none;position:relative;display:grid;gap:1.2rem;max-width:840px}
+.linha-tempo::before{content:"";position:absolute;left:52px;top:8px;bottom:8px;width:3px;background:var(--borda);border-radius:3px}
+.linha-tempo li{display:grid;grid-template-columns:106px 1fr;gap:1rem;align-items:start;position:relative}
+.linha-tempo li>b{font-family:var(--serif);font-size:1.15rem;color:#fff;background:var(--azul);border-radius:999px;padding:.35rem 0;text-align:center;position:relative;z-index:1}
+.linha-tempo li:last-child>b{background:var(--coral)}
+.linha-tempo li>div{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:1.1rem 1.3rem}
+.linha-tempo h3{font-size:1.15rem;margin-bottom:.3rem}
+.linha-tempo p{color:var(--suave);font-size:.95rem}
+@media(max-width:560px){.linha-tempo li{grid-template-columns:1fr}.linha-tempo::before{display:none}.linha-tempo li>b{width:90px}}
+</style>
+</head>
+<body>
+
+<!-- BARRA DE ACESSO RÁPIDO AOS SISTEMAS HOSPITALARES -->
+<aside class="top-bar-portais" aria-label="Acesso aos Portais do Hospital">
+  <div class="container">
+    <div style="display:flex;align-items:center;gap:.6rem">
+      <span class="top-bar-badge">HMNO DIGITAL</span>
+      <span>Nova Olímpia · MT · CNES 2472716</span>
+    </div>
+    <div class="top-bar-links">
+      <a href="app.html">📱 App do Paciente</a>
+      <a href="painel.html">📋 Recepção</a>
+      <a href="tv.html" target="_blank">📺 TV Sala de Espera</a>
+      <a href="medico.html">🩺 Consultório</a>
+      <a href="admin.html">⚙️ Gestão & CMS</a>
+    </div>
+  </div>
+</aside>
+
+<!-- FAIXA DE URGÊNCIA & PRONTO ATENDIMENTO 24H -->
+<div class="alerta">
+  🚑 <strong>Pronto Atendimento 24 Horas</strong> · Portas abertas todos os dias. Em emergências graves, venha direto ao hospital ou ligue <strong>192 (SAMU)</strong>.
+</div>
+
+<!-- BANNER DINÂMICO DE COMUNICADOS / CAMPANHAS (CARREGADO VIA CMS) -->
+<div id="banner-campanha" class="banner-campanha">
+  <div class="container">
+    <div style="display:flex;align-items:center;gap:.7rem">
+      <span style="font-size:1.2rem">📢</span>
+      <div>
+        <b id="comunicado-titulo">Campanha de Saúde em Destaque</b>:
+        <span id="comunicado-texto">Carregando comunicado oficial do hospital...</span>
+      </div>
+    </div>
+    <button class="btn btn-linha btn-sm" style="border-color:#78350f;color:#78350f;background:#fff" onclick="document.getElementById('banner-campanha').style.display='none'">Fechar aviso</button>
+  </div>
+</div>
+
+<!-- CABEÇALHO PRINCIPAL -->
+<header class="topo">
+  <div class="container">
+    <a href="#inicio" class="marca" aria-label="Hospital e Maternidade Nova Olímpia - Início">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#0f4c5c"/><path d="M24 36s-11-6.6-11-14.2A6.2 6.2 0 0 1 24 18a6.2 6.2 0 0 1 11 3.8C35 29.4 24 36 24 36z" fill="#e8736a"/><circle cx="24" cy="24.5" r="3.6" fill="#fbf7f2"/></svg>
+      <div>
+        <b>Hospital e Maternidade</b>
+        <small>Nova Olímpia · MT</small>
+      </div>
+    </a>
+    <nav class="menu" id="menu">
+      <a href="#sobre">O Hospital</a>
+      <a href="#especialidades">Especialidades</a>
+      <a href="#corpo-clinico">Corpo Clínico</a>
+      <a href="#maternidade">Maternidade</a>
+      <a href="#triagem">Pronto Socorro</a>
+      <a href="#visitas">Orientações</a>
+      <a href="#contato">Contato</a>
+      <button class="btn btn-coral btn-sm" data-abrir-agenda>📅 Agendar</button>
+    </nav>
+    <button class="hamb" aria-label="Abrir menu" onclick="document.getElementById('menu').classList.toggle('aberto')">☰</button>
+  </div>
+</header>
+
+<main id="inicio">
+
+<!-- HERO PRINCIPAL -->
+<section class="hero">
+  <div class="container">
+    <div>
+      <div class="hero-tag">
+        <span>🏥</span> Fundado em 1984 · 40+ Anos cuidando da nossa comunidade
+      </div>
+      <h1>Cuidado de perto, <em>do primeiro choro</em> a toda a vida.</h1>
+      <p class="lead">Pronto atendimento 24 horas, maternidade humanizada, centro cirúrgico e consultas especializadas pelo <b>SUS, Convênios e Particular</b> em Nova Olímpia e região.</p>
+      
+      <div class="acoes">
+        <button class="btn btn-coral" data-abrir-agenda>📅 Agendar Consulta ou Exame</button>
+        <a class="btn btn-linha" href="#maternidade">🤰 Conheça a Maternidade</a>
+        <a class="btn btn-whats" target="_blank" rel="noopener" data-whats>💬 WhatsApp Recepção</a>
+      </div>
+
+      <div class="numeros">
+        <div><b>1984</b><small>Fundado em</small></div>
+        <div><b>24h</b><small>Portas Abertas</small></div>
+        <div><b>SUS</b><small>& Particular</small></div>
+        <div><b>15+</b><small>Especialidades</small></div>
+      </div>
+    </div>
+
+    <!-- CARD LATERAL DO HERO: ACESSO IMEDIATO & BUSCA DE PACIENTE -->
+    <div class="hero-card">
+      <h3>Central de Atendimento HMNO</h3>
+      <ul>
+        <li><span>🚑</span><div><b>Pronto Atendimento 24h</b><br>Plantão médico e estabilização de urgência.</div></li>
+        <li><span>🤰</span><div><b>Maternidade & Pré-Natal</b><br>Parto humanizado com acompanhante garantido.</div></li>
+        <li><span>📅</span><div><b>Agendamento Digital</b><br>Marque sua consulta em menos de 1 minuto.</div></li>
+        <li><span>📞</span><div><b>Recepção Telefônica</b><br><span data-tel></span></div></li>
+      </ul>
+
+      <!-- CONSULTA RÁPIDA DE PROTOCOLO -->
+      <div class="hero-card-busca">
+        <label for="input-hero-busca">🔍 Já tem agendamento? Consulte o status:</label>
+        <div>
+          <input type="text" id="input-hero-busca" placeholder="Digite seu telefone ou protocolo...">
+          <button class="btn btn-coral btn-sm" onclick="consultarPacienteHero()">Consultar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GUIA DE TRIAGEM E CLASSIFICAÇÃO DE RISCO (QUANDO PROCURAR O HOSPITAL) -->
+<section id="triagem" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Pronto Socorro & Triagem</span>
+      <h2>Quando procurar o hospital?</h2>
+      <p>Entenda a classificação do atendimento para ser acolhido com agilidade e segurança.</p>
+    </div>
+    <div class="grid-triagem">
+      <div class="card-triagem emergencia">
+        <div class="triagem-topo">
+          <span style="font-size:1.8rem">🚨</span>
+          <div>
+            <span class="triagem-tag">Emergência · Imediato</span>
+            <h3 style="font-size:1.15rem;margin-top:.2rem">Risco Grave à Vida</h3>
+          </div>
+        </div>
+        <p style="font-size:.9rem;color:var(--suave)">Dores intensas no peito, falta de ar severa, convulsões, suspeita de AVC, hemorragias volumosas ou acidentes com fraturas expostas.</p>
+        <div style="margin-top:1rem;font-weight:800;font-size:.9rem;color:#991b1b">➔ Venha direto ao pronto atendimento 24h ou ligue 192 (SAMU).</div>
+      </div>
+
+      <div class="card-triagem urgencia">
+        <div class="triagem-topo">
+          <span style="font-size:1.8rem">⚠️</span>
+          <div>
+            <span class="triagem-tag">Urgência · Prioritário</span>
+            <h3 style="font-size:1.15rem;margin-top:.2rem">Atendimento Rápido</h3>
+          </div>
+        </div>
+        <p style="font-size:.9rem;color:var(--suave)">Febre alta persistente, cortes com necessidade de sutura, cólica renal aguda, quedas e contusões fortes ou trabalho de parto inicial.</p>
+        <div style="margin-top:1rem;font-weight:800;font-size:.9rem;color:#92400e">➔ Avaliação médica no pronto atendimento 24 horas.</div>
+      </div>
+
+      <div class="card-triagem eletivo">
+        <div class="triagem-topo">
+          <span style="font-size:1.8rem">🩺</span>
+          <div>
+            <span class="triagem-tag">Eletivo · Com Agendamento</span>
+            <h3 style="font-size:1.15rem;margin-top:.2rem">Consultas & Exames</h3>
+          </div>
+        </div>
+        <p style="font-size:.9rem;color:var(--suave)">Consultas com especialistas, pré-natal de rotina, renovação de receitas contínuas, ultrassonografia e exames laboratoriais preventivos.</p>
+        <div style="margin-top:1rem;font-weight:800;font-size:.9rem;color:#065f46">➔ Agende online pelo site ou app sem filas no balcão.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE O HOSPITAL & ESTRUTURA -->
+<section id="sobre">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Estrutura e Recursos</span>
+      <h2>Referência hospitalar perto de casa</h2>
+      <p>Hospital geral registrado no Cadastro Nacional de Estabelecimentos de Saúde (CNES <span data-cnes></span>), atendendo pelo SUS e de forma particular/convênios para que Nova Olímpia não precise viajar para cidades distantes.</p>
+    </div>
+    <div class="grid g4">
+      <div class="card"><div class="ic">🚑</div><h3>Pronto Atendimento</h3><p>Plantão 24 horas ininterrupto com sala de estabilização e leitos de observação.</p></div>
+      <div class="card"><div class="ic">🛏️</div><h3>Internação Humanizada</h3><p>Alas clínica, cirúrgica e obstétrica, farmácia própria e hotelaria acolhedora.</p></div>
+      <div class="card"><div class="ic">🏥</div><h3>Centro Cirúrgico</h3><p>Duas salas cirúrgicas completas, sala de recuperação pós-anestésica e sala de gesso.</p></div>
+      <div class="card"><div class="ic">👶</div><h3>Maternidade & Berçário</h3><p>Sala de pré-parto, parto normal, berço aquecido, fototerapia e incubadora neonatal.</p></div>
+    </div>
+    <div class="grid g3" style="margin-top:1.3rem">
+      <div class="card"><h3>Missão</h3><p>Oferecer assistência hospitalar segura, humana, resolutiva e acolhedora para todas as famílias da nossa região.</p></div>
+      <div class="card"><h3>Visão</h3><p>Ser o modelo regional em cuidado materno-infantil e excelência médica de proximidade.</p></div>
+      <div class="card"><h3>Valores</h3><p>Acolhimento, respeito à vida, ética médica, segurança do paciente e compromisso com a comunidade.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- BUSCA E CATÁLOGO DE ESPECIALIDADES E EXAMES -->
+<section id="especialidades" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Cuidado Completo</span>
+      <h2>Especialidades Médicas e Exames</h2>
+      <p>Localize a especialidade ou exame desejado e faça seu agendamento em poucos segundos.</p>
+    </div>
+
+    <!-- BARRA INTERATIVA DE BUSCA E FILTROS -->
+    <div class="busca-container">
+      <div class="busca-input-wrap">
+        <span class="icone-lupa">🔍</span>
+        <input type="text" id="campo-busca-esp" placeholder="Buscar por especialidade ou exame (ex: Ultrassom, Pediatria, Cardiologia, Preventivo...)" oninput="filtrarEspecialidades()">
+      </div>
+      <div class="pills-filtro">
+        <button class="pill-btn ativo" onclick="selecionarFiltro('todos', this)">Todos</button>
+        <button class="pill-btn" onclick="selecionarFiltro('consulta', this)">🩺 Consultas Médicas</button>
+        <button class="pill-btn" onclick="selecionarFiltro('exame', this)">🔬 Exames & Diagnóstico</button>
+        <button class="pill-btn" onclick="selecionarFiltro('maternidade', this)">🤰 Maternidade & Pré-Natal</button>
+      </div>
+    </div>
+
+    <!-- GRADE DE ESPECIALIDADES / EXAMES -->
+    <div class="grid g3" id="grade-especialidades">
+      <p style="color:var(--suave)">Carregando especialidades...</p>
+    </div>
+
+    <!-- CONVÊNIOS E PLANOS ACEITOS -->
+    <div style="margin-top:3.5rem;background:#fff;border-radius:24px;padding:2rem;border:1px solid var(--borda)">
+      <h3 style="font-size:1.3rem;margin-bottom:.5rem">Convênios e Formas de Atendimento Aceitas</h3>
+      <p style="color:var(--suave);font-size:.95rem">Atendimento integral pelo SUS (com encaminhamento da rede básica para eletivos), Particular com tabela social acessível e convênios credenciados:</p>
+      <div class="convenios-wrap" id="lista-convenios">
+        <span class="convenio-badge">🏛️ SUS (Sistema Único de Saúde)</span>
+        <span class="convenio-badge">💳 Particular (Cartão / Pix / Espécie)</span>
+        <span class="convenio-badge">🏥 Univida Santa Cruz</span>
+        <span class="convenio-badge">🛡️ Pax Vida Nova Olímpia</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CORPO CLÍNICO EM DESTAQUE -->
+<section id="corpo-clinico">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Equipe Médica</span>
+      <h2>Nosso Corpo Clínico</h2>
+      <p>Profissionais experientes, dedicados ao cuidado ético e humanizado da nossa população.</p>
+    </div>
+    <div class="grid g3" id="grade-corpo-clinico">
+      <p style="color:var(--suave)">Carregando corpo clínico...</p>
+    </div>
+  </div>
+</section>
+
+<!-- MATERNIDADE NOVA OLÍMPIA -->
+<section id="maternidade" class="alt">
+  <div class="container mat">
+    <div class="mat-visual" aria-hidden="true">
+      <svg viewBox="0 0 200 200"><circle cx="100" cy="62" r="26" fill="#fbf7f2"/><path d="M52 170c0-40 22-70 48-70s48 30 48 70z" fill="#fbf7f2"/><circle cx="112" cy="128" r="22" fill="#0f4c5c"/><circle cx="112" cy="120" r="9" fill="#f4a49a"/></svg>
+    </div>
+    <div>
+      <span class="eyebrow">Centro Materno-Infantil</span>
+      <h2>Sua gestação, acompanhada do início ao colo</h2>
+      <p style="color:var(--suave);margin-top:.8rem">Ginecologia, obstetrícia, anestesiologia e enfermagem especializada ao lado da mãe e do bebê durante toda a jornada.</p>
+      <div class="passos">
+        <div class="passo"><b class="n">1</b><div><b>Pré-natal Humanizado</b><p>Consultas regulares com exames laboratoriais e ultrassonografias obstétricas.</p></div></div>
+        <div class="passo"><b class="n">2</b><div><b>Visita e Plano de Parto</b><p>Conheça as instalações com antecedência e expresse suas preferências de parto.</p></div></div>
+        <div class="passo"><b class="n">3</b><div><b>Parto Seguro com Acompanhante</b><p>Parto normal ou cesariana indicada, com acompanhante de livre escolha garantido por lei.</p></div></div>
+        <div class="passo"><b class="n">4</b><div><b>Apoio Pós-Parto & Amamentação</b><p>Alojamento conjunto, incentivo ao aleitamento materno e primeiros testes neonatais.</p></div></div>
+      </div>
+      <button class="btn btn-coral" style="margin-top:1.5rem" data-abrir-agenda="go">🤰 Agendar Consulta de Pré-Natal</button>
+    </div>
+  </div>
+</section>
+
+<!-- MALA DA MATERNIDADE INTERATIVA -->
+<section>
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Preparativos do Parto</span>
+      <h2>Mala da Maternidade Interativa</h2>
+      <p>Marque os itens que você já separou para a internação. O checklist fica salvo no seu telefone para consultar quando quiser.</p>
+      <div class="progresso-mala"><div class="progresso-barra" id="barra-mala"></div></div>
+      <small style="color:var(--suave);font-weight:700" id="contador-mala">0 de 12 itens separados (0%)</small>
+    </div>
+    <div class="checklist-interativo" id="checklist-maternidade"></div>
+  </div>
+</section>
+
+<!-- HISTÓRIA DE 40 ANOS -->
+<section id="historia" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Nossa Trajetória</span>
+      <h2>Mais de 40 anos crescendo junto com Nova Olímpia</h2>
+      <p>O hospital nasceu antes mesmo da emancipação política do município, quando a região ainda era distrito de Barra do Bugres.</p>
+    </div>
+    <ol class="linha-tempo">
+      <li><b>1964</b><div><h3>Criação do Distrito</h3><p>A Lei Estadual nº 2.153 cria o distrito de Nova Olímpia. Chegada das primeiras famílias migrantes que dão nome à cidade.</p></div></li>
+      <li><b>1982</b><div><h3>Primeiro Registro Hospitalar</h3><p>Registro do primeiro núcleo de atendimento hospitalar sob a comarca de Barra do Bugres.</p></div></li>
+      <li><b>1984</b><div><h3>Fundação da Empresa Atual</h3><p>Em 15 de maio de 1984 é fundada a Hospital e Maternidade de Nova Olímpia Ltda, que responde pela instituição até hoje.</p></div></li>
+      <li><b>1986</b><div><h3>Emancipação do Município</h3><p>A Lei Estadual nº 4.996 emancipa Nova Olímpia. O hospital consolida-se como o centro cirúrgico e de maternidade da cidade.</p></div></li>
+      <li><b>2004</b><div><h3>Inscrição no CNES</h3><p>Registro no Cadastro Nacional de Estabelecimentos de Saúde sob o número oficial <b>2472716</b>.</p></div></li>
+      <li><b>2026</b><div><h3>Hospital Digital & Teleatendimento</h3><p>Plataforma moderna com agendamento online, prontuário médico, TV na sala de espera e robô de WhatsApp.</p></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- DEPOIMENTOS DA COMUNIDADE -->
+<section>
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Depoimentos</span>
+      <h2>A palavra de quem confia no HMNO</h2>
+      <p>Histórias reais de famílias que encontraram acolhimento e resolução no hospital.</p>
+    </div>
+    <div class="grid-depoimentos">
+      <div class="card-depoimento">
+        <div class="estrelas">★★★★★</div>
+        <p class="depoimento-texto">“Tive meus dois filhos na maternidade do HMNO. O carinho das enfermeiras e a atenção do Dr. Carlos foram fundamentais para que eu me sentisse segura em cada momento do parto.”</p>
+        <div class="depoimento-autor">
+          <div class="autor-avatar">MA</div>
+          <div class="autor-info">
+            <b>Mariana Alencar Ribeiro</b>
+            <small>Moradora de Nova Olímpia · Parto Normal</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-depoimento">
+        <div class="estrelas">★★★★★</div>
+        <p class="depoimento-texto">“Precisei de atendimento na urgência de madrugada com cólica renal forte. Em poucos minutos já estava medicado e orientado. Saber que temos portas abertas 24h na cidade não tem preço.”</p>
+        <div class="depoimento-autor">
+          <div class="autor-avatar">JC</div>
+          <div class="autor-info">
+            <b>José Carlos Menezes</b>
+            <small>Comerciante local · Pronto Atendimento</small>
+          </div>
+        </div>
+      </div>
+      <div class="card-depoimento">
+        <div class="estrelas">★★★★★</div>
+        <p class="depoimento-texto">“Fazer meus exames de ultrassom e sangue sem precisar pegar estrada até Tangará ou Cuiabá facilitou demais minha rotina. O agendamento pelo celular foi rapidinho!”</p>
+        <div class="depoimento-autor">
+          <div class="autor-avatar">AF</div>
+          <div class="autor-info">
+            <b>Aline Cristina Ferreira</b>
+            <small>Professora · Exames Diagnósticos</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORIENTAÇÕES, DIREITOS DO PACIENTE & PERGUNTAS FREQUENTES -->
+<section id="visitas" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Orientações aos Pacientes</span>
+      <h2>Dúvidas Frequentes e Direitos</h2>
+    </div>
+    <details><summary>Quais documentos levar no dia do atendimento?</summary><p>Documento oficial com foto (RG, CNH ou Carteira Profissional), CPF, Cartão Nacional do SUS ou carteirinha do convênio e exames anteriores. Gestantes: não esquecer o Cartão da Gestante e ultrassonografias realizadas.</p></details>
+    <details><summary>Quais são os meus direitos como paciente?</summary><p>A Carta dos Direitos e Deveres da Pessoa Usuária da Saúde (Portaria MS nº 1.820/2009) assegura atendimento digno, acolhedor e livre de discriminação; identificação dos profissionais de saúde; sigilo médico; acesso ao prontuário e consentimento informado antes de qualquer procedimento.</p></details>
+    <details><summary>Quem tem direito garantido a acompanhante?</summary><p>Gestantes durante o trabalho de parto, parto e pós-parto imediato (Lei nº 11.108/2005); crianças e adolescentes (ECA); idosos a partir de 60 anos (Estatuto da Pessoa Idosa) e pessoas com deficiência.</p></details>
+    <details><summary>Como funciona o horário de visitas aos internados?</summary><p>As visitas ocorrem diariamente em horários estabelecidos pela recepção (tarde e noite), visando o repouso e recuperação dos pacientes internados. Consulte a recepção para regras específicas e restrições sazonais.</p></details>
+    <details><summary>Como o hospital atende pelo SUS?</summary><p>O HMNO possui convênio ativo com o SUS para pronto atendimento 24h, cirurgias de urgência, partos e internação. Para consultas e exames eletivos pelo SUS, traga o encaminhamento fornecido pelo seu posto de saúde (ESF/UBS).</p></details>
+  </div>
+</section>
+
+<!-- CALL TO ACTION: APLICATIVO DO PACIENTE -->
+<section>
+  <div class="container">
+    <div class="app-cta">
+      <div>
+        <span class="eyebrow" style="color:var(--coral-2)">Aplicativo HMNO</span>
+        <h2>O hospital no seu smartphone</h2>
+        <p>Agende consultas, consulte o status em tempo real, marque a mala da maternidade e fale com a recepção. Instale direto do navegador sem precisar da App Store ou Google Play.</p>
+        <a class="btn btn-coral" href="app.html">📱 Acessar Aplicativo do Paciente</a>
+        <button class="btn btn-linha" style="border-color:#fff;color:#fff;margin-left:.4rem" id="btn-instalar" hidden>📲 Instalar no Aparelho</button>
+      </div>
+      <div class="phone" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</section>
+
+<!-- OUVIDORIA E TRABALHE CONOSCO -->
+<section id="fale" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Canal Direto com a Comunidade</span>
+      <h2>Ouvidoria e Trabalhe Conosco</h2>
+      <p>Sua manifestação nos ajuda a aprimorar o atendimento contínuo. Se você deseja integrar nossa equipe de saúde, envie sua candidatura.</p>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+      
+      <!-- FORMULÁRIO DE OUVIDORIA -->
+      <form class="card" id="f-ouvidoria">
+        <h3>📣 Ouvidoria do Hospital</h3>
+        <p style="color:var(--suave);font-size:.88rem;margin-top:.4rem">Elogios, sugestões, reclamações e denúncias registradas diretamente com a diretoria.</p>
+        <div class="campo" style="margin-top:.8rem">
+          <label for="ov-tipo">Tipo de Manifestação</label>
+          <select id="ov-tipo">
+            <option value="Elogio">Elogio</option>
+            <option value="Sugestão">Sugestão</option>
+            <option value="Reclamação">Reclamação</option>
+            <option value="Denúncia">Denúncia</option>
+            <option value="Solicitação">Solicitação de Informação</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="ov-nome">Seu Nome (opcional)</label>
+          <input id="ov-nome" placeholder="Deixe em branco para envio anônimo">
+        </div>
+        <div class="campo">
+          <label for="ov-msg">Mensagem detalhada</label>
+          <textarea id="ov-msg" rows="4" required placeholder="Relate o ocorrido, setor ou profissional..."></textarea>
+        </div>
+        <button class="btn btn-azul btn-sm" type="submit">Enviar Manifestação</button>
+        <p class="aviso">Você receberá um número de protocolo para acompanhamento.</p>
+      </form>
+
+      <!-- FORMULÁRIO DE TRABALHE CONOSCO -->
+      <form class="card" id="f-trabalhe">
+        <h3>🤝 Trabalhe Conosco (Banco de Talentos)</h3>
+        <p style="color:var(--suave);font-size:.88rem;margin-top:.4rem">Cadastre seu currículo para vagas de enfermagem, medicina, recepção e apoio.</p>
+        <div class="campo" style="margin-top:.8rem">
+          <label for="tb-nome">Nome Completo</label>
+          <input id="tb-nome" required placeholder="Seu nome completo">
+        </div>
+        <div class="campo">
+          <label for="tb-area">Área de Interesse</label>
+          <select id="tb-area">
+            <option value="Enfermagem">Enfermagem (Graduação)</option>
+            <option value="Técnico de Enfermagem">Técnico de Enfermagem</option>
+            <option value="Médico(a)">Médico(a) Plantonista / Especialista</option>
+            <option value="Laboratório">Biomédico / Técnico de Laboratório</option>
+            <option value="Radiologia">Técnico de Radiologia</option>
+            <option value="Farmácia">Farmácia Hospitalar</option>
+            <option value="Recepção">Recepção / Atendimento ao Paciente</option>
+            <option value="Higienização">Higienização e Controle de Infecção</option>
+            <option value="Manutenção">Manutenção Predial</option>
+            <option value="Outra">Outra Área</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label for="tb-tel">Telefone WhatsApp</label>
+          <input id="tb-tel" inputmode="tel" required placeholder="(65) 99999-9999">
+        </div>
+        <div class="campo">
+          <label for="tb-resumo">Breve Resumo Profissional / Experiências</label>
+          <textarea id="tb-resumo" rows="2" placeholder="Cursos, registro no conselho (Coren/CRM) e tempo de experiência..."></textarea>
+        </div>
+        <button class="btn btn-azul btn-sm" type="submit">Enviar Candidatura ao RH</button>
+        <p class="aviso">Os dados serão avaliados pela equipe de Recursos Humanos.</p>
+      </form>
+
+    </div>
+  </div>
+</section>
+
+<!-- LOCALIZAÇÃO E CONTATO -->
+<section id="contato">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Localização</span>
+      <h2>Como Chegar ao Hospital</h2>
+    </div>
+    <div class="contato">
+      <div class="info">
+        <div class="card">
+          <h3>📍 Endereço</h3>
+          <p><span data-end></span><br><span data-cidade></span> · CEP <span data-cep></span></p>
+        </div>
+        <div class="card">
+          <h3>📞 Telefones de Plantão</h3>
+          <p data-tel-lista></p>
+        </div>
+        <div class="card">
+          <h3>🕐 Horário de Atendimento</h3>
+          <p data-func></p>
+        </div>
+        <a class="btn btn-whats" target="_blank" rel="noopener" data-whats>💬 Falar com a Recepção no WhatsApp</a>
+      </div>
+      <div class="mapa">
+        <iframe title="Mapa de Localização do Hospital e Maternidade Nova Olímpia" loading="lazy" src="https://maps.google.com/maps?q=Rua%20Minas%20Gerais%2C%20831%2C%20Nova%20Ol%C3%ADmpia%20MT&z=16&output=embed"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- RODAPÉ COMPLETO -->
+<footer>
+  <div class="container">
+    <div class="cols">
+      <div>
+        <h4>Hospital e Maternidade Nova Olímpia</h4>
+        <p data-razao></p>
+        <p>CNPJ <span data-cnpj></span> · CNES <span data-cnes></span></p>
+        <p>Diretor Clínico: <span data-diretor></span></p>
+        <p><a data-mail></a></p>
+      </div>
+      <div>
+        <h4>Navegação</h4>
+        <a href="#sobre">O Hospital</a>
+        <a href="#especialidades">Especialidades</a>
+        <a href="#corpo-clinico">Corpo Clínico</a>
+        <a href="#maternidade">Maternidade</a>
+        <a href="#triagem">Pronto Socorro 24h</a>
+        <a href="#visitas">Direitos do Paciente</a>
+      </div>
+      <div>
+        <h4>Institucional</h4>
+        <a href="#privacidade" onclick="document.getElementById('lgpd').showModal();return false">Privacidade & LGPD</a>
+        <a href="#fale">Ouvidoria</a>
+        <a href="#fale">Trabalhe Conosco</a>
+        <a href="#historia">História de 40 Anos</a>
+      </div>
+      <div>
+        <h4>Sistemas HMNO</h4>
+        <a href="app.html">📱 Portal do Paciente (PWA)</a>
+        <a href="painel.html">📋 Painel da Recepção</a>
+        <a href="tv.html" target="_blank">📺 TV Sala de Espera</a>
+        <a href="medico.html">🩺 Consultório Médico</a>
+        <a href="admin.html">⚙️ Gestão Central & CMS</a>
+      </div>
+    </div>
+    <div class="legal">
+      Responsável Técnico: <span data-diretor></span><span data-crm></span> · As informações deste site possuem caráter informativo e não substituem a consulta médica. © <span id="ano"></span> Hospital e Maternidade de Nova Olímpia Ltda.
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL LGPD -->
+<dialog id="lgpd" style="max-width:560px;border:0;border-radius:18px;padding:1.6rem">
+  <h3>Política de Privacidade & Proteção de Dados (LGPD)</h3>
+  <p style="margin:.8rem 0;color:var(--suave);font-size:.95rem">Os dados informados no agendamento e canais de contato (nome, telefone, nascimento, convênio e mensagem) são estritamente utilizados para a prestação dos serviços de saúde e confirmação de horários, em estrita conformidade com a Lei Geral de Proteção de Dados (Lei nº 13.709/2018). Você pode solicitar a retificação ou exclusão de registros na recepção ou pelo e-mail <span data-email></span>.</p>
+  <button class="btn btn-azul btn-sm" onclick="this.closest('dialog').close()">Entendi</button>
+</dialog>
+
+<!-- MODAL DO MOTOR DE AGENDAMENTO -->
+<div class="modal" id="modal-agenda" role="dialog" aria-modal="true" aria-label="Agendamento de Consultas e Exames">
+  <div class="modal-box">
+    <button class="fechar" aria-label="Fechar janela">×</button>
+    <div id="agenda-alvo"></div>
+  </div>
+</div>
+
+<!-- BOTÃO WHATSAPP FLUTUANTE -->
+<a class="flutuante" target="_blank" rel="noopener" data-whats aria-label="Falar no WhatsApp">💬</a>
+
+<script src="assets/config.js"></script>
+<script src="assets/agendamento.js"></script>
+<script>
+const C = window.HMNO;
+let especialidadesAtivas = C.especialidades || [];
+let filtroTipoAtual = "todos";
+
+// Função utilitária de preenchimento
+const set = (sel, v) => document.querySelectorAll(sel).forEach(e => e.textContent = v);
+set("[data-cnes]", C.cnes); set("[data-cnpj]", C.cnpj); set("[data-razao]", C.razaoSocial);
+set("[data-end]", C.endereco); set("[data-cidade]", C.cidade); set("[data-cep]", C.cep);
+set("[data-tel]", C.telefones[0]); set("[data-func]", C.funcionamento); set("[data-email]", C.email);
+document.querySelector("[data-tel-lista]").innerHTML = C.telefones.map(t => `<a href="tel:+55${t.replace(/\D/g,"")}">${t}</a>`).join("<br>");
+document.querySelectorAll("[data-whats]").forEach(a => a.href = Agendamento.linkWhats(`Olá! Vim pelo site do ${C.nome}.`));
+document.getElementById("ano").textContent = new Date().getFullYear();
+
+set("[data-diretor]", C.diretorClinico); set("[data-crm]", C.crmDiretor ? " – CRM-MT " + C.crmDiretor : "");
+document.querySelectorAll("[data-mail]").forEach(a => { a.href = "mailto:" + C.email; a.textContent = C.email; });
+
+// Carregamento dinâmico via API do CMS Público
+async function carregarConfiguracoesDinamicas() {
+  try {
+    const r = await fetch("/api/config/public");
+    if (!r.ok) return;
+    const d = await r.json();
+
+    if (d.hospital) {
+      if (d.hospital.telefones && d.hospital.telefones.length) {
+        set("[data-tel]", d.hospital.telefones[0]);
+        document.querySelector("[data-tel-lista]").innerHTML = d.hospital.telefones.map(t => `<a href="tel:+55${t.replace(/\D/g,"")}">${t}</a>`).join("<br>");
+      }
+      if (d.hospital.diretorClinico) set("[data-diretor]", d.hospital.diretorClinico);
+    }
+
+    // Comunicados do CMS
+    if (d.comunicados && d.comunicados.length) {
+      const com = d.comunicados.find(c => c.destaque) || d.comunicados[0];
+      if (com) {
+        document.getElementById("comunicado-titulo").textContent = com.titulo;
+        document.getElementById("comunicado-texto").textContent = com.conteudo;
+        document.getElementById("banner-campanha").style.display = "block";
+      }
+    }
+
+    // Especialidades e Exames
+    if (d.especialidades && d.especialidades.length) {
+      especialidadesAtivas = d.especialidades;
+      renderizarGradeEspecialidades();
+    }
+
+    // Corpo Clínico
+    if (d.corpoClinico && d.corpoClinico.length) {
+      renderizarCorpoClinico(d.corpoClinico);
+    }
+
+    // Convênios
+    if (d.convenios && d.convenios.length) {
+      document.getElementById("lista-convenios").innerHTML = d.convenios.map(c => `
+        <span class="convenio-badge">✓ ${c}</span>
+      `).join("");
+    }
+  } catch (err) {
+    console.warn("Utilizando dados padrão locais:", err);
+    renderizarGradeEspecialidades();
+    renderizarCorpoClinico(C.corpoClinico || []);
+  }
+}
+
+// Renderização das Especialidades com Busca e Filtros
+function renderizarGradeEspecialidades() {
+  const busca = (document.getElementById("campo-busca-esp").value || "").toLowerCase().trim();
+  const grade = document.getElementById("grade-especialidades");
+
+  let filtrados = especialidadesAtivas.filter(e => {
+    // Filtro por categoria
+    if (filtroTipoAtual === "consulta" && e.tipo === "exame") return false;
+    if (filtroTipoAtual === "exame" && e.tipo !== "exame") return false;
+    if (filtroTipoAtual === "maternidade" && !["go", "us", "ped"].includes(e.id)) return false;
+
+    // Filtro textual
+    if (busca) {
+      const matchNome = (e.nome || "").toLowerCase().includes(busca);
+      const matchDesc = (e.desc || e.desc_resumida || "").toLowerCase().includes(busca);
+      return matchNome || matchDesc;
+    }
+    return true;
+  });
+
+  if (!filtrados.length) {
+    grade.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:2.5rem;background:#fff;border-radius:18px"><p style="color:var(--suave)">Nenhuma especialidade encontrada para a busca digitada.</p><button class="btn btn-linha btn-sm" onclick="limparBusca()" style="margin-top:.8rem">Limpar filtros</button></div>`;
+    return;
+  }
+
+  grade.innerHTML = filtrados.map(e => `
+    <div class="card">
+      <div class="ic">${e.icone || "🩺"}</div>
+      <h3>${Agendamento.esc(e.nome)}</h3>
+      <p>${Agendamento.esc(e.desc || e.desc_resumida || "")}</p>
+      ${e.preparo ? `<div style="margin-top:.6rem;background:#fff8db;padding:.4rem .6rem;border-radius:8px;font-size:.8rem;color:#854d0e">⚠️ <b>Preparo:</b> ${Agendamento.esc(e.preparo)}</div>` : ""}
+      <button class="btn btn-linha btn-sm" data-abrir-agenda="${e.id}" style="width:100%;justify-content:center">Agendar ${e.tipo === "exame" ? "Exame" : "Consulta"}</button>
+    </div>
+  `).join("");
+}
+
+function filtrarEspecialidades() {
+  renderizarGradeEspecialidades();
+}
+
+function selecionarFiltro(tipo, btn) {
+  filtroTipoAtual = tipo;
+  document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("ativo"));
+  btn.classList.add("ativo");
+  renderizarGradeEspecialidades();
+}
+
+function limparBusca() {
+  document.getElementById("campo-busca-esp").value = "";
+  filtroTipoAtual = "todos";
+  document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("ativo"));
+  document.querySelector(".pill-btn").classList.add("ativo");
+  renderizarGradeEspecialidades();
+}
+
+// Renderização do Corpo Clínico
+function renderizarCorpoClinico(medicos) {
+  const container = document.getElementById("grade-corpo-clinico");
+  if (!medicos || !medicos.length) {
+    container.innerHTML = `<p style="color:var(--suave)">Informações do corpo clínico disponíveis na recepção.</p>`;
+    return;
+  }
+  container.innerHTML = medicos.map(m => `
+    <div class="card-medico">
+      <div>
+        <div class="medico-topo">
+          <div class="avatar-medico">👨‍⚕️</div>
+          <div class="medico-info">
+            <h3>${Agendamento.esc(m.nome)}</h3>
+            <span class="medico-crm">${Agendamento.esc(m.crm)}</span>
+            <div class="medico-area">${Agendamento.esc(m.area || m.especialidade || "")}</div>
+          </div>
+        </div>
+        ${m.dias_atendimento || m.dias ? `<div class="medico-dias"><span>📅</span> Atendimento: <b>${Agendamento.esc(m.dias_atendimento || m.dias)}</b></div>` : ""}
+        <p class="medico-bio">${Agendamento.esc(m.bio || "Médico integrante do corpo clínico ativo do Hospital e Maternidade Nova Olímpia.")}</p>
+      </div>
+      <button class="btn btn-coral btn-sm" data-abrir-agenda style="justify-content:center">Agendar com este Médico</button>
+    </div>
+  `).join("");
+}
+
+// Checklist Interativo da Maternidade
+const MALA_ITEMS = [
+  "Documento de identificação com foto e CPF",
+  "Cartão da Gestante e exames do pré-natal",
+  "Cartão Nacional do SUS ou carteirinha do convênio",
+  "Camisolas ou pijamas com abertura frontal para amamentação",
+  "Sutiãs de amamentação e absorventes pós-parto",
+  "Itens de higiene pessoal (escova, sabonete, toalha)",
+  "Roupa confortável para o dia da saída do hospital",
+  "Bodies e macacões de algodão para o recém-nascido",
+  "Meias, luvas e touquinha para o bebê",
+  "Fraldas descartáveis tamanho RN e lenços umedecidos",
+  "Manta ou cobertor suave para o bebê",
+  "Enxoval completo para a saída da maternidade"
+];
+
+function inicializarChecklistMala() {
+  const container = document.getElementById("checklist-maternidade");
+  const salvos = JSON.parse(localStorage.getItem("hmno_mala_checada") || "[]");
+
+  container.innerHTML = MALA_ITEMS.map((item, idx) => {
+    const isMarcado = salvos.includes(idx);
+    return `
+      <label class="item-mala ${isMarcado ? "marcado" : ""}" onclick="alternarItemMala(${idx}, this)">
+        <input type="checkbox" ${isMarcado ? "checked" : ""} onclick="event.stopPropagation(); alternarItemMala(${idx}, this.closest('.item-mala'))">
+        <span>${item}</span>
+      </label>
+    `;
+  }).join("");
+
+  atualizarProgressoMala();
+}
+
+function alternarItemMala(idx, el) {
+  let salvos = JSON.parse(localStorage.getItem("hmno_mala_checada") || "[]");
+  if (salvos.includes(idx)) {
+    salvos = salvos.filter(i => i !== idx);
+  } else {
+    salvos.push(idx);
+  }
+  localStorage.setItem("hmno_mala_checada", JSON.stringify(salvos));
+  el.classList.toggle("marcado", salvos.includes(idx));
+  const chk = el.querySelector("input");
+  if (chk) chk.checked = salvos.includes(idx);
+  atualizarProgressoMala();
+}
+
+function atualizarProgressoMala() {
+  const salvos = JSON.parse(localStorage.getItem("hmno_mala_checada") || "[]");
+  const total = MALA_ITEMS.length;
+  const perc = Math.round((salvos.length / total) * 100);
+  document.getElementById("barra-mala").style.width = `${perc}%`;
+  document.getElementById("contador-mala").textContent = `${salvos.length} de ${total} itens separados (${perc}%)`;
+}
+
+// Modal de Agendamento
+const modal = document.getElementById("modal-agenda");
+const ag = Agendamento.montar(document.getElementById("agenda-alvo"));
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-abrir-agenda]");
+  if (b) {
+    document.getElementById("menu").classList.remove("aberto");
+    modal.classList.add("aberto");
+    ag.reset();
+    const esp = b.dataset.abrirAgenda;
+    if (esp) {
+      setTimeout(() => {
+        document.querySelector(`#agenda-alvo [data-esp="${esp}"]`)?.click();
+      }, 50);
+    }
+  }
+  if (e.target === modal || e.target.closest(".fechar")) modal.classList.remove("aberto");
+});
+
+document.querySelectorAll("nav.menu a").forEach(a => a.addEventListener("click", () => document.getElementById("menu").classList.remove("aberto")));
+
+// Busca de Paciente no Hero
+function consultarPacienteHero() {
+  const termo = document.getElementById("input-hero-busca").value.trim();
+  if (!termo) {
+    location.href = "app.html#meus";
+    return;
+  }
+  location.href = `app.html?busca=${encodeURIComponent(termo)}#meus`;
+}
+
+// Formulários de Ouvidoria e Trabalhe Conosco via API Central
+document.getElementById("f-ouvidoria").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const payload = {
+    tipo: v("ov-tipo"),
+    nome: v("ov-nome"),
+    mensagem: v("ov-msg")
+  };
+  try {
+    const r = await fetch("/api/ouvidoria", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (r.ok) {
+      alert(`Mensagem registrada na Ouvidoria com sucesso!\nNossa equipe analisará seu manifesto com atenção.`);
+      document.getElementById("f-ouvidoria").reset();
+    } else {
+      throw new Error(d.erro || "Falha ao enviar");
+    }
+  } catch (err) {
+    const txt = `*Ouvidoria – ${payload.tipo}*\nNome: ${payload.nome || "Anônimo"}\n\n${payload.mensagem}`;
+    window.open(Agendamento.linkWhats(txt), "_blank");
+  }
+});
+
+document.getElementById("f-trabalhe").addEventListener("submit", async e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const payload = {
+    nome: v("tb-nome"),
+    area: v("tb-area"),
+    telefone: v("tb-tel"),
+    curriculoTexto: v("tb-resumo")
+  };
+  try {
+    const r = await fetch("/api/trabalhe-conosco", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (r.ok) {
+      alert(`Candidatura recebida pelo RH do Hospital com sucesso!\nEntraremos em contato para os próximos processos seletivos.`);
+      document.getElementById("f-trabalhe").reset();
+    } else {
+      throw new Error(d.erro || "Falha ao enviar");
+    }
+  } catch (err) {
+    const corpo = `Nome: ${payload.nome}\nÁrea: ${payload.area}\nTelefone: ${payload.telefone}\nResumo: ${payload.curriculoTexto}`;
+    location.href = `mailto:${C.email}?subject=${encodeURIComponent("Currículo – " + payload.area)}&body=${encodeURIComponent(corpo)}`;
+  }
+});
+
+// PWA
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let promptInstalar;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstalar = e; document.getElementById("btn-instalar").hidden = false; });
+document.getElementById("btn-instalar").onclick = () => promptInstalar && promptInstalar.prompt();
+
+// Inicialização
+carregarConfiguracoesDinamicas();
+inicializarChecklistMala();
+</script>
+</body>
+</html>

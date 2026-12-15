@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HMNO · Painel de Chamada da Sala de Espera</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito+Sans:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  :root {
+    --bg-tv: #071e24;
+    --card-tv: #0f343e;
+    --destaque-tv: #f59e0b;
+    --texto-claro: #ffffff;
+    --verde-tv: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg-tv); color: var(--texto-claro); font-family: var(--sans); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Topo do Painel TV */
+  .tv-header { background: #041217; padding: 1.2rem 2.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid rgba(255,255,255,0.1); }
+  .tv-marca { display: flex; align-items: center; gap: 1rem; }
+  .tv-marca svg { width: 50px; height: 50px; }
+  .tv-marca h1 { font-family: var(--serif); font-size: 1.8rem; color: #fff; margin: 0; line-height: 1.1; }
+  .tv-marca small { font-size: 0.9rem; color: #8fa6ad; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 800; }
+  .tv-relogio { text-align: right; }
+  .tv-relogio b { font-family: var(--serif); font-size: 2.2rem; color: var(--destaque-tv); display: block; line-height: 1; }
+  .tv-relogio span { font-size: 1rem; color: #cbd5e1; }
+
+  /* Corpo Principal */
+  .tv-corpo { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 2rem; padding: 2rem 2.5rem; }
+  @media(max-width: 900px) { .tv-corpo { grid-template-columns: 1fr; overflow-y: auto; } }
+
+  /* Card do Paciente Chamado em Destaque */
+  .card-chamado-destaque { background: linear-gradient(145deg, #0f3d4a, #0a2932); border-radius: 28px; border: 3px solid var(--destaque-tv); padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: relative; animation: pulsarBorda 2s infinite; }
+  @keyframes pulsarBorda {
+    0% { box-shadow: 0 0 20px rgba(245,158,11,0.2); }
+    50% { box-shadow: 0 0 50px rgba(245,158,11,0.5); }
+    100% { box-shadow: 0 0 20px rgba(245,158,11,0.2); }
+  }
+  .tag-chamado { align-self: flex-start; background: var(--destaque-tv); color: #000; font-size: 1.1rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.5rem 1.4rem; border-radius: 999px; margin-bottom: 1.8rem; }
+  .nome-paciente { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 700; line-height: 1.1; margin-bottom: 2rem; color: #fff; text-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .info-local { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+  .box-info-local { background: rgba(0,0,0,0.35); padding: 1.2rem 1.8rem; border-radius: 18px; border: 1px solid rgba(255,255,255,0.15); flex: 1; }
+  .box-info-local small { font-size: 0.85rem; text-transform: uppercase; color: #94a3b8; font-weight: 800; display: block; margin-bottom: 0.3rem; }
+  .box-info-local b { font-size: 1.8rem; color: #fff; display: block; }
+
+  /* Coluna Direita: Fila e Últimos Chamados */
+  .coluna-lateral { display: flex; flex-direction: column; gap: 1.5rem; }
+  .bloco-lateral { background: #0a262e; border-radius: 22px; padding: 1.5rem 1.8rem; border: 1px solid rgba(255,255,255,0.08); flex: 1; display: flex; flex-direction: column; }
+  .bloco-lateral h3 { font-size: 1.15rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; border-bottom: 2px solid rgba(255,255,255,0.08); padding-bottom: 0.6rem; }
+  
+  .lista-ultimos { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
+  .item-ultimo { background: rgba(255,255,255,0.04); border-radius: 14px; padding: 0.85rem 1.2rem; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--verde-tv); }
+  .item-ultimo b { font-size: 1.15rem; color: #fff; }
+  .item-ultimo span { font-size: 0.95rem; color: var(--destaque-tv); font-weight: 800; }
+
+  .rodape-tv { background: #041217; padding: 0.8rem 2.5rem; font-size: 0.9rem; color: #64748b; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); }
+</style>
+</head>
+<body>
+
+<header class="tv-header">
+  <div class="tv-marca">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#ffffff" fill-opacity="0.12"/><path d="M24 36s-11-6.6-11-14.2A6.2 6.2 0 0 1 24 18a6.2 6.2 0 0 1 11 3.8C35 29.4 24 36 24 36z" fill="#e8736a"/><circle cx="24" cy="24.5" r="3.6" fill="#ffffff"/></svg>
+    <div>
+      <h1>Hospital e Maternidade Nova Olímpia</h1>
+      <small>PAINEL DE ATENDIMENTO · SALA DE ESPERA</small>
+    </div>
+  </div>
+  <div class="tv-relogio">
+    <b id="relogio-tv">--:--:--</b>
+    <span id="data-tv">Carregando data...</span>
+  </div>
+</header>
+
+<main class="tv-corpo">
+  
+  <!-- CHAMADO EM DESTAQUE -->
+  <section class="card-chamado-destaque" id="box-destaque">
+    <div class="tag-chamado" id="tag-chamada">🔔 Chamando Agora</div>
+    <div class="nome-paciente" id="destaque-nome">Aguardando chamada...</div>
+    <div class="info-local">
+      <div class="box-info-local">
+        <small>Local de Atendimento</small>
+        <b id="destaque-local">--</b>
+      </div>
+      <div class="box-info-local">
+        <small>Médico / Profissional</small>
+        <b id="destaque-medico">--</b>
+      </div>
+    </div>
+  </section>
+
+  <!-- COLUNA LATERAL: HISTÓRICO RECENTE & FILA -->
+  <aside class="coluna-lateral">
+    <div class="bloco-lateral">
+      <h3>Últimas Chamadas</h3>
+      <ul class="lista-ultimos" id="lista-ultimos">
+        <li style="color:#64748b;padding:0.5rem 0">Nenhuma chamada anterior.</li>
+      </ul>
+    </div>
+    <div class="bloco-lateral">
+      <h3>Pacientes na Recepção (Aguardando)</h3>
+      <ul class="lista-ultimos" id="lista-fila">
+        <li style="color:#64748b;padding:0.5rem 0">Nenhum paciente aguardando no momento.</li>
+      </ul>
+    </div>
+  </aside>
+
+</main>
+
+<footer class="rodape-tv">
+  <span>Hospital e Maternidade Nova Olímpia · CNES 2472716 · Pronto Atendimento 24 Horas</span>
+  <span style="display:flex;align-items:center;gap:0.5rem"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981"></span> Conectado em Tempo Real</span>
+</footer>
+
+<script>
+// Relógio e Data
+function atualizarRelogio() {
+  const agora = new Date();
+  document.getElementById("relogio-tv").textContent = agora.toLocaleTimeString("pt-BR");
+  document.getElementById("data-tv").textContent = agora.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" });
+}
+setInterval(atualizarRelogio, 1000);
+atualizarRelogio();
+
+// Sinal sonoro agradável hospitalar usando Web Audio API (sem dependências externas)
+function tocarSinoChamada() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    
+    // Tom 1: 587.33 Hz (Ré5)
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = "sine";
+    osc1.frequency.setValueAtTime(587.33, ctx.currentTime);
+    gain1.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(ctx.currentTime);
+    osc1.stop(ctx.currentTime + 1.2);
+
+    // Tom 2: 880 Hz (Lá5)
+    setTimeout(() => {
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(880, ctx.currentTime);
+      gain2.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.6);
+      osc2.connect(gain2);
+      gain2.connect(ctx.destination);
+      osc2.start(ctx.currentTime);
+      osc2.stop(ctx.currentTime + 1.6);
+    }, 400);
+  } catch (e) {
+    console.warn("Áudio não disponível:", e);
+  }
+}
+
+// Permite ativar áudio no primeiro clique na TV (requisito dos navegadores)
+document.addEventListener("click", () => {
+  tocarSinoChamada();
+}, { once: true });
+
+async function carregarDadosTV() {
+  try {
+    const r = await fetch("/api/tv/chamadas");
+    if (!r.ok) return;
+    const d = await r.json();
+
+    if (d.atual) {
+      exibirChamada(d.atual, false);
+    }
+    renderizarHistorico(d.historico || []);
+    renderizarFila(d.filaEspera || []);
+  } catch (e) {}
+}
+
+function exibirChamada(c, tocarSom = true) {
+  document.getElementById("destaque-nome").textContent = c.paciente_nome || c.pacienteNome;
+  document.getElementById("destaque-local").textContent = c.consultorio || "Consultório";
+  document.getElementById("destaque-medico").textContent = c.medico_nome || c.medicoNome || "Corpo Clínico HMNO";
+
+  const box = document.getElementById("box-destaque");
+  box.style.transform = "scale(1.02)";
+  setTimeout(() => box.style.transform = "scale(1)", 400);
+
+  if (tocarSom) {
+    tocarSinoChamada();
+  }
+}
+
+function renderizarHistorico(lista) {
+  const ul = document.getElementById("lista-ultimos");
+  if (!lista.length) {
+    ul.innerHTML = `<li style="color:#64748b;padding:0.5rem 0">Nenhuma chamada anterior.</li>`;
+    return;
+  }
+  ul.innerHTML = lista.map(c => `
+    <li class="item-ultimo">
+      <div>
+        <b>${c.paciente_nome || c.pacienteNome}</b>
+        <small style="color:#94a3b8;display:block">${c.medico_nome || ""}</small>
+      </div>
+      <span>${c.consultorio}</span>
+    </li>
+  `).join("");
+}
+
+function renderizarFila(fila) {
+  const ul = document.getElementById("lista-fila");
+  if (!fila.length) {
+    ul.innerHTML = `<li style="color:#64748b;padding:0.5rem 0">Nenhum paciente aguardando no momento.</li>`;
+    return;
+  }
+  ul.innerHTML = fila.map(p => `
+    <li class="item-ultimo" style="border-left-color:var(--destaque-tv)">
+      <div>
+        <b>${p.nome}</b>
+        <small style="color:#94a3b8;display:block">${p.especialidadeNome || ""}</small>
+      </div>
+      <span style="color:#fff">${p.hora}</span>
+    </li>
+  `).join("");
+}
+
+// Conexão em tempo real via Server-Sent Events (SSE)
+function conectarTempoReal() {
+  if (!window.EventSource) return;
+  const ev = new EventSource("/api/eventos");
+
+  ev.addEventListener("chamada_tv", e => {
+    try {
+      const chamada = JSON.parse(e.data);
+      exibirChamada(chamada, true);
+      setTimeout(carregarDadosTV, 1000);
+    } catch (err) {}
+  });
+
+  ev.addEventListener("novo_agendamento", () => setTimeout(carregarDadosTV, 1000));
+  ev.addEventListener("atualizacao_agendamento", () => setTimeout(carregarDadosTV, 1000));
+
+  ev.onerror = () => {
+    setTimeout(conectarTempoReal, 5000);
+  };
+}
+
+carregarDadosTV();
+conectarTempoReal();
+setInterval(carregarDadosTV, 20000); // Polling leve de sincronização
+</script>
+</body>
+</html>

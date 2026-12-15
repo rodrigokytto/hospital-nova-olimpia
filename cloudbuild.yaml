@@ -1,0 +1,33 @@
+# =============================================================
+# Google Cloud Build — Hospital e Maternidade Nova Olímpia
+# Constrói o container e faz o deploy automático no Cloud Run
+# =============================================================
+steps:
+  # 1. Constrói a imagem Docker
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['build', '-t', 'gcr.io/$PROJECT_ID/hmno:$COMMIT_SHA', '-t', 'gcr.io/$PROJECT_ID/hmno:latest', '.']
+
+  # 2. Envia a imagem para o Google Container Registry (ou Artifact Registry)
+  - name: 'gcr.io/cloud-builders/docker'
+    args: ['push', 'gcr.io/$PROJECT_ID/hmno:$COMMIT_SHA']
+
+  # 3. Faz o deploy no Cloud Run
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: gcloud
+    args:
+      - 'run'
+      - 'deploy'
+      - 'hmno'
+      - '--image'
+      - 'gcr.io/$PROJECT_ID/hmno:$COMMIT_SHA'
+      - '--region'
+      - 'southamerica-east1'
+      - '--platform'
+      - 'managed'
+      - '--allow-unauthenticated'
+      - '--set-env-vars'
+      - 'NODE_ENV=production,SERVIR_SITE=1'
+
+images:
+  - 'gcr.io/$PROJECT_ID/hmno:$COMMIT_SHA'
+  - 'gcr.io/$PROJECT_ID/hmno:latest'

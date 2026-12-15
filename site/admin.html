@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HMNO · Administração Geral & CMS do Hospital</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  :root {
+    --bg-admin: #f1f5f7;
+    --painel-bg: #ffffff;
+    --texto-adm: #142229;
+    --cinza-sub: #5d6d73;
+    --borda: #dce4e8;
+  }
+  body { background: var(--bg-admin); font-family: var(--sans); color: var(--texto-adm); margin: 0; padding-bottom: 4rem; }
+  
+  .topo-admin { background: #0b3742; color: #fff; padding: 0.85rem 0; box-shadow: 0 4px 16px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 100; }
+  .topo-admin .container { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .topo-admin h1 { color: #fff; font-size: 1.25rem; font-family: var(--serif); margin: 0; }
+  .badge-adm { background: #e8736a; color: #fff; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; text-transform: uppercase; margin-left: 0.5rem; }
+
+  /* Login */
+  #login-adm { max-width: 420px; margin: 4.5rem auto; background: #fff; border-radius: 20px; padding: 2.2rem; box-shadow: 0 14px 40px rgba(0,0,0,0.08); border: 1px solid var(--borda); }
+  
+  /* Layout com Sidebar e Conteúdo */
+  .layout-adm { display: grid; grid-template-columns: 240px 1fr; gap: 1.5rem; margin-top: 1.5rem; }
+  @media(max-width: 900px) { .layout-adm { grid-template-columns: 1fr; } }
+  
+  .sidebar-menu { background: #fff; border-radius: 16px; border: 1px solid var(--borda); padding: 0.8rem; display: flex; flex-direction: column; gap: 0.35rem; height: fit-content; }
+  .btn-menu { background: transparent; border: 0; padding: 0.75rem 1rem; text-align: left; font: 700 0.9rem var(--sans); color: var(--cinza-sub); border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 0.6rem; transition: background 0.15s, color 0.15s; }
+  .btn-menu:hover { background: #f4f8fa; color: var(--azul); }
+  .btn-menu.ativo { background: var(--azul); color: #fff; font-weight: 800; }
+
+  .conteudo-secao { background: #fff; border-radius: 18px; border: 1px solid var(--borda); padding: 1.8rem; box-shadow: 0 4px 14px rgba(0,0,0,0.02); }
+  .secao-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #f0f4f6; padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+  .secao-header h2 { font-size: 1.4rem; margin: 0; }
+
+  /* Formulários e Tabelas */
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-weight: 700; font-size: 0.82rem; margin-bottom: 0.4rem; color: var(--texto-adm); }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid var(--borda); font: inherit; font-size: 0.9rem; }
+  
+  table.tb-adm { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 1rem; }
+  table.tb-adm th { background: #f8fafc; padding: 0.8rem 1rem; font-size: 0.75rem; text-transform: uppercase; font-weight: 800; color: var(--cinza-sub); border-bottom: 2px solid var(--borda); text-align: left; }
+  table.tb-adm td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--borda); vertical-align: middle; }
+
+  .badge-ativo { background: #dff5ea; color: #156b47; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; }
+  .badge-inativo { background: #fee2e2; color: #991b1b; font-size: 0.72rem; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; }
+
+  /* Modais */
+  .modal-fundo { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 200; padding: 1rem; }
+  .modal-fundo.aberto { display: grid; }
+  .modal-box { background: #fff; border-radius: 20px; width: min(600px, 96%); max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative; }
+  .modal-fechar { position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: 0; font-size: 1.5rem; cursor: pointer; color: var(--cinza-sub); }
+</style>
+</head>
+<body>
+
+<header class="topo-admin">
+  <div class="container">
+    <div style="display:flex;align-items:center;gap:0.7rem">
+      <h1>Hospital e Maternidade Nova Olímpia</h1>
+      <span class="badge-adm">ADMINISTRAÇÃO GERAL & CMS</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <a href="painel.html" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none">📋 Painel Recepção</a>
+      <a href="tv.html" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none">📺 TV Sala de Espera</a>
+      <a href="medico.html" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none">🩺 Consultório Médico</a>
+      <a href="index.html" target="_blank" style="color:#fff;font-size:0.85rem;text-decoration:none">🌐 Ver Site</a>
+      <button onclick="sair()" style="background:rgba(255,255,255,0.2);border:0;color:#fff;padding:0.35rem 0.8rem;border-radius:8px;cursor:pointer;font-weight:700">Sair</button>
+    </div>
+  </div>
+</header>
+
+<!-- TELA DE LOGIN ADMIN -->
+<div id="login-adm">
+  <h2 style="font-size:1.4rem;text-align:center;margin-bottom:0.5rem">Acesso da Administração</h2>
+  <p style="color:var(--cinza-sub);text-align:center;font-size:0.88rem;margin-bottom:1.5rem">Controle total do site institucional, corpo clínico, convênios e relatórios.</p>
+  <div class="form-group">
+    <label>Senha de Administrador</label>
+    <input type="password" id="adm-senha" placeholder="Digite a senha de administrador...">
+  </div>
+  <button class="btn btn-azul" style="width:100%;justify-content:center" onclick="entrar()">Entrar no Painel</button>
+  <p class="aviso" style="margin-top:1rem;text-align:center;font-size:0.8rem">Hospital e Maternidade Nova Olímpia · Gestão Central</p>
+</div>
+
+<!-- CORPO ADMINISTRATIVO -->
+<main class="container layout-adm" id="painel-adm" style="display:none">
+  
+  <!-- MENU LATERAL -->
+  <aside class="sidebar-menu">
+    <button class="btn-menu ativo" data-aba="aba-institucional">🏥 Dados do Hospital (CMS)</button>
+    <button class="btn-menu" data-aba="aba-especialidades">🩺 Especialidades & Exames</button>
+    <button class="btn-menu" data-aba="aba-medicos">👨‍⚕️ Corpo Clínico</button>
+    <button class="btn-menu" data-aba="aba-convenios">💳 Convênios & Planos</button>
+    <button class="btn-menu" data-aba="aba-comunicados">📢 Notícias & Campanhas</button>
+    <button class="btn-menu" data-aba="aba-bloqueios">🚫 Bloqueios de Agenda</button>
+    <button class="btn-menu" data-aba="aba-ouvidoria">📬 Ouvidoria & Contatos</button>
+    <button class="btn-menu" data-aba="aba-trabalhe">💼 Trabalhe Conosco</button>
+    <button class="btn-menu" data-aba="aba-relatorios">📊 Relatórios & BI</button>
+    <button class="btn-menu" data-aba="aba-auditoria">🔒 Logs de Auditoria</button>
+  </aside>
+
+  <!-- ÁREA DE CONTEÚDO DINÂMICO -->
+  <section class="conteudo-secao">
+
+    <!-- 1. DADOS DO HOSPITAL (CMS) -->
+    <div id="aba-institucional" class="conteudo-tab">
+      <div class="secao-header">
+        <div>
+          <h2>Informações do Hospital (CMS)</h2>
+          <small style="color:var(--cinza-sub)">Atualize os dados que são exibidos publicamente no site e no aplicativo.</small>
+        </div>
+        <button class="btn btn-azul btn-sm" onclick="salvarConfigHospital()">💾 Salvar Alterações</button>
+      </div>
+      <div class="grid-form">
+        <div class="form-group"><label>Nome Fantasia</label><input id="cfg-nome"></div>
+        <div class="form-group"><label>Razão Social</label><input id="cfg-razao"></div>
+        <div class="form-group"><label>CNPJ</label><input id="cfg-cnpj"></div>
+        <div class="form-group"><label>CNES</label><input id="cfg-cnes"></div>
+        <div class="form-group"><label>Diretor Clínico / Responsável Técnico</label><input id="cfg-diretor"></div>
+        <div class="form-group"><label>CRM-MT do Diretor Técnico</label><input id="cfg-crm"></div>
+        <div class="form-group"><label>Telefone Principal</label><input id="cfg-tel1"></div>
+        <div class="form-group"><label>Telefone Secundário</label><input id="cfg-tel2"></div>
+        <div class="form-group"><label>WhatsApp da Recepção (DDI+DDD+Num)</label><input id="cfg-whats"></div>
+        <div class="form-group"><label>E-mail Oficial</label><input id="cfg-email"></div>
+        <div class="form-group" style="grid-column: 1 / -1"><label>Endereço Completo</label><input id="cfg-end"></div>
+        <div class="form-group"><label>Cidade / UF</label><input id="cfg-cidade"></div>
+        <div class="form-group"><label>CEP</label><input id="cfg-cep"></div>
+        <div class="form-group" style="grid-column: 1 / -1"><label>Texto do Alerta do Topo (Faixa de Urgência)</label><textarea id="cfg-alerta" rows="2"></textarea></div>
+        <div class="form-group" style="grid-column: 1 / -1"><label>Horário de Funcionamento & Visitas</label><textarea id="cfg-func" rows="2"></textarea></div>
+      </div>
+    </div>
+
+    <!-- 2. ESPECIALIDADES & EXAMES -->
+    <div id="aba-especialidades" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Especialidades Médicas & Exames</h2>
+          <small style="color:var(--cinza-sub)">Gerencie os serviços oferecidos e as orientações de preparo.</small>
+        </div>
+        <button class="btn btn-azul btn-sm" onclick="abrirModalEspecialidade()">+ Nova Especialidade/Exame</button>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Ícone</th><th>Nome</th><th>Tipo</th><th>Preparo Obrigatório</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="tb-especialidades"></tbody>
+      </table>
+    </div>
+
+    <!-- 3. CORPO CLÍNICO -->
+    <div id="aba-medicos" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Corpo Clínico & Médicos</h2>
+          <small style="color:var(--cinza-sub)">Profissionais que atendem no Hospital e Maternidade Nova Olímpia.</small>
+        </div>
+        <button class="btn btn-azul btn-sm" onclick="abrirModalMedico()">+ Cadastrar Médico</button>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Nome</th><th>CRM</th><th>Área / Especialidade</th><th>Dias de Atendimento</th><th>No Site?</th><th>Ações</th></tr></thead>
+        <tbody id="tb-medicos"></tbody>
+      </table>
+    </div>
+
+    <!-- 4. CONVÊNIOS -->
+    <div id="aba-convenios" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Convênios & Planos de Saúde</h2>
+          <small style="color:var(--cinza-sub)">Planos aceitos para consultas e exames.</small>
+        </div>
+        <button class="btn btn-azul btn-sm" onclick="abrirModalConvenio()">+ Novo Convênio</button>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Nome</th><th>Tipo</th><th>Regras / Observações</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="tb-convenios"></tbody>
+      </table>
+    </div>
+
+    <!-- 5. COMUNICADOS & CAMPANHAS -->
+    <div id="aba-comunicados" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Mural de Avisos, Campanhas & Notícias</h2>
+          <small style="color:var(--cinza-sub)">Comunique campanhas de vacinação, mutirões e avisos aos cidadãos.</small>
+        </div>
+        <button class="btn btn-azul btn-sm" onclick="abrirModalComunicado()">+ Publicar Comunicado</button>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Título</th><th>Categoria</th><th>Destaque</th><th>Data</th><th>Ações</th></tr></thead>
+        <tbody id="tb-comunicados"></tbody>
+      </table>
+    </div>
+
+    <!-- 6. BLOQUEIOS DE AGENDA -->
+    <div id="aba-bloqueios" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Bloqueios de Agenda (Feriados & Ausências)</h2>
+          <small style="color:var(--cinza-sub)">Impedir agendamentos em feriados ou manutenções de salas.</small>
+        </div>
+        <button class="btn btn-azul btn-sm" onclick="abrirModalBloqueio()">+ Novo Bloqueio</button>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Data</th><th>Horário</th><th>Especialidade</th><th>Motivo</th><th>Ações</th></tr></thead>
+        <tbody id="tb-bloqueios"></tbody>
+      </table>
+    </div>
+
+    <!-- 7. OUVIDORIA -->
+    <div id="aba-ouvidoria" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Manifestações da Ouvidoria</h2>
+          <small style="color:var(--cinza-sub)">Elogios, reclamações, sugestões e denúncias enviadas pelos pacientes.</small>
+        </div>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Tipo</th><th>Paciente / Contato</th><th>Mensagem</th><th>Data</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="tb-ouvidoria"></tbody>
+      </table>
+    </div>
+
+    <!-- 8. TRABALHE CONOSCO -->
+    <div id="aba-trabalhe" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Banco de Talentos (Trabalhe Conosco)</h2>
+          <small style="color:var(--cinza-sub)">Candidaturas enviadas pelo site por profissionais e técnicos.</small>
+        </div>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Nome</th><th>Área de Interesse</th><th>Telefone</th><th>E-mail</th><th>Data</th><th>Currículo</th></tr></thead>
+        <tbody id="tb-trabalhe"></tbody>
+      </table>
+    </div>
+
+    <!-- 9. RELATÓRIOS & BI -->
+    <div id="aba-relatorios" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Inteligência & Relatórios Executivos</h2>
+          <small style="color:var(--cinza-sub)">Métricas de desempenho clínico, ocupação de consultórios e absenteísmo.</small>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem">
+        <div class="kpi-card" style="background:#f8fafc;padding:1.2rem;border-radius:14px;border:1px solid var(--borda)">
+          <small>Total de Atendimentos</small><b id="bi-total" style="font-size:1.8rem;color:var(--azul)">0</b>
+        </div>
+        <div class="kpi-card" style="background:#f8fafc;padding:1.2rem;border-radius:14px;border:1px solid var(--borda)">
+          <small>Taxa de Confirmação</small><b id="bi-taxa-conf" style="font-size:1.8rem;color:#15803d">0%</b>
+        </div>
+        <div class="kpi-card" style="background:#f8fafc;padding:1.2rem;border-radius:14px;border:1px solid var(--borda)">
+          <small>Taxa de Cancelamento</small><b id="bi-taxa-canc" style="font-size:1.8rem;color:#b91c1c">0%</b>
+        </div>
+        <div class="kpi-card" style="background:#f8fafc;padding:1.2rem;border-radius:14px;border:1px solid var(--borda)">
+          <small>Atendimentos SUS vs Privado</small><b id="bi-sus" style="font-size:1.8rem;color:var(--azul)">0</b>
+        </div>
+      </div>
+      <div style="background:#fff;padding:1.2rem;border-radius:14px;border:1px solid var(--borda)">
+        <h3 style="font-size:1.1rem;margin-bottom:1rem">Especialidades com Maior Demanda</h3>
+        <div id="bi-grafico-esps"></div>
+      </div>
+    </div>
+
+    <!-- 10. AUDITORIA -->
+    <div id="aba-auditoria" class="conteudo-tab" style="display:none">
+      <div class="secao-header">
+        <div>
+          <h2>Trilha de Auditoria & Conformidade LGPD</h2>
+          <small style="color:var(--cinza-sub)">Histórico detalhado de ações administrativas e alterações de prontuário.</small>
+        </div>
+      </div>
+      <table class="tb-adm">
+        <thead><tr><th>Data & Hora</th><th>Usuário / Papel</th><th>Ação Realizada</th><th>ID do Registro</th><th>Detalhes</th></tr></thead>
+        <tbody id="tb-auditoria"></tbody>
+      </table>
+    </div>
+
+  </section>
+</main>
+
+<!-- MODAIS DE CADASTRO -->
+
+<!-- MODAL ESPECIALIDADE -->
+<div class="modal-fundo" id="modal-esp">
+  <div class="modal-box">
+    <button class="modal-fechar" onclick="fecharModais()">×</button>
+    <h3 id="modal-esp-titulo">Nova Especialidade / Exame</h3>
+    <div class="form-group"><label>Tipo</label><select id="form-esp-tipo"><option value="consulta">Consulta Médica</option><option value="exame">Exame Diagnóstico</option></select></div>
+    <div class="form-group"><label>Nome</label><input id="form-esp-nome" placeholder="Ex.: Cardiologia"></div>
+    <div class="form-group"><label>Ícone / Emoji</label><input id="form-esp-icone" value="🩺"></div>
+    <div class="form-group"><label>Descrição Resumida</label><input id="form-esp-desc"></div>
+    <div class="form-group"><label>Orientações de Preparo (Obrigatório para exames)</label><textarea id="form-esp-preparo" rows="2" placeholder="Ex.: Jejum de 8h, bexiga cheia..."></textarea></div>
+    <div class="form-group"><label>Duração Estimada (minutos)</label><input type="number" id="form-esp-duracao" value="30"></div>
+    <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.5rem">
+      <button class="btn btn-linha btn-sm" onclick="fecharModais()">Cancelar</button>
+      <button class="btn btn-azul btn-sm" onclick="salvarEspecialidade()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MÉDICO -->
+<div class="modal-fundo" id="modal-med">
+  <div class="modal-box">
+    <button class="modal-fechar" onclick="fecharModais()">×</button>
+    <h3>Cadastrar Médico / Corpo Clínico</h3>
+    <div class="form-group"><label>Nome Completo (com Dr./Dra.)</label><input id="form-med-nome" placeholder="Dr. Carlos Silva da Cruz"></div>
+    <div class="form-group"><label>CRM</label><input id="form-med-crm" placeholder="CRM-MT 1234"></div>
+    <div class="form-group"><label>Área / Especialidade</label><input id="form-med-area" placeholder="Clínica Médica"></div>
+    <div class="form-group"><label>Dias de Atendimento</label><input id="form-med-dias" placeholder="Segunda e Quarta-feira"></div>
+    <div class="form-group"><label>Horário de Atendimento</label><input id="form-med-horas" placeholder="08:00 às 12:00"></div>
+    <div class="form-group"><label>Minibiografia / Formação</label><textarea id="form-med-bio" rows="2"></textarea></div>
+    <label style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:0.85rem">
+      <input type="checkbox" id="form-med-site" checked> Exibir no site institucional
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.5rem">
+      <button class="btn btn-linha btn-sm" onclick="fecharModais()">Cancelar</button>
+      <button class="btn btn-azul btn-sm" onclick="salvarMedico()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONVÊNIO -->
+<div class="modal-fundo" id="modal-conv">
+  <div class="modal-box">
+    <button class="modal-fechar" onclick="fecharModais()">×</button>
+    <h3>Novo Convênio / Plano de Saúde</h3>
+    <div class="form-group"><label>Nome do Convênio</label><input id="form-conv-nome" placeholder="Ex.: Univida Santa Cruz"></div>
+    <div class="form-group"><label>Tipo</label><select id="form-conv-tipo"><option value="plano">Plano de Saúde Privado</option><option value="sus">SUS</option><option value="particular">Particular</option></select></div>
+    <div class="form-group"><label>Regras de Cobertura / Observação</label><input id="form-conv-regras" placeholder="Ex.: Requer guia de autorização prévia"></div>
+    <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.5rem">
+      <button class="btn btn-linha btn-sm" onclick="fecharModais()">Cancelar</button>
+      <button class="btn btn-azul btn-sm" onclick="salvarConvenio()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMUNICADO -->
+<div class="modal-fundo" id="modal-com">
+  <div class="modal-box">
+    <button class="modal-fechar" onclick="fecharModais()">×</button>
+    <h3>Publicar Comunicado ou Campanha</h3>
+    <div class="form-group"><label>Título do Comunicado</label><input id="form-com-titulo" placeholder="Ex.: Campanha de Vacinação e Pré-Natal"></div>
+    <div class="form-group"><label>Categoria</label><select id="form-com-cat"><option>Campanha de Saúde</option><option>Aviso Geral</option><option>Horários</option><option>Maternidade</option></select></div>
+    <div class="form-group"><label>Texto Completo</label><textarea id="form-com-conteudo" rows="4"></textarea></div>
+    <label style="display:flex;align-items:center;gap:0.5rem;font-weight:700;font-size:0.85rem">
+      <input type="checkbox" id="form-com-destaque"> Marcar como Destaque no topo do site
+    </label>
+    <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.5rem">
+      <button class="btn btn-linha btn-sm" onclick="fecharModais()">Cancelar</button>
+      <button class="btn btn-azul btn-sm" onclick="salvarComunicado()">Publicar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BLOQUEIO -->
+<div class="modal-fundo" id="modal-bloq">
+  <div class="modal-box">
+    <button class="modal-fechar" onclick="fecharModais()">×</button>
+    <h3>Novo Bloqueio de Agenda</h3>
+    <div class="form-group"><label>Data a Bloquear</label><input type="date" id="form-bloq-data"></div>
+    <div class="form-group"><label>Horário Específico (deixe vazio para o dia todo)</label><input type="time" id="form-bloq-hora"></div>
+    <div class="form-group"><label>Especialidade Afetada (opcional, vazio para todas)</label><select id="form-bloq-esp"><option value="">Todas as especialidades</option></select></div>
+    <div class="form-group"><label>Motivo do Bloqueio</label><input id="form-bloq-motivo" placeholder="Ex.: Feriado Municipal, Manutenção de Aparelho"></div>
+    <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.5rem">
+      <button class="btn btn-linha btn-sm" onclick="fecharModais()">Cancelar</button>
+      <button class="btn btn-azul btn-sm" onclick="salvarBloqueio()">Bloquear</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/config.js"></script>
+<script>
+let tokenAdmin = sessionStorage.getItem("hmno_admin_tk") || "";
+
+const apiAdm = (p, o = {}) => fetch(p, {
+  ...o,
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: "Bearer " + tokenAdmin,
+    ...(o.headers || {})
+  }
+});
+
+function sair() {
+  sessionStorage.removeItem("hmno_admin_tk");
+  location.reload();
+}
+
+async function entrar() {
+  const senha = document.getElementById("adm-senha").value.trim();
+  if (!senha) return alert("Digite a senha de administrador.");
+  const r = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ senha, usuario: "admin" })
+  });
+  if (r.ok) {
+    const d = await r.json();
+    if (d.papel === "admin") {
+      tokenAdmin = d.token;
+      sessionStorage.setItem("hmno_admin_tk", tokenAdmin);
+      iniciarAdmin();
+    } else {
+      alert("Acesso restrito ao perfil de Administrador Geral.");
+    }
+  } else {
+    alert("Senha incorreta.");
+  }
+}
+
+function iniciarAdmin() {
+  document.getElementById("login-adm").style.display = "none";
+  document.getElementById("painel-adm").style.display = "grid";
+  carregarTudo();
+}
+
+// Navegação de abas
+document.querySelectorAll(".btn-menu").forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll(".btn-menu").forEach(btn => btn.classList.remove("ativo"));
+    document.querySelectorAll(".conteudo-tab").forEach(tab => tab.style.display = "none");
+    b.classList.add("ativo");
+    document.getElementById(b.dataset.aba).style.display = "block";
+  };
+});
+
+function fecharModais() {
+  document.querySelectorAll(".modal-fundo").forEach(m => m.classList.remove("aberto"));
+}
+
+async function carregarTudo() {
+  await carregarConfigHospital();
+  await carregarEspecialidades();
+  await carregarMedicos();
+  await carregarConvenios();
+  await carregarComunicados();
+  await carregarBloqueios();
+  await carregarOuvidoria();
+  await carregarTrabalhe();
+  await carregarAuditoria();
+  await carregarBI();
+}
+
+// 1. CMS Hospital
+async function carregarConfigHospital() {
+  const r = await fetch("/api/config/public");
+  if (r.ok) {
+    const d = await r.json();
+    const h = d.hospital || d;
+    document.getElementById("cfg-nome").value = h.nome || "";
+    document.getElementById("cfg-razao").value = h.razaoSocial || "";
+    document.getElementById("cfg-cnpj").value = h.cnpj || "";
+    document.getElementById("cfg-cnes").value = h.cnes || "";
+    document.getElementById("cfg-diretor").value = h.diretorClinico || "";
+    document.getElementById("cfg-crm").value = h.crmDiretor || "";
+    document.getElementById("cfg-tel1").value = h.telefones?.[0] || "";
+    document.getElementById("cfg-tel2").value = h.telefones?.[1] || "";
+    document.getElementById("cfg-whats").value = h.whatsapp || "";
+    document.getElementById("cfg-email").value = h.email || "";
+    document.getElementById("cfg-end").value = h.endereco || "";
+    document.getElementById("cfg-cidade").value = h.cidade || "";
+    document.getElementById("cfg-cep").value = h.cep || "";
+    document.getElementById("cfg-alerta").value = h.alerta || "🚑 Pronto atendimento 24 horas. Em emergência, venha direto ao hospital ou ligue 192 (SAMU).";
+    document.getElementById("cfg-func").value = h.funcionamento || "Pronto atendimento 24 horas, todos os dias. Horário de visitas: 14h às 16h e 19h às 20h.";
+  }
+}
+
+async function salvarConfigHospital() {
+  const payload = {
+    nome: document.getElementById("cfg-nome").value.trim(),
+    razaoSocial: document.getElementById("cfg-razao").value.trim(),
+    cnpj: document.getElementById("cfg-cnpj").value.trim(),
+    cnes: document.getElementById("cfg-cnes").value.trim(),
+    diretorClinico: document.getElementById("cfg-diretor").value.trim(),
+    crmDiretor: document.getElementById("cfg-crm").value.trim(),
+    telefones: [document.getElementById("cfg-tel1").value.trim(), document.getElementById("cfg-tel2").value.trim()].filter(Boolean),
+    whatsapp: document.getElementById("cfg-whats").value.trim(),
+    email: document.getElementById("cfg-email").value.trim(),
+    endereco: document.getElementById("cfg-end").value.trim(),
+    cidade: document.getElementById("cfg-cidade").value.trim(),
+    cep: document.getElementById("cfg-cep").value.trim(),
+    alerta: document.getElementById("cfg-alerta").value.trim(),
+    funcionamento: document.getElementById("cfg-func").value.trim()
+  };
+  const r = await apiAdm("/api/admin/config", { method: "PUT", body: JSON.stringify(payload) });
+  if (r.ok) alert("Configurações do hospital salvas com sucesso no site!");
+  else alert("Erro ao salvar.");
+}
+
+// 2. Especialidades
+async function carregarEspecialidades() {
+  const r = await apiAdm("/api/admin/especialidades");
+  if (r.ok) {
+    const lista = await r.json();
+    const selBloq = document.getElementById("form-bloq-esp");
+    selBloq.innerHTML = `<option value="">Todas as especialidades</option>` + lista.map(e => `<option value="${e.id}">${e.nome}</option>`).join("");
+    document.getElementById("tb-especialidades").innerHTML = lista.map(e => `
+      <tr>
+        <td style="font-size:1.5rem">${e.icone}</td>
+        <td><b>${e.nome}</b><br><small style="color:var(--cinza-sub)">${e.desc_resumida || ""}</small></td>
+        <td><span class="tag">${e.tipo === "exame" ? "Exame" : "Consulta"}</span></td>
+        <td><small style="color:var(--azul)">${e.preparo || "Nenhum preparo especial"}</small></td>
+        <td><span class="${e.ativo ? "badge-ativo" : "badge-inativo"}">${e.ativo ? "Ativo" : "Inativo"}</span></td>
+        <td><button class="btn btn-linha btn-sm" style="color:#b91c1c;padding:3px 8px" onclick="deletarEspecialidade('${e.id}')">Excluir</button></td>
+      </tr>
+    `).join("");
+  }
+}
+function abrirModalEspecialidade() { document.getElementById("modal-esp").classList.add("aberto"); }
+async function salvarEspecialidade() {
+  const payload = {
+    nome: document.getElementById("form-esp-nome").value.trim(),
+    tipo: document.getElementById("form-esp-tipo").value,
+    icone: document.getElementById("form-esp-icone").value.trim() || "🩺",
+    descResumida: document.getElementById("form-esp-desc").value.trim(),
+    preparo: document.getElementById("form-esp-preparo").value.trim(),
+    duracaoMinutos: parseInt(document.getElementById("form-esp-duracao").value, 10) || 30
+  };
+  await apiAdm("/api/admin/especialidades", { method: "POST", body: JSON.stringify(payload) });
+  fecharModais();
+  carregarEspecialidades();
+}
+async function deletarEspecialidade(id) {
+  if (confirm("Deseja realmente remover esta especialidade?")) {
+    await apiAdm("/api/admin/especialidades/" + id, { method: "DELETE" });
+    carregarEspecialidades();
+  }
+}
+
+// 3. Médicos
+async function carregarMedicos() {
+  const r = await apiAdm("/api/admin/corpo-clinico");
+  if (r.ok) {
+    const lista = await r.json();
+    document.getElementById("tb-medicos").innerHTML = lista.map(m => `
+      <tr>
+        <td><b>${m.nome}</b></td>
+        <td><span style="font-family:monospace">${m.crm}</span></td>
+        <td>${m.area}</td>
+        <td><small>${m.dias_atendimento || "A combinar"}</small></td>
+        <td><span class="${m.mostrar_no_site ? "badge-ativo" : "badge-inativo"}">${m.mostrar_no_site ? "Sim" : "Oculto"}</span></td>
+        <td><button class="btn btn-linha btn-sm" style="color:#b91c1c;padding:3px 8px" onclick="deletarMedico('${m.id}')">Excluir</button></td>
+      </tr>
+    `).join("");
+  }
+}
+function abrirModalMedico() { document.getElementById("modal-med").classList.add("aberto"); }
+async function salvarMedico() {
+  const payload = {
+    nome: document.getElementById("form-med-nome").value.trim(),
+    crm: document.getElementById("form-med-crm").value.trim(),
+    area: document.getElementById("form-med-area").value.trim(),
+    diasAtendimento: document.getElementById("form-med-dias").value.trim(),
+    horariosAtendimento: document.getElementById("form-med-horas").value.trim(),
+    bio: document.getElementById("form-med-bio").value.trim(),
+    mostrarNoSite: document.getElementById("form-med-site").checked
+  };
+  await apiAdm("/api/admin/corpo-clinico", { method: "POST", body: JSON.stringify(payload) });
+  fecharModais();
+  carregarMedicos();
+}
+async function deletarMedico(id) {
+  if (confirm("Remover médico?")) {
+    await apiAdm("/api/admin/corpo-clinico/" + id, { method: "DELETE" });
+    carregarMedicos();
+  }
+}
+
+// 4. Convênios
+async function carregarConvenios() {
+  const r = await apiAdm("/api/admin/convenios");
+  if (r.ok) {
+    const lista = await r.json();
+    document.getElementById("tb-convenios").innerHTML = lista.map(c => `
+      <tr>
+        <td><b>${c.nome}</b></td>
+        <td><span class="tag">${c.tipo.toUpperCase()}</span></td>
+        <td><small>${c.regras || "Atendimento padrão"}</small></td>
+        <td><span class="${c.ativo ? "badge-ativo" : "badge-inativo"}">${c.ativo ? "Ativo" : "Inativo"}</span></td>
+        <td><button class="btn btn-linha btn-sm" style="color:#b91c1c;padding:3px 8px" onclick="deletarConvenio('${c.id}')">Excluir</button></td>
+      </tr>
+    `).join("");
+  }
+}
+function abrirModalConvenio() { document.getElementById("modal-conv").classList.add("aberto"); }
+async function salvarConvenio() {
+  const payload = {
+    nome: document.getElementById("form-conv-nome").value.trim(),
+    tipo: document.getElementById("form-conv-tipo").value,
+    regras: document.getElementById("form-conv-regras").value.trim()
+  };
+  await apiAdm("/api/admin/convenios", { method: "POST", body: JSON.stringify(payload) });
+  fecharModais();
+  carregarConvenios();
+}
+async function deletarConvenio(id) {
+  if (confirm("Excluir convênio?")) {
+    await apiAdm("/api/admin/convenios/" + id, { method: "DELETE" });
+    carregarConvenios();
+  }
+}
+
+// 5. Comunicados
+async function carregarComunicados() {
+  const r = await apiAdm("/api/admin/comunicados");
+  if (r.ok) {
+    const lista = await r.json();
+    document.getElementById("tb-comunicados").innerHTML = lista.map(c => `
+      <tr>
+        <td><b>${c.titulo}</b></td>
+        <td><span class="tag">${c.categoria}</span></td>
+        <td>${c.destaque ? "⭐ Sim" : "Não"}</td>
+        <td><small>${c.data_publicacao}</small></td>
+        <td><button class="btn btn-linha btn-sm" style="color:#b91c1c;padding:3px 8px" onclick="deletarComunicado('${c.id}')">Excluir</button></td>
+      </tr>
+    `).join("");
+  }
+}
+function abrirModalComunicado() { document.getElementById("modal-com").classList.add("aberto"); }
+async function salvarComunicado() {
+  const payload = {
+    titulo: document.getElementById("form-com-titulo").value.trim(),
+    categoria: document.getElementById("form-com-cat").value,
+    conteudo: document.getElementById("form-com-conteudo").value.trim(),
+    destaque: document.getElementById("form-com-destaque").checked
+  };
+  await apiAdm("/api/admin/comunicados", { method: "POST", body: JSON.stringify(payload) });
+  fecharModais();
+  carregarComunicados();
+}
+async function deletarComunicado(id) {
+  if (confirm("Excluir comunicado?")) {
+    await apiAdm("/api/admin/comunicados/" + id, { method: "DELETE" });
+    carregarComunicados();
+  }
+}
+
+// 6. Bloqueios
+async function carregarBloqueios() {
+  const r = await apiAdm("/api/admin/bloqueios");
+  if (r.ok) {
+    const lista = await r.json();
+    document.getElementById("tb-bloqueios").innerHTML = lista.map(b => `
+      <tr>
+        <td><b>${b.data}</b></td>
+        <td>${b.hora || "Dia todo"}</td>
+        <td>${b.especialidade_id || "Todas"}</td>
+        <td>${b.motivo}</td>
+        <td><button class="btn btn-linha btn-sm" style="color:#b91c1c;padding:3px 8px" onclick="deletarBloqueio('${b.id}')">Remover</button></td>
+      </tr>
+    `).join("");
+  }
+}
+function abrirModalBloqueio() { document.getElementById("modal-bloq").classList.add("aberto"); }
+async function salvarBloqueio() {
+  const payload = {
+    data: document.getElementById("form-bloq-data").value,
+    hora: document.getElementById("form-bloq-hora").value || null,
+    especialidadeId: document.getElementById("form-bloq-esp").value || null,
+    motivo: document.getElementById("form-bloq-motivo").value.trim()
+  };
+  if (!payload.data || !payload.motivo) return alert("Data e motivo são obrigatórios.");
+  await apiAdm("/api/admin/bloqueios", { method: "POST", body: JSON.stringify(payload) });
+  fecharModais();
+  carregarBloqueios();
+}
+async function deletarBloqueio(id) {
+  await apiAdm("/api/admin/bloqueios/" + id, { method: "DELETE" });
+  carregarBloqueios();
+}
+
+// 7. Ouvidoria
+async function carregarOuvidoria() {
+  const r = await apiAdm("/api/admin/ouvidoria");
+  if (r.ok) {
+    const lista = await r.json();
+    document.getElementById("tb-ouvidoria").innerHTML = lista.map(o => `
+      <tr>
+        <td><b>${o.tipo}</b></td>
+        <td>${o.nome || "Anônimo"}<br><small>${o.contato || ""}</small></td>
+        <td style="max-width:320px">${o.mensagem}</td>
+        <td><small>${new Date(o.criado_em).toLocaleDateString("pt-BR")}</small></td>
+        <td><span class="tag">${o.status}</span></td>
+        <td><button class="btn btn-linha btn-sm" onclick="responderOuvidoria('${o.id}')">Tratar</button></td>
+      </tr>
+    `).join("");
+  }
+}
+async function responderOuvidoria(id) {
+  const resp = prompt("Registrar resposta / providência adotada:");
+  if (resp !== null) {
+    await apiAdm("/api/admin/ouvidoria/" + id, { method: "PATCH", body: JSON.stringify({ status: "respondido", resposta: resp }) });
+    carregarOuvidoria();
+  }
+}
+
+// 8. Trabalhe Conosco
+async function carregarTrabalhe() {
+  const r = await apiAdm("/api/admin/trabalhe-conosco");
+  if (r.ok) {
+    const lista = await r.json();
+    document.getElementById("tb-trabalhe").innerHTML = lista.map(t => `
+      <tr>
+        <td><b>${t.nome}</b></td>
+        <td><span class="tag">${t.area}</span></td>
+        <td>${t.telefone}</td>
+        <td>${t.email || "-"}</td>
+        <td><small>${new Date(t.criado_em).toLocaleDateString("pt-BR")}</small></td>
+        <td><button class="btn btn-linha btn-sm" onclick="alert('${t.curriculo_texto ? t.curriculo_texto.replace(/'/g, "") : "Sem texto informado"}')">Ver Dados</button></td>
+      </tr>
+    `).join("");
+  }
+}
+
+// 9. Relatórios & BI
+async function carregarBI() {
+  const r = await apiAdm("/api/painel/metricas");
+  if (r.ok) {
+    const m = await r.json();
+    document.getElementById("bi-total").textContent = m.totalGeral;
+    const conf = m.porStatus?.confirmado || 0;
+    const canc = m.porStatus?.cancelado || 0;
+    document.getElementById("bi-taxa-conf").textContent = m.totalGeral ? Math.round((conf / m.totalGeral) * 100) + "%" : "0%";
+    document.getElementById("bi-taxa-canc").textContent = m.totalGeral ? Math.round((canc / m.totalGeral) * 100) + "%" : "0%";
+    document.getElementById("bi-sus").textContent = `${conf + canc} solicitados`;
+    
+    document.getElementById("bi-grafico-esps").innerHTML = m.topEspecialidades.map(e => `
+      <div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid #eee">
+        <span>🩺 ${e.especialidade_nome}</span>
+        <b>${e.qtd} agendamentos</b>
+      </div>
+    `).join("");
+  }
+}
+
+// 10. Auditoria
+async function carregarAuditoria() {
+  const r = await apiAdm("/api/admin/auditoria");
+  if (r.ok) {
+    const lista = await r.json();
+    document.getElementById("tb-auditoria").innerHTML = lista.map(l => `
+      <tr>
+        <td><small>${new Date(l.data_hora).toLocaleString("pt-BR")}</small></td>
+        <td><b>${l.usuario}</b></td>
+        <td><span class="tag">${l.acao}</span></td>
+        <td><small style="font-family:monospace">${l.agendamento_id || "-"}</small></td>
+        <td><small>${l.detalhes || ""}</small></td>
+      </tr>
+    `).join("");
+  }
+}
+
+// Iniciar se token presente
+if (tokenAdmin) iniciarAdmin();
+</script>
+</body>
+</html>

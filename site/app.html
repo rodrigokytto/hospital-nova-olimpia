@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HMNO · Aplicativo do Paciente</title>
+<meta name="description" content="Agendamento de consultas e exames, acompanhamento em tempo real e cuidados com a maternidade no Hospital e Maternidade Nova Olímpia.">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  body{background:var(--creme);min-height:100dvh;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .app-top{background:var(--azul);color:#fff;padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem 3.2rem;border-radius:0 0 28px 28px}
+  .app-top h1{color:#fff;font-size:1.5rem}
+  .app-top p{opacity:.85;font-size:.9rem}
+  .tela{display:none;padding:1.2rem;max-width:620px;margin:auto}
+  .tela.ativa{display:block}
+  .atalhos{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:-1.8rem}
+  .atalho{background:#fff;border-radius:18px;padding:1.1rem;border:1px solid var(--borda);box-shadow:var(--sombra);text-align:left;font:inherit;cursor:pointer;color:inherit;text-decoration:none}
+  .atalho span{font-size:1.7rem;display:block;margin-bottom:.3rem}
+  .atalho b{color:var(--azul);display:block}
+  .atalho small{color:var(--suave);font-size:.8rem}
+  .urg{background:#fff3f1;border:1px solid var(--coral-2);border-radius:16px;padding:1rem;margin-top:1rem;font-size:.9rem}
+  
+  .item-ag{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:1.2rem;margin-bottom:.9rem;box-shadow:0 4px 12px rgba(0,0,0,0.03)}
+  .item-ag .linha{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+  .st{font-size:.72rem;font-weight:800;text-transform:uppercase;padding:.25rem .65rem;border-radius:999px}
+  .st.solicitado{background:#fff4d6;color:#8a6200}.st.confirmado{background:#dff5ea;color:#156b47}.st.aguardando{background:#e1f0f4;color:#0f4c5c}.st.em_atendimento{background:#ede9fe;color:#5b21b6}.st.cancelado{background:#fde3e1;color:#a33}.st.realizado{background:#e3eef1;color:var(--azul)}
+  
+  .tabbar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--borda);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:40}
+  .tabbar button{flex:1;background:none;border:0;padding:.6rem 0 .5rem;font:700 .7rem var(--sans);color:var(--suave);cursor:pointer}
+  .tabbar button span{display:block;font-size:1.35rem}
+  .tabbar button.on{color:var(--coral)}
+  
+  .mala-item{display:flex;gap:.8rem;align-items:center;background:#fff;border:1px solid var(--borda);border-radius:12px;padding:.8rem 1rem;margin-bottom:.5rem;cursor:pointer}
+  .mala-item input{width:20px;height:20px;accent-color:var(--coral)}
+  .mala-item.ok span{text-decoration:line-through;color:var(--suave)}
+  .prog{height:10px;border-radius:10px;background:var(--areia);overflow:hidden;margin:.6rem 0 1rem}
+  .prog i{display:block;height:100%;background:var(--coral);transition:width .3s}
+  h2.t{font-size:1.5rem;margin-bottom:.8rem}
+  
+  .box-busca-meus{background:#fff;border:1px solid var(--borda);border-radius:16px;padding:1rem;margin-bottom:1.2rem}
+  .box-busca-meus label{display:block;font-size:0.85rem;font-weight:700;margin-bottom:0.4rem;color:var(--azul)}
+  .box-busca-meus div{display:flex;gap:0.5rem}
+  .box-busca-meus input{flex:1;font:inherit;padding:0.6rem 0.8rem;border:1px solid var(--borda);border-radius:10px;font-size:0.9rem}
+</style>
+</head>
+<body>
+
+<header class="app-top">
+  <p id="saud">Olá!</p>
+  <h1>Hospital e Maternidade<br>Nova Olímpia</h1>
+</header>
+
+<!-- INÍCIO -->
+<section class="tela ativa" id="t-inicio" style="padding-top:0">
+  <div class="atalhos" style="margin-top:-1.4rem">
+    <button class="atalho" data-ir="agendar"><span>📅</span><b>Agendar</b><small>Consultas e exames</small></button>
+    <button class="atalho" data-ir="meus"><span>🗂️</span><b>Meus agendamentos</b><small id="qtd-ag">Ver status</small></button>
+    <button class="atalho" data-ir="gestante"><span>🤰</span><b>Gestante</b><small>Mala da maternidade</small></button>
+    <a class="atalho" data-whats target="_blank" rel="noopener"><span>💬</span><b>Recepção</b><small>Falar no WhatsApp</small></a>
+  </div>
+  <div class="urg">🚑 <b>Emergência médica?</b> Não aguarde agendamento: venha imediatamente ao pronto atendimento 24h ou ligue <a href="tel:192"><b>192 (SAMU)</b></a>.</div>
+  
+  <h2 class="t" style="margin-top:1.6rem">Próximo agendamento</h2>
+  <div id="proximo"></div>
+</section>
+
+<!-- AGENDAR -->
+<section class="tela" id="t-agendar">
+  <div id="ag-app"></div>
+</section>
+
+<!-- MEUS AGENDAMENTOS -->
+<section class="tela" id="t-meus">
+  <h2 class="t">Meus agendamentos</h2>
+  <p style="color:var(--suave);font-size:0.88rem;margin-bottom:1rem">Acompanhe a confirmação e o status do seu atendimento pelo hospital.</p>
+  
+  <div class="box-busca-meus">
+    <label for="input-busca-paciente">🔍 Já agendou? Consulte pelo seu telefone ou protocolo</label>
+    <div>
+      <input type="text" id="input-busca-paciente" placeholder="(65) 99999-9999 ou HMNO-XXXXXX">
+      <button class="btn btn-azul btn-sm" id="btn-buscar-servidor">Buscar</button>
+    </div>
+  </div>
+
+  <div id="lista-meus"></div>
+</section>
+
+<!-- GESTANTE -->
+<section class="tela" id="t-gestante">
+  <h2 class="t">Mala da maternidade</h2>
+  <p style="color:var(--suave);font-size:.9rem">Checklist interativo do que levar para a mãe e para o bebê. Fica salvo no seu aparelho.</p>
+  <div class="prog"><i id="prog"></i></div>
+  <div id="mala-app"></div>
+  <button class="btn btn-coral" style="width:100%;justify-content:center;margin-top:1.2rem" data-ir="agendar" data-esp="go">🤰 Agendar consulta de pré-natal</button>
+</section>
+
+<!-- CONTATO -->
+<section class="tela" id="t-contato">
+  <h2 class="t">Hospital e Atendimento</h2>
+  <div class="card" style="margin-bottom:.8rem">
+    <h3>📍 Endereço</h3>
+    <p id="c-end"></p>
+    <a class="btn btn-linha btn-sm" style="margin-top:0.8rem" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Rua+Minas+Gerais+831+Nova+Ol%C3%ADmpia+MT">Abrir rotas no mapa</a>
+  </div>
+  <div class="card" style="margin-bottom:.8rem">
+    <h3>📞 Telefones da Recepção</h3>
+    <p id="c-tel"></p>
+  </div>
+  <div class="card" style="margin-bottom:.8rem">
+    <h3>🕐 Funcionamento</h3>
+    <p id="c-func"></p>
+    <p style="font-size:0.85rem;color:var(--suave);margin-top:0.5rem"><b>Horário de Visitas:</b> 14h às 16h e 19h às 20h.</p>
+  </div>
+  <a class="btn btn-whats" style="width:100%;justify-content:center;margin-top:0.5rem" data-whats target="_blank" rel="noopener">💬 Falar no WhatsApp da recepção</a>
+  <button class="btn btn-azul" style="width:100%;justify-content:center;margin-top:.7rem" id="btn-instalar" hidden>📲 Adicionar à tela de início</button>
+  <p class="aviso" style="text-align:center;margin-top:0.8rem">No iPhone: toque no ícone de Compartilhar e selecione “Adicionar à Tela de Início”.</p>
+</section>
+
+<!-- BARRA INFERIOR DE ABAS -->
+<nav class="tabbar">
+  <button class="on" data-ir="inicio"><span>🏠</span>Início</button>
+  <button data-ir="agendar"><span>📅</span>Agendar</button>
+  <button data-ir="meus"><span>🗂️</span>Meus</button>
+  <button data-ir="gestante"><span>🤰</span>Gestante</button>
+  <button data-ir="contato"><span>📞</span>Contato</button>
+</nav>
+
+<script src="assets/config.js"></script>
+<script src="assets/agendamento.js"></script>
+<script>
+const C = window.HMNO, A = window.Agendamento;
+const h = new Date().getHours();
+document.getElementById("saud").textContent = h < 12 ? "Bom dia!" : h < 18 ? "Boa tarde!" : "Boa noite!";
+document.querySelectorAll("[data-whats]").forEach(a => a.href = A.linkWhats(`Olá! Vim pelo aplicativo do ${C.nome}.`));
+document.getElementById("c-end").innerHTML = `${C.endereco}<br>${C.cidade} · CEP ${C.cep}`;
+document.getElementById("c-tel").innerHTML = C.telefones.map(t => `<a href="tel:+55${t.replace(/\D/g,"")}">${t}</a>`).join("<br>");
+document.getElementById("c-func").textContent = C.funcionamento;
+
+const ag = A.montar(document.getElementById("ag-app"), { onDone: () => atualizar() });
+
+function ir(tela, esp) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.toggle("ativa", t.id === "t-" + tela));
+  document.querySelectorAll(".tabbar button").forEach(b => b.classList.toggle("on", b.dataset.ir === tela));
+  if (tela === "agendar") {
+    ag.reset();
+    if (esp) document.querySelector(`#ag-app [data-esp="${esp}"]`)?.click();
+  }
+  if (tela === "meus" || tela === "inicio") atualizar();
+  window.scrollTo(0, 0);
+  history.replaceState(null, "", "#" + tela);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-ir]");
+  if (b) ir(b.dataset.ir, b.dataset.esp);
+});
+
+function obterRotuloStatus(st) {
+  const map = {
+    solicitado: "Aguardando confirmação",
+    confirmado: "Confirmado",
+    aguardando: "Na recepção",
+    em_atendimento: "Em atendimento",
+    realizado: "Atendimento realizado",
+    cancelado: "Cancelado",
+    faltou: "Não compareceu"
+  };
+  return map[st] || st;
+}
+
+function cartao(a, comAcoes) {
+  const espConfig = C.especialidades.find(e => e.id === a.especialidade);
+  const orientacao = espConfig?.preparo ? `<div style="background:#e1f0f4;padding:8px 10px;border-radius:10px;font-size:0.82rem;margin-top:0.6rem;color:#0f4c5c"><b>📌 Preparo do exame:</b> ${A.esc(espConfig.preparo)}</div>` : "";
+
+  return `<div class="item-ag">
+    <div class="linha">
+      <b style="color:var(--azul);font-size:1.05rem">${espConfig?.icone || "🩺"} ${A.esc(a.especialidadeNome)}</b>
+      <span class="st ${a.status}">${obterRotuloStatus(a.status)}</span>
+    </div>
+    <div style="font-size:.9rem;color:var(--suave);margin-top:.4rem">
+      📅 <b>${A.dataBR(a.data)} às ${a.hora}</b><br>
+      👤 Paciente: ${A.esc(a.nome)} · Protocolo: <span style="font-family:monospace;font-weight:700">${a.protocolo}</span><br>
+      💳 Atendimento: ${A.esc(a.convenio || "Particular")}
+    </div>
+    ${orientacao}
+    ${comAcoes && a.status !== "cancelado" ? `
+      <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
+        <button class="btn btn-linha btn-sm" data-ics="${a.id || a.protocolo}">📅 Salvar na Agenda</button>
+        <a class="btn btn-whats btn-sm" target="_blank" rel="noopener" href="${A.linkWhats(A.mensagemWhats(a))}">💬 Reenviar WhatsApp</a>
+        <button class="btn btn-linha btn-sm" style="color:#a33;border-color:#fca5a5" data-cancelar="${a.id || a.protocolo}">Cancelar</button>
+      </div>` : ""}
+  </div>`;
+}
+
+async function sincronizarComServidor(lista) {
+  if (!C.apiUrl) return lista;
+  await Promise.all(lista.map(async a => {
+    try {
+      const r = await fetch(`${C.apiUrl}/api/agendamentos/${a.id}`);
+      if (r.ok) {
+        const s = await r.json();
+        if (s.status && s.status !== a.status) {
+          A.Store.atualizar(a.id, { status: s.status });
+          a.status = s.status;
+        }
+      }
+    } catch {}
+  }));
+  return A.Store.listar();
+}
+
+async function atualizar() {
+  let lista = await sincronizarComServidor(A.Store.listar());
+  lista.sort((x, y) => (x.data + " " + x.hora).localeCompare(y.data + " " + y.hora));
+  const hoje = new Date().toISOString().slice(0, 10);
+  const futuros = lista.filter(a => a.data >= hoje && a.status !== "cancelado");
+
+  document.getElementById("qtd-ag").textContent = futuros.length ? `${futuros.length} ativo(s)` : "Ver status";
+  document.getElementById("proximo").innerHTML = futuros[0] ? cartao(futuros[0], false)
+    : `<div class="card"><p style="color:var(--suave)">Você não possui agendamentos futuros pendentes.</p><button class="btn btn-coral btn-sm" data-ir="agendar">Agendar agora</button></div>`;
+
+  document.getElementById("lista-meus").innerHTML = lista.length ? lista.slice().reverse().map(a => cartao(a, true)).join("")
+    : `<p style="color:var(--suave);text-align:center;padding:1.5rem">Nenhum agendamento gravado neste aparelho.<br>Use a busca acima para consultar pelo telefone ou agende um novo.</p>`;
+}
+
+// Busca remota
+document.getElementById("btn-buscar-servidor").onclick = async () => {
+  const termo = document.getElementById("input-busca-paciente").value.trim();
+  if (!termo) return alert("Digite seu telefone ou número do protocolo.");
+  try {
+    const res = await A.Api.consultarPaciente(termo);
+    if (!res.length) {
+      alert("Nenhum agendamento encontrado para este telefone ou protocolo.");
+      return;
+    }
+    // Mescla no armazenamento local
+    const locais = A.Store.listar();
+    res.forEach(remoto => {
+      if (!locais.some(l => l.protocolo === remoto.protocolo)) {
+        locais.push(remoto);
+      }
+    });
+    A.Store.salvar(locais);
+    await atualizar();
+    alert(`Encontrado(s) ${res.length} agendamento(s)!`);
+  } catch (err) {
+    alert("Erro ao buscar no servidor: " + err.message);
+  }
+};
+
+// Cancelamento
+document.addEventListener("click", async e => {
+  const bIcs = e.target.closest("[data-ics]");
+  if (bIcs) {
+    const ag = A.Store.listar().find(x => x.id === bIcs.dataset.ics || x.protocolo === bIcs.dataset.ics);
+    if (ag) window.Agendamento.gerarIcs(ag);
+    return;
+  }
+  const b = e.target.closest("[data-cancelar]");
+  if (!b) return;
+  const idOuProtocolo = b.dataset.cancelar;
+  const a = A.Store.listar().find(x => x.id === idOuProtocolo || x.protocolo === idOuProtocolo);
+  if (!a) return;
+  if (!confirm(`Deseja realmente cancelar seu agendamento de ${a.especialidadeNome} para o dia ${A.dataBR(a.data)} às ${a.hora}?`)) return;
+
+  A.Store.atualizar(a.id, { status: "cancelado" });
+  if (C.apiUrl) {
+    fetch(`${C.apiUrl}/api/paciente/cancelar`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: a.id, protocolo: a.protocolo })
+    }).catch(() => {});
+  }
+  window.open(A.linkWhats(`Olá! Preciso *cancelar* o agendamento ${a.protocolo} (${a.especialidadeNome}, dia ${A.dataBR(a.data)} às ${a.hora}) de ${a.nome}.`), "_blank");
+  atualizar();
+});
+
+// Mala da maternidade
+const MALA = [
+  "Documento oficial com foto e CPF",
+  "Cartão de Pré-natal da Gestante com últimos exames",
+  "Cartão SUS e/ou carteirinha do convênio",
+  "3 a 4 camisolas ou pijamas abertos na frente (amamentação)",
+  "2 sutiãs de amamentação confortáveis",
+  "Absorventes pós-parto ou geriátricos de boa absorção",
+  "Itens de higiene pessoal (escova, sabonete, toalha)",
+  "Chinelo antiderrapante e meias confortáveis",
+  "Roupa para a mãe usar na alta hospitalar",
+  "6 bodies e 6 macacões tamanho RN/P para o bebê",
+  "Meias, luvinhas e touquinhas de algodão",
+  "Pacote de fraldas descartáveis RN e lenços umedecidos sem álcool",
+  "2 mantas de algodão e conjunto de saída da maternidade",
+  "Fraldinhas de boca e pano de ombro"
+];
+
+let marcados;
+try {
+  marcados = new Set(JSON.parse(localStorage.getItem("hmno_mala")) || []);
+} catch {
+  marcados = new Set();
+}
+
+function renderMala() {
+  document.getElementById("mala-app").innerHTML = MALA.map((m, i) => `
+    <label class="mala-item ${marcados.has(i) ? "ok" : ""}">
+      <input type="checkbox" data-m="${i}" ${marcados.has(i) ? "checked" : ""}>
+      <span>${m}</span>
+    </label>
+  `).join("");
+  document.getElementById("prog").style.width = (marcados.size / MALA.length * 100) + "%";
+}
+
+document.getElementById("mala-app").addEventListener("change", e => {
+  const i = +e.target.dataset.m;
+  e.target.checked ? marcados.add(i) : marcados.delete(i);
+  try {
+    localStorage.setItem("hmno_mala", JSON.stringify([...marcados]));
+  } catch {}
+  renderMala();
+});
+renderMala();
+
+const inicial = (location.hash || "").slice(1);
+ir(["inicio","agendar","meus","gestante","contato"].includes(inicial) ? inicial : "inicio");
+
+// Se veio com parâmetro ?busca= na URL, busca automaticamente no servidor
+const paramsUrl = new URLSearchParams(window.location.search);
+const buscaParam = paramsUrl.get("busca");
+if (buscaParam) {
+  document.getElementById("input-busca-paciente").value = buscaParam;
+  ir("meus");
+  setTimeout(() => document.getElementById("btn-buscar-servidor").click(), 250);
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+let pi;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault();
+  pi = e;
+  document.getElementById("btn-instalar").hidden = false;
+});
+document.getElementById("btn-instalar").onclick = () => {
+  if (pi) pi.prompt();
+};
+</script>
+</body>
+</html>
