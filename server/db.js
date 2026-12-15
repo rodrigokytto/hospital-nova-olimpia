@@ -215,6 +215,14 @@ async function migrarPg() {
     CREATE INDEX IF NOT EXISTS idx_ag_protocolo ON agendamentos (protocolo);
     CREATE INDEX IF NOT EXISTS idx_chamadas_tempo ON chamadas_tv (chamado_em DESC);
   `);
+  for (const c of [
+    "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS medico_id TEXT;",
+    "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS medico_nome TEXT;",
+    "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS evolucao_medica TEXT;",
+    "ALTER TABLE logs_auditoria ADD COLUMN IF NOT EXISTS detalhes TEXT;"
+  ]) {
+    try { await pool.query(c); } catch (_) {}
+  }
 }
 
 async function migrarSqlite() {
@@ -380,7 +388,7 @@ async function migrarSqlite() {
     CREATE INDEX IF NOT EXISTS idx_ag_protocolo ON agendamentos (protocolo);
     CREATE INDEX IF NOT EXISTS idx_chamadas_tempo ON chamadas_tv (chamado_em DESC);
   `);
-  for (const c of ["ALTER TABLE agendamentos ADD COLUMN medico_id TEXT;", "ALTER TABLE agendamentos ADD COLUMN medico_nome TEXT;", "ALTER TABLE agendamentos ADD COLUMN evolucao_medica TEXT;"]) {
+  for (const c of ["ALTER TABLE agendamentos ADD COLUMN medico_id TEXT;", "ALTER TABLE agendamentos ADD COLUMN medico_nome TEXT;", "ALTER TABLE agendamentos ADD COLUMN evolucao_medica TEXT;", "ALTER TABLE logs_auditoria ADD COLUMN detalhes TEXT;"]) {
     try { sqliteDb.exec(c); } catch (_) {}
   }
 }
