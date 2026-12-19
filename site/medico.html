@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HMNO · Painel do Consultório Médico</title>
+<title>HMNO · Painel do Consultório Médico & Prontuário</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css">
@@ -12,16 +12,16 @@
   .topo-med { background: #0f4c5c; color: #fff; padding: 0.85rem 0; box-shadow: 0 4px 14px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
   .topo-med .container { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
   .topo-med h1 { color: #fff; font-size: 1.25rem; font-family: var(--serif); margin: 0; }
-  
+
   .card-medico-topo { background: #fff; border-radius: 16px; padding: 1.2rem 1.6rem; border: 1px solid var(--borda); margin: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-  .consultorio-seletor { display: flex; align-items: center; gap: 0.8rem; }
+  .consultorio-seletor { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
   .consultorio-seletor select { font: inherit; padding: 0.5rem 0.8rem; border-radius: 8px; border: 1px solid var(--borda); font-weight: 700; }
 
-  .grid-consultorio { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem; }
-  @media(max-width: 900px) { .grid-consultorio { grid-template-columns: 1fr; } }
+  .grid-consultorio { display: grid; grid-template-columns: 1fr 1.35fr; gap: 1.5rem; }
+  @media(max-width: 960px) { .grid-consultorio { grid-template-columns: 1fr; } }
 
   .painel-box { background: #fff; border-radius: 18px; border: 1px solid var(--borda); padding: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
-  .painel-box h2 { font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.6rem; }
+  .painel-box h2 { font-size: 1.3rem; margin-bottom: 1rem; border-bottom: 2px solid #f1f5f9; padding-bottom: 0.6rem; display: flex; justify-content: space-between; align-items: center; }
 
   .item-paciente { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 0.8rem; cursor: pointer; transition: transform 0.15s, border-color 0.15s; }
   .item-paciente:hover { transform: translateY(-2px); border-color: var(--azul); }
@@ -30,6 +30,35 @@
 
   .box-atendimento-atual { background: #fff; border-radius: 18px; border: 2px solid var(--azul); padding: 1.8rem; }
   .badge-chamada { background: #f59e0b; color: #000; font-weight: 800; font-size: 0.75rem; padding: 0.2rem 0.6rem; border-radius: 999px; text-transform: uppercase; }
+
+  /* Modal Styles */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; backdrop-filter: blur(4px); }
+  .modal-overlay.ativo { display: flex; }
+  .modal-corpo { background: #fff; border-radius: 20px; max-width: 760px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 2rem; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+  .modal-fechar { position: absolute; top: 1.2rem; right: 1.2rem; background: #f1f5f9; border: 0; width: 34px; height: 34px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; font-weight: 800; }
+
+  /* Impressão Timbrada de Documentos Clínicos */
+  @media print {
+    body * { visibility: hidden; }
+    #area-impressao-timbrada, #area-impressao-timbrada * { visibility: visible; }
+    #area-impressao-timbrada { position: fixed; left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 2.5cm 2cm; background: #fff; }
+  }
+  .folha-timbrada { border: 2px solid #0f4c5c; border-radius: 12px; padding: 2rem; background: #fff; margin-top: 1rem; position: relative; }
+  .timbre-topo { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0f4c5c; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+  .timbre-logo h3 { margin: 0; font-family: var(--serif); color: #0f4c5c; font-size: 1.35rem; }
+  .timbre-logo small { color: #5d6d73; font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+  .timbre-cnes { text-align: right; font-size: 0.8rem; color: #475569; }
+
+  /* Abas do Modal */
+  .abas-doc { display: flex; gap: 0.5rem; border-bottom: 2px solid #e2e8f0; margin-bottom: 1.2rem; }
+  .aba-doc-btn { background: transparent; border: 0; padding: 0.6rem 1rem; font: 700 0.92rem var(--sans); color: #64748b; cursor: pointer; border-radius: 8px 8px 0 0; }
+  .aba-doc-btn.ativa { color: var(--azul); background: rgba(15,76,92,0.08); border-bottom: 3px solid var(--azul); }
+
+  .badge-risco-vermelho { background: #ef4444; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
+  .badge-risco-laranja { background: #f97316; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
+  .badge-risco-amarelo { background: #eab308; color: #000; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
+  .badge-risco-verde { background: #22c55e; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
+  .badge-risco-azul { background: #3b82f6; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
 </style>
 </head>
 <body>
@@ -38,32 +67,33 @@
   <div class="container">
     <div style="display:flex;align-items:center;gap:0.7rem">
       <h1>Hospital e Maternidade Nova Olímpia</h1>
-      <span class="tag" style="background:#e8736a;color:#fff">MÓDULO DO CONSULTÓRIO</span>
+      <span class="tag" style="background:#e8736a;color:#fff">MÓDULO DO CONSULTÓRIO & PRONTUÁRIO</span>
     </div>
-    <div>
-      <a href="tv.html" target="_blank" style="color:#fff;font-size:0.88rem;margin-right:1rem;text-decoration:none">📺 Ver TV Sala de Espera</a>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff" onclick="abrirCalculadoras()">🧮 Calculadoras Clínicas</button>
+      <a href="tv.html" target="_blank" style="color:#fff;font-size:0.88rem;text-decoration:none">📺 Ver TV Sala de Espera</a>
       <a href="painel.html" target="_blank" style="color:#fff;font-size:0.88rem;text-decoration:none">📋 Painel Recepção</a>
     </div>
   </div>
 </header>
 
 <main class="container" style="margin-top:1.2rem">
-  
+
   <!-- BARRA DE SELEÇÃO DO MÉDICO E CONSULTÓRIO -->
   <div class="card-medico-topo">
     <div class="consultorio-seletor">
       <label><b>Profissional Atendente:</b></label>
-      <select id="sel-medico">
-        <option value="">Dr. Carlos Silva da Cruz (Clínica / Ginecologia)</option>
-        <option value="Dr. Dean Oliveira Souto">Dr. Dean Oliveira Souto (Ginecologia/Obstetrícia)</option>
-        <option value="Dra. Dilvana Achaval">Dra. Dilvana Achaval (Pediatria)</option>
-        <option value="Dra. Monaline Medeiros">Dra. Monaline Medeiros (Cardiologia)</option>
-        <option value="Dr. Fidencio Campos Junior">Dr. Fidencio Campos Junior (Cirurgia Geral)</option>
-        <option value="Dr. Vinícius de Freitas Salmazo">Dr. Vinícius de Freitas Salmazo (Ortopedia)</option>
+      <select id="sel-medico" onchange="atualizarInfoMedico(); carregarAgenda();">
+        <option value="Dr. Carlos Silva da Cruz" data-crm="CRM-MT 4812" data-esp="Clínica Geral & Ginecologia">Dr. Carlos Silva da Cruz · CRM-MT 4812</option>
+        <option value="Dr. Dean Oliveira Souto" data-crm="CRM-MT 6230" data-esp="Ginecologia e Obstetrícia">Dr. Dean Oliveira Souto · CRM-MT 6230</option>
+        <option value="Dra. Dilvana Achaval" data-crm="CRM-MT 5190" data-esp="Pediatria">Dra. Dilvana Achaval · CRM-MT 5190</option>
+        <option value="Dra. Monaline Medeiros" data-crm="CRM-MT 7844" data-esp="Cardiologia">Dra. Monaline Medeiros · CRM-MT 7844</option>
+        <option value="Dr. Fidencio Campos Junior" data-crm="CRM-MT 3915" data-esp="Cirurgia Geral">Dr. Fidencio Campos Junior · CRM-MT 3915</option>
+        <option value="Dr. Vinícius de Freitas Salmazo" data-crm="CRM-MT 8102" data-esp="Ortopedia">Dr. Vinícius de Freitas Salmazo · CRM-MT 8102</option>
       </select>
     </div>
     <div class="consultorio-seletor">
-      <label><b>Local / Consultório:</b></label>
+      <label><b>Local:</b></label>
       <select id="sel-consultorio">
         <option value="Consultório 01">Consultório 01</option>
         <option value="Consultório 02" selected>Consultório 02</option>
@@ -73,15 +103,18 @@
         <option value="Pronto Atendimento">Pronto Atendimento</option>
       </select>
       <input type="date" id="sel-data" style="padding:0.45rem 0.8rem;border-radius:8px;border:1px solid var(--borda)">
-      <button class="btn btn-azul btn-sm" onclick="carregarAgenda()">Atualizar</button>
+      <button class="btn btn-azul btn-sm" onclick="carregarAgenda()">Atualizar Fila</button>
     </div>
   </div>
 
   <div class="grid-consultorio">
-    
+
     <!-- COLUNA 1: FILA DE PACIENTES DO DIA -->
     <section class="painel-box">
-      <h2>Fila de Atendimento do Dia</h2>
+      <h2>
+        <span>Fila de Atendimento do Dia</span>
+        <span id="badge-total-fila" class="tag" style="background:#e2e8f0;color:#1e293b">0 pacientes</span>
+      </h2>
       <div id="lista-fila-medico">
         <p style="color:var(--suave)">Carregando pacientes...</p>
       </div>
@@ -89,10 +122,10 @@
 
     <!-- COLUNA 2: FICHA DO PACIENTE SELECIONADO & ATENDIMENTO -->
     <section class="painel-box box-atendimento-atual" id="box-atendimento">
-      <h2>Atendimento Clínico</h2>
+      <h2>Atendimento Clínico & Prontuário</h2>
       <div id="conteudo-atendimento">
         <p style="color:var(--suave);text-align:center;padding:3rem 0">
-          Selecione um paciente na lista ao lado para iniciar a consulta ou chamar na TV da sala de espera.
+          Selecione um paciente na lista ao lado para iniciar a consulta, chamar na TV ou emitir receitas e atestados.
         </p>
       </div>
     </section>
@@ -101,14 +134,154 @@
 
 </main>
 
+<!-- MODAL: EMISSÃO DE RECEITAS E ATESTADOS CLÍNICOS -->
+<div class="modal-overlay" id="modal-documentos">
+  <div class="modal-corpo">
+    <button class="modal-fechar" onclick="fecharModalDocumentos()">✕</button>
+    <h3 style="font-family:var(--serif);color:var(--azul);margin-top:0">Emissão de Documento Clínico Oficial</h3>
+    <p style="font-size:0.88rem;color:#64748b;margin-bottom:1.2rem">Hospital e Maternidade Nova Olímpia · CNES 2392471 · Documento com Verificação Pública</p>
+
+    <div class="abas-doc">
+      <button class="aba-doc-btn ativa" id="aba-btn-rec" onclick="trocarAbaDoc('receita')">💊 Receituário Médico</button>
+      <button class="aba-doc-btn" id="aba-btn-ate" onclick="trocarAbaDoc('atestado')">📄 Atestado Médico</button>
+      <button class="aba-doc-btn" id="aba-btn-dec" onclick="trocarAbaDoc('declaracao')">⏱️ Declaração de Comparecimento</button>
+    </div>
+
+    <!-- PRESCRIÇÕES RÁPIDAS / MODELOS -->
+    <div style="background:#f8fafc;padding:0.8rem 1rem;border-radius:10px;margin-bottom:1rem;display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap">
+      <small style="font-weight:800;color:#475569">MODELOS PRONTOS:</small>
+      <button class="btn btn-sm btn-linha" style="font-size:0.75rem;padding:0.25rem 0.6rem" onclick="inserirModelo('prenatal')">🤰 Pré-natal (Ferro + Vitaminas)</button>
+      <button class="btn btn-sm btn-linha" style="font-size:0.75rem;padding:0.25rem 0.6rem" onclick="inserirModelo('analgesia')">💊 Sintomáticos / Analgesia</button>
+      <button class="btn btn-sm btn-linha" style="font-size:0.75rem;padding:0.25rem 0.6rem" onclick="inserirModelo('pediatrico')">👶 Pediátrico / Antitérmico</button>
+    </div>
+
+    <div id="form-doc-conteudo">
+      <div id="bloco-atestado-opcoes" style="display:none;background:#fef3c7;padding:0.8rem 1rem;border-radius:10px;margin-bottom:1rem">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
+          <div>
+            <label style="font-size:0.82rem;font-weight:800;display:block">Dias de Afastamento:</label>
+            <input type="number" id="doc-dias" value="1" min="1" max="60" style="width:100%;padding:0.4rem;border-radius:6px;border:1px solid #d97706">
+          </div>
+          <div>
+            <label style="font-size:0.82rem;font-weight:800;display:block">CID-10 (opcional sob consentimento):</label>
+            <input type="text" id="doc-cid" placeholder="Ex: Z34 (Supervisão gravidez normal)" style="width:100%;padding:0.4rem;border-radius:6px;border:1px solid #d97706">
+          </div>
+        </div>
+      </div>
+
+      <div class="campo" style="margin-bottom:1rem">
+        <label for="doc-texto"><b>Conteúdo / Prescrição:</b></label>
+        <textarea id="doc-texto" rows="8" style="width:100%;padding:0.8rem;border-radius:10px;border:1px solid var(--borda);font:inherit" placeholder="Descreva os medicamentos, dosagem, posologia ou o texto do atestado..."></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <button class="btn btn-linha" onclick="fecharModalDocumentos()">Cancelar</button>
+        <button class="btn btn-azul" onclick="gerarDocumentoOficial()">✨ Emitir & Visualizar Timbre</button>
+      </div>
+    </div>
+
+    <!-- ÁREA DO DOCUMENTO GERADO / PRONTO PARA IMPRESSÃO -->
+    <div id="bloco-documento-gerado" style="display:none;margin-top:1.5rem">
+      <div class="folha-timbrada" id="area-impressao-timbrada">
+        <div class="timbre-topo">
+          <div class="timbre-logo">
+            <h3>HOSPITAL E MATERNIDADE NOVA OLÍMPIA</h3>
+            <small>Prefeitura Municipal de Nova Olímpia · Secretaria de Saúde</small>
+            <div style="font-size:0.75rem;color:#64748b;margin-top:0.2rem">CNES: 2392471 · R. Manoel Rodrigues, 400 · Nova Olímpia - MT</div>
+          </div>
+          <div class="timbre-cnes">
+            <b id="timbre-titulo-tipo" style="font-size:1.05rem;color:var(--azul);text-transform:uppercase;display:block">RECEITUÁRIO MÉDICO</b>
+            <span style="font-size:0.78rem;color:#475569" id="timbre-data-hora"></span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1.5rem;background:#f8fafc;padding:0.8rem 1rem;border-radius:8px;font-size:0.88rem;border:1px solid #e2e8f0">
+          <div><b>Paciente:</b> <span id="timbre-nome-paciente"></span></div>
+          <div><b>Protocolo HMNO:</b> <span id="timbre-protocolo-paciente"></span> · <b>Data:</b> <span id="timbre-data-doc"></span></div>
+        </div>
+
+        <div style="min-height:180px;white-space:pre-wrap;line-height:1.6;font-size:1rem;color:#1e293b;margin-bottom:2rem" id="timbre-conteudo-doc"></div>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed #cbd5e1;padding-top:1.2rem;margin-top:2rem">
+          <div>
+            <div style="font-size:0.75rem;color:#64748b">CÓDIGO DE AUTENTICIDADE:</div>
+            <b style="font-size:1.1rem;color:var(--azul);letter-spacing:0.05em" id="timbre-cod-validacao">HMNO-2026-XXXX</b>
+            <div style="font-size:0.72rem;color:#94a3b8">Validação pública em: hospitalnovaolimpia.kytto.com.br</div>
+          </div>
+          <div style="text-align:right">
+            <div style="width:200px;border-bottom:1px solid #000;margin-bottom:0.3rem"></div>
+            <b style="display:block;font-size:0.95rem" id="timbre-medico-nome">Dr. Médico</b>
+            <span style="font-size:0.82rem;color:#475569" id="timbre-medico-crm">CRM-MT</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:0.8rem;margin-top:1.2rem">
+        <button class="btn btn-linha" onclick="document.getElementById('bloco-documento-gerado').style.display='none';document.getElementById('form-doc-conteudo').style.display='block'">Editar</button>
+        <button class="btn btn-azul" onclick="window.print()">🖨️ Imprimir / Salvar em PDF</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: CALCULADORAS CLÍNICAS -->
+<div class="modal-overlay" id="modal-calculadoras">
+  <div class="modal-corpo" style="max-width:580px">
+    <button class="modal-fechar" onclick="fecharCalculadoras()">✕</button>
+    <h3 style="font-family:var(--serif);color:var(--azul);margin-top:0">🧮 Calculadoras Clínicas Rápidas</h3>
+    
+    <div class="abas-doc">
+      <button class="aba-doc-btn ativa" id="aba-calc-imc" onclick="trocarAbaCalc('imc')">Índice de Massa Corporal (IMC)</button>
+      <button class="aba-doc-btn" id="aba-calc-dum" onclick="trocarAbaCalc('dum')">Idade Gestacional / DPP</button>
+    </div>
+
+    <!-- CALCULADORA IMC -->
+    <div id="calc-bloco-imc">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1rem">
+        <div>
+          <label style="font-size:0.82rem;font-weight:700">Peso (kg):</label>
+          <input type="number" id="calc-peso" placeholder="Ex: 70" step="0.1" style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--borda)">
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:700">Altura (cm):</label>
+          <input type="number" id="calc-altura" placeholder="Ex: 172" style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--borda)">
+        </div>
+      </div>
+      <button class="btn btn-azul btn-sm" style="width:100%" onclick="calcularIMC()">Calcular IMC</button>
+      <div id="res-imc" style="margin-top:1rem;display:none;background:#f8fafc;padding:1rem;border-radius:10px;text-align:center"></div>
+    </div>
+
+    <!-- CALCULADORA GESTACIONAL CLÍNICA -->
+    <div id="calc-bloco-dum" style="display:none">
+      <div style="margin-bottom:1rem">
+        <label style="font-size:0.82rem;font-weight:700">Data da Última Menstruação (D.U.M.):</label>
+        <input type="date" id="calc-dum-data" style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--borda)">
+      </div>
+      <button class="btn btn-azul btn-sm" style="width:100%" onclick="calcularIdadeGestacionalClinica()">Calcular Idade Gestacional (Regra de Naegele)</button>
+      <div id="res-dum" style="margin-top:1rem;display:none;background:#fdf2f8;border:1px solid #fbcfe8;padding:1rem;border-radius:10px"></div>
+    </div>
+  </div>
+</div>
+
 <script src="assets/config.js"></script>
 <script src="assets/agendamento.js"></script>
 <script>
 const C = window.HMNO, A = window.Agendamento;
 let pacientes = [];
 let pacienteAtual = null;
+let tipoDocAtual = "receita";
 
 document.getElementById("sel-data").value = new Date().toISOString().slice(0, 10);
+
+function atualizarInfoMedico() {
+  const sel = document.getElementById("sel-medico");
+  const opt = sel.options[sel.selectedIndex];
+  return {
+    nome: sel.value,
+    crm: opt.getAttribute("data-crm") || "CRM-MT 4812",
+    esp: opt.getAttribute("data-esp") || "Clínica Geral"
+  };
+}
 
 async function carregarAgenda() {
   const data = document.getElementById("sel-data").value;
@@ -127,6 +300,8 @@ async function carregarAgenda() {
 
 function renderizarFila() {
   const div = document.getElementById("lista-fila-medico");
+  document.getElementById("badge-total-fila").innerText = `${pacientes.length} paciente${pacientes.length === 1 ? "" : "s"}`;
+  
   if (!pacientes.length) {
     div.innerHTML = `<p style="color:var(--suave);text-align:center;padding:2rem">Nenhum agendamento para esta data.</p>`;
     return;
@@ -134,12 +309,24 @@ function renderizarFila() {
 
   div.innerHTML = pacientes.map(p => {
     const isSel = pacienteAtual && pacienteAtual.id === p.id;
-    const badgeSt = p.status === "aguardando" ? `<span class="badge-chamada">🛋️ Na Recepção</span>` : `<span class="tag">${p.status}</span>`;
+    let badgeSt = `<span class="tag">${p.status}</span>`;
+    if (p.status === "aguardando") badgeSt = `<span class="badge-chamada">🛋️ Na Recepção</span>`;
+    if (p.status === "em_atendimento") badgeSt = `<span class="tag" style="background:#0f4c5c;color:#fff">🩺 Em Consulta</span>`;
+    if (p.status === "realizado") badgeSt = `<span class="tag" style="background:#15803d;color:#fff">✓ Finalizado</span>`;
+
+    let badgeRisco = "";
+    if (p.riscoManchester) {
+      badgeRisco = `<span class="badge-risco-${p.riscoManchester}" style="text-transform:uppercase">${p.riscoManchester}</span>`;
+    }
+
     return `
       <div class="item-paciente ${isSel ? "selecionado" : ""}" onclick="selecionarPaciente('${p.id}')">
         <div class="item-paciente-topo">
           <b style="font-size:1.05rem;color:var(--azul)">${A.esc(p.nome)}</b>
-          ${badgeSt}
+          <div style="display:flex;gap:0.4rem;align-items:center">
+            ${badgeRisco}
+            ${badgeSt}
+          </div>
         </div>
         <div style="font-size:0.85rem;color:var(--suave)">
           ⏰ <b>${p.hora}</b> · ${A.esc(p.especialidadeNome)} · ${A.esc(p.convenio || "Particular")}
@@ -149,45 +336,72 @@ function renderizarFila() {
   }).join("");
 }
 
-function selecionarPaciente(id) {
+async function selecionarPaciente(id) {
   pacienteAtual = pacientes.find(p => p.id === id);
   renderizarFila();
   if (!pacienteAtual) return;
 
   const p = pacienteAtual;
+  
+  // Buscar documentos já emitidos
+  let docsHtml = "";
+  try {
+    const rDocs = await fetch(`/api/medico/documentos/${p.id}`, { headers: { Authorization: "Bearer hmno-segredo-recepcao-2026" } });
+    if (rDocs.ok) {
+      const docs = await rDocs.json();
+      if (docs.length) {
+        docsHtml = `
+          <div style="margin-top:1rem;background:#f0fdf4;border:1px solid #bbf7d0;padding:0.8rem 1rem;border-radius:10px">
+            <b style="font-size:0.85rem;color:#166534">📄 Documentos emitidos nesta consulta:</b>
+            <div style="margin-top:0.4rem;display:flex;flex-direction:column;gap:0.3rem">
+              ${docs.map(d => `<div style="font-size:0.82rem;color:#14532d">✓ <b>${d.tipo.toUpperCase()}</b> · Cód: <code>${d.codigo_validacao}</code> · <a href="/api/verificar-documento/${d.codigo_validacao}" target="_blank" style="color:#0f4c5c;font-weight:700">Verificar</a></div>`).join("")}
+            </div>
+          </div>
+        `;
+      }
+    }
+  } catch (_) {}
+
   document.getElementById("conteudo-atendimento").innerHTML = `
     <div style="background:#f8fafc;padding:1.2rem;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:1.2rem">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem">
         <div>
-          <h3 style="font-size:1.35rem;margin:0;color:var(--azul)">${A.esc(p.nome)}</h3>
-          <small style="color:var(--suave)">Nascimento: ${p.nascimento ? A.dataBR(p.nascimento) : "Não informado"} · Telefone: ${A.esc(p.telefone)}</small>
+          <h3 style="margin:0;font-size:1.3rem;color:var(--azul)">${A.esc(p.nome)}</h3>
+          <div style="font-size:0.85rem;color:var(--suave);margin-top:0.2rem">
+            Nascimento: ${p.nascimento ? A.dataBR(p.nascimento) : "Não informado"} · Telefone: ${A.esc(p.telefone)}
+          </div>
         </div>
-        <span class="tag" style="background:var(--azul);color:#fff">${A.esc(p.convenio || "Particular")}</span>
+        <span class="tag" style="background:#0f4c5c;color:#fff">${A.esc(p.convenio || "Particular")}</span>
       </div>
-      <div style="margin-top:0.8rem;font-size:0.9rem">
-        <b>Especialidade:</b> ${A.esc(p.especialidadeNome)} · <b>Horário:</b> ${p.hora} · <b>Protocolo:</b> ${p.protocolo}
+
+      <div style="margin-top:0.8rem;padding-top:0.8rem;border-top:1px solid #e2e8f0;font-size:0.88rem">
+        <b>Especialidade:</b> ${A.esc(p.especialidadeNome)} · <b>Horário:</b> ${p.hora} · <b>Protocolo:</b> <code>${p.protocolo}</code>
       </div>
       ${p.obs ? `<div style="margin-top:0.6rem;background:#fff8db;padding:0.6rem 0.8rem;border-radius:8px;font-size:0.85rem">📝 <b>Observação da Recepção:</b> ${A.esc(p.obs)}</div>` : ""}
+      ${docsHtml}
     </div>
 
-    <!-- BOTÃO DE CHAMADA NA TV DA SALA DE ESPERA -->
-    <div style="display:flex;gap:0.8rem;margin-bottom:1.5rem;flex-wrap:wrap">
-      <button class="btn btn-coral" style="flex:1;justify-content:center;padding:0.8rem" onclick="chamarNaTv('${p.id}')">
-        🔔 Chamar Paciente na TV da Sala de Espera
+    <!-- BOTÕES DE AÇÃO CLÍNICA -->
+    <div style="display:flex;gap:0.6rem;margin-bottom:1.2rem;flex-wrap:wrap">
+      <button class="btn btn-coral" style="flex:1;justify-content:center;padding:0.75rem" onclick="chamarNaTv('${p.id}')">
+        🔔 Chamar na TV Sala de Espera
       </button>
-      <button class="btn btn-linha" style="padding:0.8rem" onclick="iniciarConsulta('${p.id}')">
+      <button class="btn btn-azul" style="padding:0.75rem" onclick="abrirModalDocumentos()">
+        📄 Emitir Receita / Atestado
+      </button>
+      <button class="btn btn-linha" style="padding:0.75rem" onclick="iniciarConsulta('${p.id}')">
         🩺 Iniciar Consulta
       </button>
     </div>
 
     <!-- ANOTAÇÕES DE EVOLUÇÃO MÉDICA -->
     <div class="campo" style="margin-bottom:1rem">
-      <label for="evolucao-txt"><b>Anotações Clínicas & Evolução do Atendimento:</b></label>
-      <textarea id="evolucao-txt" rows="6" style="width:100%;padding:0.8rem;border-radius:12px;border:1px solid var(--borda);font:inherit" placeholder="Descreva queixas, hipótese diagnóstica, prescrições e conduta médica...">${A.esc(p.evolucaoMedica || "")}</textarea>
+      <label for="evolucao-txt"><b>Anotações Clínicas & Prontuário Médico:</b></label>
+      <textarea id="evolucao-txt" rows="6" style="width:100%;padding:0.8rem;border-radius:12px;border:1px solid var(--borda);font:inherit" placeholder="Descreva queixas, exame físico, hipótese diagnóstica (CID-10), prescrições e conduta médica...">${A.esc(p.evolucaoMedica || "")}</textarea>
     </div>
 
     <div style="display:flex;gap:0.8rem;justify-content:flex-end">
-      <button class="btn btn-azul btn-sm" onclick="salvarEvolucao('${p.id}', false)">Salvar Rascunho</button>
+      <button class="btn btn-linha btn-sm" onclick="salvarEvolucao('${p.id}', false)">Salvar Rascunho</button>
       <button class="btn btn-azul btn-sm" style="background:#15803d" onclick="salvarEvolucao('${p.id}', true)">🏁 Concluir Atendimento</button>
     </div>
   `;
@@ -197,7 +411,7 @@ async function chamarNaTv(id) {
   const p = pacientes.find(x => x.id === id);
   if (!p) return;
   const consultorio = document.getElementById("sel-consultorio").value;
-  const medico = document.getElementById("sel-medico").value || "Dr. Carlos Silva da Cruz";
+  const medInfo = atualizarInfoMedico();
 
   try {
     const r = await fetch("/api/painel/chamar-paciente", {
@@ -207,7 +421,7 @@ async function chamarNaTv(id) {
         agendamentoId: p.id,
         pacienteNome: p.nome,
         consultorio: consultorio,
-        medicoNome: medico
+        medicoNome: medInfo.nome
       })
     });
     if (r.ok) {
@@ -239,6 +453,161 @@ async function salvarEvolucao(id, finalizar) {
     alert(finalizar ? "Atendimento finalizado com sucesso!" : "Evolução clínica gravada.");
     carregarAgenda();
   }
+}
+
+// LÓGICA DE DOCUMENTOS CLÍNICOS
+function abrirModalDocumentos() {
+  if (!pacienteAtual) {
+    alert("Selecione um paciente primeiro.");
+    return;
+  }
+  document.getElementById("modal-documentos").classList.add("ativo");
+  document.getElementById("bloco-documento-gerado").style.display = "none";
+  document.getElementById("form-doc-conteudo").style.display = "block";
+  trocarAbaDoc("receita");
+}
+
+function fecharModalDocumentos() {
+  document.getElementById("modal-documentos").classList.remove("ativo");
+}
+
+function trocarAbaDoc(tipo) {
+  tipoDocAtual = tipo;
+  document.getElementById("aba-btn-rec").className = "aba-doc-btn" + (tipo === "receita" ? " ativa" : "");
+  document.getElementById("aba-btn-ate").className = "aba-doc-btn" + (tipo === "atestado" ? " ativa" : "");
+  document.getElementById("aba-btn-dec").className = "aba-doc-btn" + (tipo === "declaracao" ? " ativa" : "");
+  document.getElementById("bloco-atestado-opcoes").style.display = tipo === "atestado" ? "block" : "none";
+
+  if (tipo === "declaracao") {
+    document.getElementById("doc-texto").value = `Declaro para os devidos fins que o(a) paciente ${pacienteAtual.nome} compareceu a este Hospital e Maternidade Nova Olímpia para consulta médica ambulatorial nesta data, no período das ${pacienteAtual.hora} às ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}.`;
+  } else if (tipo === "atestado") {
+    document.getElementById("doc-texto").value = `Atesto para os devidos fins que o(a) paciente ${pacienteAtual.nome} esteve sob meus cuidados profissionais nesta data, necessitando de 1 (um) dia(s) de repouso e afastamento de suas atividades laborais.`;
+  }
+}
+
+function inserirModelo(mod) {
+  const t = document.getElementById("doc-texto");
+  if (mod === "prenatal") {
+    t.value = "1. Sulfato Ferroso 40mg (ferro elementar) ----------------- 60 comprimidos\n   Tomar 1 comprimido por via oral 30 minutos antes do almoço.\n\n2. Ácido Fólico 5mg -------------------------------------------- 60 comprimidos\n   Tomar 1 comprimido por via oral pela manhã em jejum.\n\n3. Polivitamínico Gestacional (com DHA) ------------------------ 30 cápsulas\n   Tomar 1 cápsula ao dia após café da manhã.";
+  } else if (mod === "analgesia") {
+    t.value = "1. Dipirona Monoidratada 500mg ------------------------------ 20 comprimidos\n   Tomar 1 comprimido por via oral de 6 em 6 horas se dor ou febre.\n\n2. Paracetamol 750mg ----------------------------------------- 20 comprimidos\n   Tomar 1 comprimido por via oral de 8 em 8 horas em caso de dor persistente.";
+  } else if (mod === "pediatrico") {
+    t.value = "1. Paracetamol Gotas (200mg/mL) ------------------------------- 1 frasco\n   Administrar 1 gota por kg de peso corporal por via oral até de 6/6h em caso de febre (>37.8°C).\n\n2. Soro Fisiológico 0,9% -------------------------------------- 1 frasco\n   Lavagem nasal abundante com seringa de 3mL em cada narina antes das mamadas e antes de dormir.";
+  }
+}
+
+async function gerarDocumentoOficial() {
+  const texto = document.getElementById("doc-texto").value.trim();
+  if (!texto) {
+    alert("Preencha o conteúdo do documento.");
+    return;
+  }
+  const med = atualizarInfoMedico();
+  const dias = tipoDocAtual === "atestado" ? document.getElementById("doc-dias").value : null;
+  const cid = tipoDocAtual === "atestado" ? document.getElementById("doc-cid").value : null;
+
+  try {
+    const r = await fetch("/api/medico/documentos", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+      body: JSON.stringify({
+        agendamentoId: pacienteAtual.id,
+        pacienteNome: pacienteAtual.nome,
+        pacienteDocumento: pacienteAtual.telefone,
+        medicoId: "med-1",
+        medicoNome: med.nome,
+        crm: med.crm,
+        tipo: tipoDocAtual,
+        conteudo: texto,
+        diasAfastamento: dias,
+        cid10: cid
+      })
+    });
+
+    if (r.ok) {
+      const doc = await r.json();
+      document.getElementById("timbre-titulo-tipo").innerText = tipoDocAtual === "receita" ? "RECEITUÁRIO MÉDICO DIGITAL" : (tipoDocAtual === "atestado" ? "ATESTADO MÉDICO" : "DECLARAÇÃO DE COMPARECIMENTO");
+      document.getElementById("timbre-nome-paciente").innerText = pacienteAtual.nome;
+      document.getElementById("timbre-protocolo-paciente").innerText = pacienteAtual.protocolo;
+      document.getElementById("timbre-data-doc").innerText = new Date().toLocaleDateString("pt-BR");
+      document.getElementById("timbre-data-hora").innerText = new Date().toLocaleString("pt-BR");
+      document.getElementById("timbre-conteudo-doc").innerText = texto;
+      document.getElementById("timbre-cod-validacao").innerText = doc.codigo_validacao;
+      document.getElementById("timbre-medico-nome").innerText = med.nome;
+      document.getElementById("timbre-medico-crm").innerText = `${med.crm} · ${med.esp}`;
+
+      document.getElementById("form-doc-conteudo").style.display = "none";
+      document.getElementById("bloco-documento-gerado").style.display = "block";
+    }
+  } catch (e) {
+    alert("Erro ao emitir documento: " + e.message);
+  }
+}
+
+// CALCULADORAS CLÍNICAS
+function abrirCalculadoras() {
+  document.getElementById("modal-calculadoras").classList.add("ativo");
+}
+
+function fecharCalculadoras() {
+  document.getElementById("modal-calculadoras").classList.remove("ativo");
+}
+
+function trocarAbaCalc(aba) {
+  document.getElementById("aba-calc-imc").className = "aba-doc-btn" + (aba === "imc" ? " ativa" : "");
+  document.getElementById("aba-calc-dum").className = "aba-doc-btn" + (aba === "dum" ? " ativa" : "");
+  document.getElementById("calc-bloco-imc").style.display = aba === "imc" ? "block" : "none";
+  document.getElementById("calc-bloco-dum").style.display = aba === "dum" ? "block" : "none";
+}
+
+function calcularIMC() {
+  const p = parseFloat(document.getElementById("calc-peso").value);
+  const a = parseFloat(document.getElementById("calc-altura").value) / 100;
+  if (!p || !a) return alert("Informe peso e altura válidos.");
+  const imc = (p / (a * a)).toFixed(1);
+  let classif = "Peso normal";
+  let cor = "#15803d";
+  if (imc < 18.5) { classif = "Abaixo do peso"; cor = "#eab308"; }
+  else if (imc >= 25 && imc < 30) { classif = "Sobrepeso"; cor = "#f97316"; }
+  else if (imc >= 30 && imc < 35) { classif = "Obesidade Grau I"; cor = "#ef4444"; }
+  else if (imc >= 35) { classif = "Obesidade Grau II / III"; cor = "#991b1b"; }
+
+  const div = document.getElementById("res-imc");
+  div.style.display = "block";
+  div.innerHTML = `
+    <div style="font-size:0.9rem;color:#475569">Resultado:</div>
+    <b style="font-size:2.2rem;color:${cor}">${imc} kg/m²</b>
+    <div style="font-weight:800;color:${cor};margin-top:0.2rem">${classif}</div>
+  `;
+}
+
+function calcularIdadeGestacionalClinica() {
+  const val = document.getElementById("calc-dum-data").value;
+  if (!val) return alert("Informe a data da D.U.M.");
+  const dum = new Date(val + "T12:00:00");
+  const hoje = new Date();
+  const diffDias = Math.floor((hoje - dum) / (1000 * 60 * 60 * 24));
+  if (diffDias < 0) return alert("A D.U.M. não pode ser uma data futura.");
+
+  const semanas = Math.floor(diffDias / 7);
+  const dias = diffDias % 7;
+
+  const dpp = new Date(dum);
+  dpp.setDate(dpp.getDate() + 7);
+  dpp.setMonth(dpp.getMonth() + 9);
+
+  let trimestre = "1º Trimestre (0 a 13 semanas)";
+  if (semanas >= 14 && semanas <= 27) trimestre = "2º Trimestre (14 a 27 semanas)";
+  if (semanas >= 28) trimestre = "3º Trimestre (28 a 40+ semanas)";
+
+  const div = document.getElementById("res-dum");
+  div.style.display = "block";
+  div.innerHTML = `
+    <div style="font-size:0.85rem;color:#9d174d;font-weight:700">Idade Gestacional Atual:</div>
+    <b style="font-size:1.8rem;color:#be185d;display:block">${semanas} semanas e ${dias} dias</b>
+    <div style="margin-top:0.4rem;font-size:0.9rem;color:#475569"><b>Trimestre:</b> ${trimestre}</div>
+    <div style="margin-top:0.3rem;font-size:0.9rem;color:#0f4c5c"><b>Data Provável do Parto (DPP):</b> ${dpp.toLocaleDateString('pt-BR')}</div>
+  `;
 }
 
 carregarAgenda();

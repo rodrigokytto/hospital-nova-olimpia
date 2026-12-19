@@ -94,6 +94,8 @@ const paraJson = r => ({
   convenio: r.convenio,
   obs: r.obs,
   status: r.status,
+  cpf: r.cpf,
+  riscoManchester: r.risco_manchester,
   origem: r.origem,
   motivoCancelamento: r.motivo_cancelamento,
   evolucaoMedica: r.evolucao_medica,
@@ -527,6 +529,194 @@ app.post("/api/medico/evoluir/:id", authRecepcao, async (req, res) => {
     emitirEvento("atualizacao_agendamento", a);
     registrarLog(a.id, "EVOLUCAO_MEDICA", "medico", { finalizado: !!finalizar });
     res.json(a);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+
+// =============================================================
+// 5.1 DOCUMENTOS CLÍNICOS (RECEITAS DIGITAIS & ATESTADOS)
+// =============================================================
+
+// Emitir Receita Médica ou Atestado com Código de Autenticidade
+app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
+  try {
+    const {
+      agendamentoId,
+      pacienteNome,
+      pacienteDocumento,
+      medicoId,
+      medicoNome,
+      crm,
+      tipo = "receita",
+      conteudo,
+      diasAfastamento,
+      cid10
+    } = req.body;
+
+    if (!pacienteNome || !conteudo || !crm) {
+      return res.status(400).json({ erro: "Nome do paciente, CRM e conteúdo do documento são obrigatórios." });
+    }
+
+    const id = "doc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
+    const hash = Math.random().toString(36).substring(2, 6).toUpperCase();
+    const ano = new Date().getFullYear();
+    const codigoValidacao = 'HMNO-' + ano + '-' + hash;
+
+    const { rows } = await query(
+      `INSERT INTO documentos_clinicos 
+      (id, codigo_validacao, tipo, agendamento_id, paciente_nome, paciente_documento, medico_id, medico_nome, crm, conteudo, dias_afastamento, cid10)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
+      [id, codigoValidacao, tipo, agendamentoId || null, pacienteNome, pacienteDocumento || "", medicoId || "med-1", medicoNome || "Dr. Médico HMNO", crm, conteudo, diasAfastamento ? parseInt(diasAfastamento, 10) : null, cid10 || null]
+    );
+
+    const doc = rows[0];
+    registrarLog(agendamentoId, "EMISSAO_DOCUMENTO", "medico", { tipo, codigoValidacao });
+    res.status(201).json({
+      ...doc,
+      urlValidacao: '/api/verificar-documento/' + codigoValidacao
+    });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Listar Documentos de um Agendamento
+app.get("/api/medico/documentos/:agendamento_id", authRecepcao, async (req, res) => {
+  try {
+    const { rows } = await query(
+      "SELECT * FROM documentos_clinicos WHERE agendamento_id = $1 ORDER BY emitido_em DESC",
+      [req.params.agendamento_id]
+    );
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Validação Pública de Autenticidade de Documentos (Receitas e Atestados)
+app.get("/api/verificar-documento/:codigo", async (req, res) => {
+  try {
+    const codigo = req.params.codigo.trim().toUpperCase();
+    const { rows } = await query(
+      "SELECT id, codigo_validacao, tipo, paciente_nome, medico_nome, crm, emitido_em, dias_afastamento, cid10, conteudo FROM documentos_clinicos WHERE codigo_validacao = $1",
+      [codigo]
+    );
+    if (!rows[0]) {
+      return res.status(404).json({
+        valido: false,
+        autentico: false,
+        mensagem: "Documento não encontrado ou código de validação inválido."
+      });
+    }
+    res.json({
+      valido: true,
+      autentico: true,
+      hospital: "Hospital e Maternidade Nova Olímpia (HMNO)",
+      cnes: "2392471",
+      municipio: "Nova Olímpia - MT",
+      documento: rows[0]
+    });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// =============================================================
+// 5.2 GESTÃO DE LEITOS HOSPITALARES (MATERNIDADE, BERÇÁRIO, CLÍNICA)
+// =============================================================
+
+// Listar Leitos e Ocupação
+app.get("/api/leitos", async (_req, res) => {
+  try {
+    const { rows: leitos } = await query("SELECT * FROM leitos_hospitalares ORDER BY ala, numero");
+    const totais = {
+      total: leitos.length,
+      disponiveis: leitos.filter(l => l.status === "disponivel").length,
+      ocupados: leitos.filter(l => l.status === "ocupado").length,
+      higienizacao: leitos.filter(l => l.status === "higienizacao").length,
+      manutencao: leitos.filter(l => l.status === "manutencao").length,
+      taxaOcupacao: leitos.length ? Math.round((leitos.filter(l => l.status === "ocupado").length / leitos.length) * 100) : 0
+    };
+    res.json({ totais, leitos });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Atualizar Status do Leito (Internação, Desocupação, Limpeza)
+app.patch("/api/leitos/:id", authRecepcao, async (req, res) => {
+  try {
+    const { status, pacienteNome, pacienteProtocolo } = req.body;
+    const { rows: atual } = await query("SELECT * FROM leitos_hospitalares WHERE id = $1", [req.params.id]);
+    if (!atual[0]) return res.status(404).json({ erro: "Leito não encontrado." });
+
+    const novoStatus = status || atual[0].status;
+    const isDisponivel = novoStatus === "disponivel" || novoStatus === "disponível";
+    const ocupadoDesde = novoStatus === "ocupado" ? (atual[0].ocupado_desde || new Date().toISOString()) : (isDisponivel ? null : atual[0].ocupado_desde);
+    const pNome = novoStatus === "ocupado" ? (pacienteNome || atual[0].paciente_nome) : (isDisponivel ? null : atual[0].paciente_nome);
+    const pProt = novoStatus === "ocupado" ? (pacienteProtocolo || atual[0].paciente_protocolo) : (isDisponivel ? null : atual[0].paciente_protocolo);
+
+    const { rows } = await query(
+      "UPDATE leitos_hospitalares SET status = $1, paciente_nome = $2, paciente_protocolo = $3, ocupado_desde = $4, atualizado_em = now() WHERE id = $5 RETURNING *",
+      [novoStatus, pNome, pProt, ocupadoDesde, req.params.id]
+    );
+
+    const leitoAtualizado = rows[0];
+    emitirEvento("leito_atualizado", leitoAtualizado);
+    registrarLog(pProt || "LEITO", "ATUALIZACAO_LEITO", req.usuario?.papel || "recepcao", { leito: leitoAtualizado.numero, status: novoStatus });
+    res.json(leitoAtualizado);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// =============================================================
+// 5.3 CLASSIFICAÇÃO DE RISCO MANCHESTER & EXPORTAÇÃO CSV
+// =============================================================
+
+// Definir Classificação de Risco Manchester (Triagem Recepção/Enfermagem)
+app.patch("/api/agendamentos/:id/risco", authRecepcao, async (req, res) => {
+  try {
+    const risco = req.body.risco || req.body.riscoManchester;
+    const riscosValidos = ["vermelho", "laranja", "amarelo", "verde", "azul"];
+    if (!riscosValidos.includes(risco)) {
+      return res.status(400).json({ erro: "Classificação de risco inválida. Use: vermelho, laranja, amarelo, verde ou azul." });
+    }
+
+    const { rows } = await query(
+      "UPDATE agendamentos SET risco_manchester = $1, atualizado_em = now() WHERE id = $2 RETURNING *",
+      [risco, req.params.id]
+    );
+    if (!rows[0]) return res.status(404).json({ erro: "Agendamento não encontrado." });
+
+    const a = paraJson(rows[0]);
+    emitirEvento("atualizacao_agendamento", a);
+    registrarLog(a.id, "TRIAGEM_MANCHESTER", req.usuario?.papel || "recepcao", { risco });
+    res.json(a);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Exportar Relatório Diário de Atendimentos em Formato CSV
+app.get("/api/painel/exportar-csv", authRecepcao, async (req, res) => {
+  try {
+    const { data = hojeISO() } = req.query;
+    const { rows } = await query(
+      "SELECT protocolo, data, hora, nome, telefone, especialidade_nome, medico_nome, status, risco_manchester, convenio FROM agendamentos WHERE data = $1 ORDER BY hora ASC",
+      [data]
+    );
+
+    let csv = "\uFEFFProtocolo;Data;Hora;Paciente;Telefone;Especialidade;Médico;Status;Risco;Convênio\n";
+    for (const r of rows) {
+      csv += `"${r.protocolo}";"${r.data}";"${r.hora}";"${(r.nome || '').replace(/"/g, '""')}";"${r.telefone || ''}";"${r.especialidade_nome || ''}";"${r.medico_nome || 'A definir'}";"${r.status || ''}";"${r.risco_manchester || 'verde'}";"${r.convenio || ''}"\n`;
+    }
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", `attachment; filename="atendimentos-hmno-${data}.csv"`);
+    res.send(csv);
   } catch (e) {
     res.status(500).json({ erro: e.message });
   }

@@ -48,6 +48,12 @@
   .box-busca-meus label{display:block;font-size:0.85rem;font-weight:700;margin-bottom:0.4rem;color:var(--azul)}
   .box-busca-meus div{display:flex;gap:0.5rem}
   .box-busca-meus input{flex:1;font:inherit;padding:0.6rem 0.8rem;border:1px solid var(--borda);border-radius:10px;font-size:0.9rem}
+
+  /* Modal Carteirinha Digital */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1.2rem; backdrop-filter: blur(4px); }
+  .modal-overlay.ativo { display: flex; }
+  .carteirinha-digital { background: linear-gradient(135deg, #0f4c5c, #092c35); color: #fff; border-radius: 24px; padding: 1.8rem; width: 100%; max-width: 420px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.2); position: relative; }
+  .carteirinha-fechar { position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.15); border: 0; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -62,7 +68,7 @@
   <div class="atalhos" style="margin-top:-1.4rem">
     <button class="atalho" data-ir="agendar"><span>📅</span><b>Agendar</b><small>Consultas e exames</small></button>
     <button class="atalho" data-ir="meus"><span>🗂️</span><b>Meus agendamentos</b><small id="qtd-ag">Ver status</small></button>
-    <button class="atalho" data-ir="gestante"><span>🤰</span><b>Gestante</b><small>Mala da maternidade</small></button>
+    <button class="atalho" data-ir="gestante"><span>🤰</span><b>Maternidade</b><small>Calculadora & mala</small></button>
     <a class="atalho" data-whats target="_blank" rel="noopener"><span>💬</span><b>Recepção</b><small>Falar no WhatsApp</small></a>
   </div>
   <div class="urg">🚑 <b>Emergência médica?</b> Não aguarde agendamento: venha imediatamente ao pronto atendimento 24h ou ligue <a href="tel:192"><b>192 (SAMU)</b></a>.</div>
@@ -94,8 +100,21 @@
 
 <!-- GESTANTE -->
 <section class="tela" id="t-gestante">
-  <h2 class="t">Mala da maternidade</h2>
-  <p style="color:var(--suave);font-size:.9rem">Checklist interativo do que levar para a mãe e para o bebê. Fica salvo no seu aparelho.</p>
+  <h2 class="t">Espaço da Gestante</h2>
+  
+  <!-- CALCULADORA GESTACIONAL MÓVEL -->
+  <div style="background:#fff;border-radius:18px;border:1px solid #fed7aa;padding:1.2rem;margin-bottom:1.5rem;box-shadow:0 4px 12px rgba(0,0,0,0.03)">
+    <b style="color:#c2410c;font-size:1.05rem;display:block;margin-bottom:0.4rem">🧮 Calculadora Gestacional (Regra de Naegele)</b>
+    <small style="color:var(--suave);display:block;margin-bottom:0.8rem">Informe a data da sua última menstruação (D.U.M.):</small>
+    <div style="display:flex;gap:0.5rem">
+      <input type="date" id="app-dum-input" style="flex:1;padding:0.6rem;border-radius:10px;border:1px solid var(--borda);font:inherit">
+      <button class="btn btn-coral btn-sm" onclick="calcularGestacaoApp()">Calcular</button>
+    </div>
+    <div id="app-res-dum" style="display:none;margin-top:1rem;background:#fff7ed;padding:0.8rem;border-radius:10px;font-size:0.88rem"></div>
+  </div>
+
+  <h3 style="font-size:1.2rem;margin-bottom:0.4rem">Mala da maternidade</h3>
+  <p style="color:var(--suave);font-size:.88rem">Checklist interativo do que levar para a mãe e para o bebê. Fica salvo no seu aparelho.</p>
   <div class="prog"><i id="prog"></i></div>
   <div id="mala-app"></div>
   <button class="btn btn-coral" style="width:100%;justify-content:center;margin-top:1.2rem" data-ir="agendar" data-esp="go">🤰 Agendar consulta de pré-natal</button>
@@ -107,7 +126,7 @@
   <div class="card" style="margin-bottom:.8rem">
     <h3>📍 Endereço</h3>
     <p id="c-end"></p>
-    <a class="btn btn-linha btn-sm" style="margin-top:0.8rem" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Rua+Minas+Gerais+831+Nova+Ol%C3%ADmpia+MT">Abrir rotas no mapa</a>
+    <a class="btn btn-linha btn-sm" style="margin-top:0.8rem" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Rua+Manoel+Rodrigues+400+Nova+Ol%C3%ADmpia+MT">Abrir rotas no mapa</a>
   </div>
   <div class="card" style="margin-bottom:.8rem">
     <h3>📞 Telefones da Recepção</h3>
@@ -122,6 +141,35 @@
   <button class="btn btn-azul" style="width:100%;justify-content:center;margin-top:.7rem" id="btn-instalar" hidden>📲 Adicionar à tela de início</button>
   <p class="aviso" style="text-align:center;margin-top:0.8rem">No iPhone: toque no ícone de Compartilhar e selecione “Adicionar à Tela de Início”.</p>
 </section>
+
+<!-- MODAL: CARTEIRINHA DIGITAL DO PACIENTE -->
+<div class="modal-overlay" id="modal-carteirinha">
+  <div class="carteirinha-digital">
+    <button class="carteirinha-fechar" onclick="fecharCarteirinha()">✕</button>
+    <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem">
+      <svg viewBox="0 0 48 48" style="width:36px;height:36px" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#ffffff" fill-opacity="0.2"/><path d="M24 36s-11-6.6-11-14.2A6.2 6.2 0 0 1 24 18a6.2 6.2 0 0 1 11 3.8C35 29.4 24 36 24 36z" fill="#e8736a"/><circle cx="24" cy="24.5" r="3.6" fill="#ffffff"/></svg>
+      <div>
+        <b style="display:block;font-size:1.05rem;line-height:1.1">HMNO · Carteirinha Digital</b>
+        <small style="opacity:0.8;font-size:0.75rem">CNES 2392471 · Nova Olímpia - MT</small>
+      </div>
+    </div>
+
+    <div style="background:rgba(255,255,255,0.1);padding:1rem;border-radius:14px;margin-bottom:1.2rem;border:1px solid rgba(255,255,255,0.15)">
+      <div style="font-size:0.8rem;opacity:0.8">PACIENTE:</div>
+      <b style="font-size:1.2rem;display:block" id="cart-paciente-nome">--</b>
+      <div style="margin-top:0.6rem;font-size:0.85rem">
+        <div><b>Protocolo:</b> <code id="cart-protocolo" style="font-family:monospace;font-size:0.95rem">--</code></div>
+        <div><b>Data & Hora:</b> <span id="cart-data-hora">--</span></div>
+        <div><b>Especialidade:</b> <span id="cart-esp">--</span></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;background:#fff;padding:1rem;border-radius:14px">
+      <img id="cart-qrcode-img" src="" alt="QR Code do Atendimento" style="width:160px;height:160px;display:block;margin:0 auto">
+      <small style="color:#475569;font-weight:700;display:block;margin-top:0.4rem">Apresente na recepção para check-in expresso</small>
+    </div>
+  </div>
+</div>
 
 <!-- BARRA INFERIOR DE ABAS -->
 <nav class="tabbar">
@@ -189,13 +237,56 @@ function cartao(a, comAcoes) {
       💳 Atendimento: ${A.esc(a.convenio || "Particular")}
     </div>
     ${orientacao}
-    ${comAcoes && a.status !== "cancelado" ? `
-      <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
+    <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
+      <button class="btn btn-azul btn-sm" onclick="abrirCarteirinha('${a.id || a.protocolo}')">🪪 Carteirinha & QR Code</button>
+      ${comAcoes && a.status !== "cancelado" ? `
         <button class="btn btn-linha btn-sm" data-ics="${a.id || a.protocolo}">📅 Salvar na Agenda</button>
         <a class="btn btn-whats btn-sm" target="_blank" rel="noopener" href="${A.linkWhats(A.mensagemWhats(a))}">💬 Reenviar WhatsApp</a>
         <button class="btn btn-linha btn-sm" style="color:#a33;border-color:#fca5a5" data-cancelar="${a.id || a.protocolo}">Cancelar</button>
-      </div>` : ""}
+      ` : ""}
+    </div>
   </div>`;
+}
+
+function abrirCarteirinha(idOuProt) {
+  const ag = A.Store.listar().find(x => x.id === idOuProt || x.protocolo === idOuProt);
+  if (!ag) return;
+
+  document.getElementById("cart-paciente-nome").textContent = ag.nome;
+  document.getElementById("cart-protocolo").textContent = ag.protocolo;
+  document.getElementById("cart-data-hora").textContent = `${A.dataBR(ag.data)} às ${ag.hora}`;
+  document.getElementById("cart-esp").textContent = ag.especialidadeNome;
+
+  const qrDados = `HMNO|${ag.protocolo}|${ag.nome}|${ag.data}|${ag.hora}`;
+  document.getElementById("cart-qrcode-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(qrDados)}`;
+
+  document.getElementById("modal-carteirinha").classList.add("ativo");
+}
+
+function fecharCarteirinha() {
+  document.getElementById("modal-carteirinha").classList.remove("ativo");
+}
+
+function calcularGestacaoApp() {
+  const val = document.getElementById("app-dum-input").value;
+  if (!val) return alert("Informe a data da última menstruação.");
+  const dum = new Date(val + "T12:00:00");
+  const hoje = new Date();
+  const diffDias = Math.floor((hoje - dum) / (1000 * 60 * 60 * 24));
+  if (diffDias < 0) return alert("A data não pode ser futura.");
+
+  const semanas = Math.floor(diffDias / 7);
+  const dias = diffDias % 7;
+  const dpp = new Date(dum);
+  dpp.setDate(dpp.getDate() + 7);
+  dpp.setMonth(dpp.getMonth() + 9);
+
+  const res = document.getElementById("app-res-dum");
+  res.style.display = "block";
+  res.innerHTML = `
+    <b>Idade Gestacional:</b> ${semanas} semanas e ${dias} dias<br>
+    <b>Data Provável do Parto (DPP):</b> ${dpp.toLocaleDateString('pt-BR')}
+  `;
 }
 
 async function sincronizarComServidor(lista) {
@@ -239,7 +330,6 @@ document.getElementById("btn-buscar-servidor").onclick = async () => {
       alert("Nenhum agendamento encontrado para este telefone ou protocolo.");
       return;
     }
-    // Mescla no armazenamento local
     const locais = A.Store.listar();
     res.forEach(remoto => {
       if (!locais.some(l => l.protocolo === remoto.protocolo)) {
@@ -329,7 +419,6 @@ renderMala();
 const inicial = (location.hash || "").slice(1);
 ir(["inicio","agendar","meus","gestante","contato"].includes(inicial) ? inicial : "inicio");
 
-// Se veio com parâmetro ?busca= na URL, busca automaticamente no servidor
 const paramsUrl = new URLSearchParams(window.location.search);
 const buscaParam = paramsUrl.get("busca");
 if (buscaParam) {

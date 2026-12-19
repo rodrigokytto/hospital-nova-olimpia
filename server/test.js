@@ -1,6 +1,7 @@
 // =============================================================
 // Testes Automatizados da API HMNO — Suíte de Produção Completa (PRD)
-// Valida 22 fluxos críticos: Atendimento, Paciente, Recepção, TV, Consultório e CMS Admin
+// Valida 27 fluxos corporativos críticos: Atendimento, Paciente, Recepção, TV,
+// Consultório Médico, Documentos Clínicos, Triagem Manchester, Leitos e CMS Admin
 // =============================================================
 import assert from "node:assert";
 import { initDatabase, query } from "./db.js";
@@ -11,7 +12,7 @@ const TOKEN_ADMIN = process.env.ADMIN_SENHA || "admin@hmno2026";
 const SENHA_RECEPCAO = process.env.PAINEL_SENHA || "recepcao@hmno";
 
 async function runTests() {
-  console.log(`🚀 Iniciando testes automatizados contra: ${BASE_URL}\n`);
+  console.log(`🚀 Iniciando testes corporativos automatizados contra: ${BASE_URL}\n`);
 
   // Conecta ao banco para limpeza de testes anteriores
   await initDatabase(process.env.DATABASE_URL);
@@ -20,6 +21,7 @@ async function runTests() {
   await query("DELETE FROM convenios WHERE id = 'teste-conv'");
   await query("DELETE FROM comunicados WHERE id = 'teste-com'");
   await query("DELETE FROM bloqueios_agenda WHERE id = 'teste-bloq'");
+  await query("DELETE FROM documentos_clinicos WHERE paciente_nome LIKE '%Teste Unitario%'");
 
   // 1. Healthz
   console.log("1. Testando GET /healthz...");
@@ -58,8 +60,9 @@ async function runTests() {
     nome: "Teste Unitario Silva",
     nascimento: "1985-05-20",
     telefone: "(65) 99111-2233",
+    cpf: "123.456.789-00",
     convenio: "Particular",
-    obs: "Criado pelo teste automatizado",
+    obs: "Criado pelo teste corporativo",
     origem: "teste"
   };
   const rCriar = await fetch(`${BASE_URL}/api/agendamentos`, {
@@ -350,12 +353,104 @@ async function runTests() {
   assert.strictEqual(dCanc.agendamento.status, "cancelado");
   console.log("   ✓ Cancelamento pelo paciente validado com sucesso!");
 
+  // 23. Classificação de Risco Manchester
+  console.log("23. Testando PATCH /api/agendamentos/:id/risco (Triagem Manchester)...");
+  const rManchester = await fetch(`${BASE_URL}/api/agendamentos/${dCriar.id}/risco`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({ riscoManchester: "amarelo" })
+  });
+  assert.strictEqual(rManchester.status, 200);
+  const dManch = await rManchester.json();
+  assert.strictEqual(dManch.riscoManchester, "amarelo");
+  console.log("   ✓ Triagem de Manchester gravada com sucesso como 'amarelo'!");
+
+  // 24. Gestão e Ocupação de Leitos Hospitalares
+  console.log("24. Testando GET /api/leitos e PATCH /api/leitos/:id...");
+  const rLeitos = await fetch(`${BASE_URL}/api/leitos`);
+  assert.strictEqual(rLeitos.status, 200);
+  const dLeitos = await rLeitos.json();
+  const listaLeitos = Array.isArray(dLeitos) ? dLeitos : (dLeitos.leitos || []);
+  assert.ok(listaLeitos.length >= 9, "Deve haver pelo menos 9 leitos cadastrados");
+  const primeiroLeito = listaLeitos[0];
+  const rAtualizaLeito = await fetch(`${BASE_URL}/api/leitos/${primeiroLeito.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      status: "ocupado",
+      pacienteNome: "Paciente Teste Internação",
+      diagnostico: "Trabalho de parto fase latente"
+    })
+  });
+  assert.strictEqual(rAtualizaLeito.status, 200);
+  const dLeitoAtualizado = await rAtualizaLeito.json();
+  assert.strictEqual(dLeitoAtualizado.status, "ocupado");
+  assert.strictEqual(dLeitoAtualizado.paciente_nome, "Paciente Teste Internação");
+
+  // Reverte para disponível
+  await fetch(`${BASE_URL}/api/leitos/${primeiroLeito.id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({ status: "disponível" })
+  });
+  console.log("   ✓ Gestão de Leitos Hospitalares validada e restaurada com sucesso!");
+
+  // 25. Emissão de Documentos Clínicos (Receituário e Atestado)
+  console.log("25. Testando POST /api/medico/documentos e GET /api/medico/documentos/:id...");
+  const rEmitirDoc = await fetch(`${BASE_URL}/api/medico/documentos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      agendamentoId: dCriar.id,
+      pacienteNome: dCriar.nome,
+      pacienteDocumento: "(65) 99111-2233",
+      medicoId: "med-1",
+      medicoNome: "Dr. Carlos Silva da Cruz",
+      crm: "CRM-MT 4812",
+      tipo: "receita",
+      conteudo: "1. Amoxicilina 500mg - 21 cápsulas. Tomar 1 cápsula de 8 em 8 horas por 7 dias."
+    })
+  });
+  assert.strictEqual(rEmitirDoc.status, 201);
+  const dDoc = await rEmitirDoc.json();
+  assert.ok(dDoc.codigo_validacao.startsWith("HMNO-"));
+  assert.strictEqual(dDoc.tipo, "receita");
+
+  const rDocsConsulta = await fetch(`${BASE_URL}/api/medico/documentos/${dCriar.id}`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rDocsConsulta.status, 200);
+  const dDocsLista = await rDocsConsulta.json();
+  assert.ok(dDocsLista.length >= 1);
+  console.log("   ✓ Receituário emitido com sucesso! Código de validação:", dDoc.codigo_validacao);
+
+  // 26. Validador Público de Autenticidade Clínica
+  console.log("26. Testando GET /api/verificar-documento/:codigo...");
+  const rVerifica = await fetch(`${BASE_URL}/api/verificar-documento/${dDoc.codigo_validacao}`);
+  assert.strictEqual(rVerifica.status, 200);
+  const dVerifica = await rVerifica.json();
+  assert.strictEqual(dVerifica.autentico, true);
+  assert.strictEqual(dVerifica.documento.paciente_nome, dCriar.nome);
+  assert.strictEqual(dVerifica.documento.medico_nome, "Dr. Carlos Silva da Cruz");
+  console.log("   ✓ Validação pública de autenticidade de documentos clínicos 100% OK!");
+
+  // 27. Exportação de CSV de Atendimentos
+  console.log("27. Testando GET /api/painel/exportar-csv...");
+  const rExportCsv = await fetch(`${BASE_URL}/api/painel/exportar-csv`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rExportCsv.status, 200);
+  const csvTexto = await rExportCsv.text();
+  assert.ok(csvTexto.includes("Protocolo;Data;Hora;Paciente"));
+  console.log("   ✓ Exportação oficial de CSV gerada e validada com sucesso!");
+
   // Limpeza final
   await query("DELETE FROM agendamentos WHERE id = $1", [dCriar.id]);
+  await query("DELETE FROM documentos_clinicos WHERE agendamento_id = $1", [dCriar.id]);
   console.log("   ✓ Limpeza pós-teste concluída.");
 
   console.log("\n=======================================================");
-  console.log("🎉 TODOS OS 22 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
+  console.log("🎉 TODOS OS 27 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
   console.log("   ZERO ERROS · SISTEMA 100% HOMOLOGADO PARA O PRD");
   console.log("=======================================================");
 }

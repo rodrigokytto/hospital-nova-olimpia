@@ -40,7 +40,7 @@
   .campo-login input { width: 100%; padding: 0.75rem 0.9rem; border-radius: 10px; border: 1px solid var(--borda-suave); font: inherit; }
   
   /* KPIs */
-  .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin-top: 1.4rem; }
+  .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.9rem; margin-top: 1.4rem; }
   .kpi-card { background: var(--card-bg); border-radius: 16px; padding: 1.1rem; border: 1px solid var(--borda-suave); box-shadow: 0 2px 6px rgba(0,0,0,0.02); transition: transform 0.15s; position: relative; }
   .kpi-card:hover { transform: translateY(-2px); }
   .kpi-card small { color: var(--cinza-sub); font-size: 0.78rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em; display: block; margin-bottom: 0.2rem; }
@@ -48,8 +48,8 @@
   .kpi-badge { position: absolute; top: 1rem; right: 1rem; font-size: 1.3rem; }
 
   /* Abas de Navegação */
-  .nav-abas { display: flex; gap: 0.6rem; border-bottom: 2px solid var(--borda-suave); margin: 1.6rem 0 1.2rem; padding-bottom: 0.1rem; }
-  .btn-aba { background: transparent; border: 0; padding: 0.65rem 1.2rem; font: 700 0.95rem var(--sans); color: var(--cinza-sub); cursor: pointer; border-radius: 10px 10px 0 0; position: relative; }
+  .nav-abas { display: flex; gap: 0.6rem; border-bottom: 2px solid var(--borda-suave); margin: 1.6rem 0 1.2rem; padding-bottom: 0.1rem; overflow-x: auto; }
+  .btn-aba { background: transparent; border: 0; padding: 0.65rem 1.2rem; font: 700 0.95rem var(--sans); color: var(--cinza-sub); cursor: pointer; border-radius: 10px 10px 0 0; position: relative; white-space: nowrap; }
   .btn-aba.ativa { color: var(--azul); background: rgba(15,76,92,0.06); font-weight: 800; }
   .btn-aba.ativa::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; background: var(--azul); border-radius: 3px 3px 0 0; }
 
@@ -61,7 +61,7 @@
   .pill-data.ativo { background: var(--azul); color: #fff; border-color: var(--azul); }
   .grupo-botoes-topo { display: flex; gap: 0.5rem; flex-wrap: wrap; }
 
-  .linha-filtros { display: grid; grid-template-columns: 160px 180px 180px 1fr; gap: 0.7rem; align-items: center; }
+  .linha-filtros { display: grid; grid-template-columns: 160px 180px 160px 160px 1fr; gap: 0.7rem; align-items: center; }
   @media(max-width: 900px) { .linha-filtros { grid-template-columns: 1fr 1fr; } }
   @media(max-width: 580px) { .linha-filtros { grid-template-columns: 1fr; } }
   .linha-filtros input, .linha-filtros select { font: inherit; padding: 0.55rem 0.8rem; border-radius: 10px; border: 1px solid var(--borda-suave); background: #fff; font-size: 0.88rem; width: 100%; }
@@ -83,6 +83,14 @@
   .st-cancelado { background: #fde3e1; color: #a33; }
   .st-faltou { background: #f3f4f6; color: #6b7280; }
 
+  /* Badges Manchester */
+  .badge-manchester { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; padding: 0.2rem 0.55rem; border-radius: 999px; }
+  .bm-vermelho { background: #ef4444; color: #fff; }
+  .bm-laranja { background: #f97316; color: #fff; }
+  .bm-amarelo { background: #eab308; color: #000; }
+  .bm-verde { background: #22c55e; color: #fff; }
+  .bm-azul { background: #3b82f6; color: #fff; }
+
   /* Menu de Ações por Linha */
   .acoes-linha { display: flex; gap: 0.35rem; flex-wrap: wrap; }
   .btn-acao { background: #fff; border: 1px solid var(--borda-suave); padding: 0.35rem 0.65rem; border-radius: 8px; font: 700 0.78rem var(--sans); cursor: pointer; color: var(--texto-escuro); display: inline-flex; align-items: center; gap: 0.3rem; text-decoration: none; transition: background 0.15s; }
@@ -92,6 +100,20 @@
   .btn-acao.whats { background: #25d366; color: #fff; border-color: #25d366; }
   .btn-acao.whats:hover { background: #1eb857; }
   .btn-acao.canc { color: #a33; }
+
+  /* Grid e Cards de Leitos Hospitalares */
+  .grid-leitos { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.2rem; margin-top: 1.2rem; }
+  .card-leito { background: #fff; border-radius: 18px; border: 1px solid var(--borda-suave); padding: 1.3rem; box-shadow: 0 4px 12px rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s; }
+  .card-leito:hover { transform: translateY(-3px); }
+  .card-leito.leito-disponivel { border-top: 5px solid #22c55e; }
+  .card-leito.leito-ocupado { border-top: 5px solid #ef4444; }
+  .card-leito.leito-higienizacao { border-top: 5px solid #eab308; }
+  .card-leito.leito-manutencao { border-top: 5px solid #94a3b8; }
+  .badge-leito-st { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; padding: 0.2rem 0.6rem; border-radius: 999px; }
+  .badge-leito-disponivel { background: #dcfce7; color: #15803d; }
+  .badge-leito-ocupado { background: #fee2e2; color: #b91c1c; }
+  .badge-leito-higienizacao { background: #fef9c3; color: #854d0e; }
+  .badge-leito-manutencao { background: #f1f5f9; color: #475569; }
 
   /* Visualização em Grade / Agenda Diária */
   .grade-agenda { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem; }
@@ -103,7 +125,7 @@
   /* Modais */
   .modal-fundo { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(4px); display: none; place-items: center; z-index: 200; padding: 1rem; }
   .modal-fundo.aberto { display: grid; }
-  .modal-corpo { background: #fff; border-radius: 20px; width: min(520px, 96%); max-height: 90vh; overflow-y: auto; padding: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.18); position: relative; }
+  .modal-corpo { background: #fff; border-radius: 20px; width: min(540px, 96%); max-height: 90vh; overflow-y: auto; padding: 2rem; box-shadow: 0 20px 40px rgba(0,0,0,0.18); position: relative; }
   .modal-corpo h3 { font-size: 1.35rem; margin-bottom: 0.8rem; }
   .modal-fechar { position: absolute; top: 1.2rem; right: 1.2rem; background: none; border: 0; font-size: 1.5rem; cursor: pointer; color: var(--cinza-sub); }
   .campo-form { margin-bottom: 1rem; }
@@ -133,10 +155,12 @@
       <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#ffffff" fill-opacity="0.15"/><path d="M24 36s-11-6.6-11-14.2A6.2 6.2 0 0 1 24 18a6.2 6.2 0 0 1 11 3.8C35 29.4 24 36 24 36z" fill="#e8736a"/><circle cx="24" cy="24.5" r="3.6" fill="#ffffff"/></svg>
       <div>
         <h1>Hospital e Maternidade Nova Olímpia</h1>
-        <small style="opacity:0.85;font-size:0.75rem;letter-spacing:0.04em">PAINEL DA RECEPÇÃO & ATENDIMENTO CLÍNICO</small>
+        <small style="opacity:0.85;font-size:0.75rem;letter-spacing:0.04em">PAINEL DA RECEPÇÃO & GESTÃO HOSPITALAR</small>
       </div>
     </div>
     <div class="topbar-info">
+      <a href="medico.html" target="_blank" style="color:#fff;font-weight:700;text-decoration:none;font-size:0.85rem">🩺 Consultório</a>
+      <a href="tv.html" target="_blank" style="color:#fff;font-weight:700;text-decoration:none;font-size:0.85rem">📺 TV Espera</a>
       <span class="status-conexao" id="indicador-conexao"><span class="bolinha-status" id="bolinha"></span> <span id="texto-conexao">Tempo Real</span></span>
       <span id="relogio-atual" style="font-weight:700"></span>
       <button class="btn-logout" id="btn-sair">Sair</button>
@@ -147,13 +171,13 @@
 <!-- TELA DE LOGIN / AUTENTICAÇÃO -->
 <section id="tela-login">
   <h2>Acesso da Recepção</h2>
-  <p>Informe a senha ou token de atendimento para acessar a grade do hospital.</p>
+  <p>Informe a senha ou token de atendimento para acessar o ecossistema hospitalar.</p>
   <div class="campo-login">
     <label for="input-senha">Senha da Recepção ou Token</label>
     <input type="password" id="input-senha" placeholder="Digite sua senha..." autocomplete="current-password">
   </div>
   <button class="btn btn-azul" style="width:100%;justify-content:center" id="btn-entrar">Acessar Painel</button>
-  <p class="aviso" style="margin-top:1rem;text-align:center;font-size:0.8rem">Hospital e Maternidade Nova Olímpia · CNES 2472716</p>
+  <p class="aviso" style="margin-top:1rem;text-align:center;font-size:0.8rem">Hospital e Maternidade Nova Olímpia · CNES 2392471</p>
 </section>
 
 <!-- PAINEL PRINCIPAL -->
@@ -161,7 +185,7 @@
   
   <div class="print-header">
     <h2>Hospital e Maternidade Nova Olímpia — Folha de Presença & Atendimento</h2>
-    <p>Data de Emissão: <span id="print-data"></span> · Diretor Clínico: Dr. Carlos Silva da Cruz</p>
+    <p>Data de Emissão: <span id="print-data"></span> · Diretor Clínico: Dr. Carlos Silva da Cruz · CNES 2392471</p>
   </div>
 
   <!-- KPIS RÁPIDOS -->
@@ -191,22 +215,23 @@
       <b id="kpi-atendimento" style="color:#7c3aed">0</b>
       <span class="kpi-badge">🩺</span>
     </div>
-    <div class="kpi-card">
-      <small>Total Geral Cadastrado</small>
-      <b id="kpi-total">0</b>
-      <span class="kpi-badge">📊</span>
+    <div class="kpi-card" style="border-left: 4px solid #ef4444">
+      <small>Ocupação Leitos</small>
+      <b id="kpi-leitos-ocup" style="color:#b91c1c">0/9</b>
+      <span class="kpi-badge">🛏️</span>
     </div>
   </div>
 
   <!-- NAVEGAÇÃO DE ABAS -->
   <div class="nav-abas">
-    <button class="btn-aba ativa" data-aba="aba-lista">📋 Lista de Agendamentos</button>
+    <button class="btn-aba ativa" data-aba="aba-lista">📋 Lista de Agendamentos & Manchester</button>
+    <button class="btn-aba" data-aba="aba-leitos">🛏️ Gestão de Leitos Hospitalares</button>
     <button class="btn-aba" data-aba="aba-grade">🗓️ Grade Diária por Horário</button>
     <button class="btn-aba" data-aba="aba-metricas">📈 Indicadores & Relatórios</button>
   </div>
 
   <!-- BARRA DE AÇÕES E FILTROS -->
-  <div class="painel-acoes">
+  <div class="painel-acoes" id="barra-acoes-agendamento">
     <div class="linha-superior-acoes">
       <div class="pills-data">
         <button class="pill-data ativo" data-filtro-data="hoje">Hoje</button>
@@ -217,7 +242,7 @@
       <div class="grupo-botoes-topo">
         <button class="btn btn-azul btn-sm" id="btn-novo-agendamento">+ Novo Agendamento Balcão</button>
         <button class="btn btn-linha btn-sm" id="btn-imprimir">🖨️ Imprimir Lista</button>
-        <button class="btn btn-linha btn-sm" id="btn-exportar">📥 Exportar CSV</button>
+        <button class="btn btn-linha btn-sm" id="btn-exportar">📥 Exportar CSV do Dia</button>
       </div>
     </div>
     <div class="linha-filtros">
@@ -235,7 +260,15 @@
         <option value="cancelado">❌ Cancelado</option>
         <option value="faltou">⚠️ Não compareceu (No-show)</option>
       </select>
-      <input type="search" id="filtro-busca" placeholder="🔍 Buscar por nome do paciente, telefone ou protocolo...">
+      <select id="filtro-manchester">
+        <option value="">Todas Triagens (Manchester)</option>
+        <option value="vermelho">🔴 Vermelho (Emergência)</option>
+        <option value="laranja">🟠 Laranja (Muito Urgente)</option>
+        <option value="amarelo">🟡 Amarelo (Urgente)</option>
+        <option value="verde">🟢 Verde (Pouco Urgente)</option>
+        <option value="azul">🔵 Azul (Não Urgente)</option>
+      </select>
+      <input type="search" id="filtro-busca" placeholder="🔍 Buscar por nome, telefone, CPF ou protocolo...">
     </div>
   </div>
 
@@ -248,7 +281,7 @@
             <th>Data & Hora</th>
             <th>Paciente & Contato</th>
             <th>Especialidade / Exame</th>
-            <th>Atendimento</th>
+            <th>Triagem Manchester</th>
             <th>Status</th>
             <th>Ações da Recepção</th>
           </tr>
@@ -260,7 +293,22 @@
     </div>
   </div>
 
-  <!-- CONTEÚDO DA ABA 2: GRADE DIÁRIA -->
+  <!-- CONTEÚDO DA ABA 2: GESTÃO DE LEITOS HOSPITALARES -->
+  <div class="conteudo-aba" id="aba-leitos" style="display:none">
+    <div style="background:#fff;padding:1.2rem 1.5rem;border-radius:16px;border:1px solid var(--borda-suave);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h3 style="margin:0;font-size:1.2rem;color:var(--azul)">Mapa Operacional de Leitos Hospitalares</h3>
+        <p style="margin:0.2rem 0 0;font-size:0.85rem;color:var(--cinza-sub)">Controle em tempo real das alas de Maternidade, Berçário Neonatal, Observação e Clínica Geral.</p>
+      </div>
+      <button class="btn btn-azul btn-sm" onclick="carregarLeitos()">🔄 Atualizar Leitos</button>
+    </div>
+    
+    <div class="grid-leitos" id="grade-leitos-container">
+      <!-- Renderizado via JS -->
+    </div>
+  </div>
+
+  <!-- CONTEÚDO DA ABA 3: GRADE DIÁRIA -->
   <div class="conteudo-aba" id="aba-grade" style="display:none">
     <div style="background:#fff;padding:1rem;border-radius:14px;border:1px solid var(--borda-suave);margin-bottom:1rem">
       <p style="margin:0;font-size:0.9rem;color:var(--cinza-sub)">
@@ -270,7 +318,7 @@
     <div class="grade-agenda" id="grade-horarios"></div>
   </div>
 
-  <!-- CONTEÚDO DA ABA 3: MÉTRICAS E INDICADORES -->
+  <!-- CONTEÚDO DA ABA 4: MÉTRICAS E INDICADORES -->
   <div class="conteudo-aba" id="aba-metricas" style="display:none">
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
       <div style="background:#fff;padding:1.5rem;border-radius:16px;border:1px solid var(--borda-suave)">
@@ -285,6 +333,70 @@
   </div>
 
 </main>
+
+<!-- MODAL: CLASSIFICAÇÃO DE RISCO MANCHESTER -->
+<div class="modal-fundo" id="modal-manchester">
+  <div class="modal-corpo">
+    <button class="modal-fechar" onclick="fecharModais()">×</button>
+    <h3>Protocolo de Triagem e Risco de Manchester</h3>
+    <p style="color:var(--cinza-sub);font-size:0.88rem;margin-bottom:1.2rem">
+      Paciente: <b id="manchester-nome"></b>
+    </p>
+    <input type="hidden" id="manchester-id">
+    
+    <div class="campo-form">
+      <label>Classificação de Risco:</label>
+      <select id="manchester-cor" style="font-weight:700">
+        <option value="vermelho" style="color:#ef4444">🔴 Vermelho · Emergência (Atendimento Imediato - 0 min)</option>
+        <option value="laranja" style="color:#f97316">🟠 Laranja · Muito Urgente (Atendimento em até 10 min)</option>
+        <option value="amarelo" style="color:#d97706" selected>🟡 Amarelo · Urgente (Atendimento em até 60 min)</option>
+        <option value="verde" style="color:#15803d">🟢 Verde · Pouco Urgente (Atendimento em até 120 min)</option>
+        <option value="azul" style="color:#2563eb">🔵 Azul · Não Urgente (Atendimento em até 240 min)</option>
+      </select>
+    </div>
+
+    <div style="display:flex;gap:0.8rem;margin-top:1.5rem;justify-content:flex-end">
+      <button class="btn btn-linha btn-sm" onclick="fecharModais()">Cancelar</button>
+      <button class="btn btn-azul btn-sm" onclick="salvarTriagemManchester()">Gravar Triagem</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ATUALIZAR STATUS DE LEITO HOSPITALAR -->
+<div class="modal-fundo" id="modal-editar-leito">
+  <div class="modal-corpo">
+    <button class="modal-fechar" onclick="fecharModais()">×</button>
+    <h3>Gestão do Leito <span id="ed-leito-codigo"></span></h3>
+    <p style="color:var(--cinza-sub);font-size:0.88rem;margin-bottom:1.2rem">Ala: <b id="ed-leito-ala"></b> · Tipo: <b id="ed-leito-tipo"></b></p>
+    <input type="hidden" id="ed-leito-id">
+
+    <div class="campo-form">
+      <label>Status do Leito:</label>
+      <select id="ed-leito-status" onchange="alternarCamposInternacao(this.value)">
+        <option value="disponível">🟢 Disponível</option>
+        <option value="ocupado">🔴 Ocupado (Internação Ativa)</option>
+        <option value="higienização">🟡 Higienização / Limpeza Terminal</option>
+        <option value="manutenção">⚪ Manutenção</option>
+      </select>
+    </div>
+
+    <div id="bloco-internacao" style="display:none;background:#f8fafc;padding:1rem;border-radius:12px;border:1px solid var(--borda-suave);margin-bottom:1rem">
+      <div class="campo-form">
+        <label>Nome do(a) Paciente:</label>
+        <input type="text" id="ed-leito-paciente" placeholder="Nome completo do paciente internado...">
+      </div>
+      <div class="campo-form">
+        <label>Hipótese Diagnóstica / Motivo:</label>
+        <input type="text" id="ed-leito-diag" placeholder="Ex: Trabalho de parto ativo, pós-cesárea, observação...">
+      </div>
+    </div>
+
+    <div style="display:flex;gap:0.8rem;margin-top:1.5rem;justify-content:flex-end">
+      <button class="btn btn-linha btn-sm" onclick="fecharModais()">Cancelar</button>
+      <button class="btn btn-azul btn-sm" onclick="salvarStatusLeito()">Salvar Leito</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL: REAGENDAMENTO -->
 <div class="modal-fundo" id="modal-reagendar">
@@ -339,6 +451,10 @@
       <input type="tel" id="novo-tel" placeholder="(65) 99999-9999">
     </div>
     <div class="campo-form">
+      <label>CPF do Paciente (opcional)</label>
+      <input type="text" id="novo-cpf" placeholder="000.000.000-00">
+    </div>
+    <div class="campo-form">
       <label>Forma de Atendimento</label>
       <select id="novo-conv"></select>
     </div>
@@ -380,10 +496,10 @@
 const C = window.HMNO, A = window.Agendamento;
 let token = sessionStorage.getItem("hmno_tk") || "";
 let dados = [];
-let filtroDataAtual = "hoje"; // "hoje", "amanha", "semana", "todos" ou data YYYY-MM-DD
+let leitos = [];
+let filtroDataAtual = "hoje";
 let sseConexao = null;
 
-// Relógio do cabeçalho
 function atualizarRelogio() {
   const agora = new Date();
   const dStr = agora.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" });
@@ -393,7 +509,6 @@ function atualizarRelogio() {
 setInterval(atualizarRelogio, 1000);
 atualizarRelogio();
 
-// API Helper
 const api = (p, o = {}) => fetch((C.apiUrl || "") + p, {
   ...o,
   headers: {
@@ -403,7 +518,6 @@ const api = (p, o = {}) => fetch((C.apiUrl || "") + p, {
   }
 });
 
-// Popula selects
 function popularSelects() {
   const fEsp = document.getElementById("filtro-especialidade");
   const nEsp = document.getElementById("novo-esp");
@@ -416,7 +530,6 @@ function popularSelects() {
 }
 popularSelects();
 
-// Data helper
 const hojeISO = () => new Date().toISOString().slice(0, 10);
 const somarDias = (d, dias) => {
   const dt = new Date(d + "T12:00:00");
@@ -424,7 +537,6 @@ const somarDias = (d, dias) => {
   return dt.toISOString().slice(0, 10);
 };
 
-// Carregar agendamentos
 async function carregar() {
   try {
     const r = await api("/api/painel/agendamentos");
@@ -442,13 +554,109 @@ async function carregar() {
   }
   render();
   atualizarMetricas();
+  carregarLeitos();
 }
 
-// Filtros
+async function carregarLeitos() {
+  try {
+    const r = await api("/api/leitos");
+    if (r.ok) {
+      const resp = await r.json();
+      leitos = Array.isArray(resp) ? resp : (resp.leitos || []);
+      renderLeitos();
+    }
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function renderLeitos() {
+  const container = document.getElementById("grade-leitos-container");
+  const ocupados = leitos.filter(l => l.status === "ocupado").length;
+  document.getElementById("kpi-leitos-ocup").textContent = `${ocupados}/${leitos.length}`;
+
+  if (!leitos.length) {
+    container.innerHTML = `<p style="color:var(--cinza-sub);padding:2rem">Nenhum leito cadastrado.</p>`;
+    return;
+  }
+
+  container.innerHTML = leitos.map(l => {
+    let stClass = "disponivel";
+    if (l.status === "ocupado") stClass = "ocupado";
+    if (l.status === "higienização") stClass = "higienizacao";
+    if (l.status === "manutenção") stClass = "manutencao";
+
+    return `
+      <div class="card-leito leito-${stClass}">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.6rem">
+            <b style="font-size:1.15rem;color:var(--azul)">${A.esc(l.codigo || l.numero)}</b>
+            <span class="badge-leito-st badge-leito-${stClass}">${l.status}</span>
+          </div>
+          <div style="font-size:0.85rem;color:var(--cinza-sub)">
+            <b>Ala:</b> ${A.esc(l.ala)}<br>
+            <b>Tipo:</b> ${A.esc(l.tipo)}
+          </div>
+          ${l.status === "ocupado" ? `
+            <div style="margin-top:0.8rem;background:#fee2e2;border:1px solid #fca5a5;padding:0.7rem;border-radius:10px;font-size:0.82rem">
+              <b>Paciente:</b> ${A.esc(l.paciente_nome || "Não informado")}<br>
+              <b>Diagnóstico:</b> ${A.esc(l.diagnostico || "Observação")}<br>
+              <small style="color:#7f1d1d">Desde: ${l.data_internacao ? new Date(l.data_internacao).toLocaleString('pt-BR') : "-"}</small>
+            </div>
+          ` : ""}
+        </div>
+        <div style="margin-top:1rem;border-top:1px solid var(--borda-suave);padding-top:0.8rem;display:flex;justify-content:flex-end">
+          <button class="btn btn-linha btn-sm" onclick="abrirModalEditarLeito('${l.id}')">⚙️ Alterar Status</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function abrirModalEditarLeito(id) {
+  const l = leitos.find(x => x.id === id);
+  if (!l) return;
+  document.getElementById("ed-leito-id").value = l.id;
+  document.getElementById("ed-leito-codigo").textContent = l.codigo;
+  document.getElementById("ed-leito-ala").textContent = l.ala;
+  document.getElementById("ed-leito-tipo").textContent = l.tipo;
+  document.getElementById("ed-leito-status").value = l.status;
+  document.getElementById("ed-leito-paciente").value = l.paciente_nome || "";
+  document.getElementById("ed-leito-diag").value = l.diagnostico || "";
+  alternarCamposInternacao(l.status);
+  document.getElementById("modal-editar-leito").classList.add("aberto");
+}
+
+function alternarCamposInternacao(st) {
+  document.getElementById("bloco-internacao").style.display = st === "ocupado" ? "block" : "none";
+}
+
+async function salvarStatusLeito() {
+  const id = document.getElementById("ed-leito-id").value;
+  const status = document.getElementById("ed-leito-status").value;
+  const pacienteNome = document.getElementById("ed-leito-paciente").value.trim();
+  const diagnostico = document.getElementById("ed-leito-diag").value.trim();
+
+  try {
+    const r = await api(`/api/leitos/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ status, pacienteNome, diagnostico })
+    });
+    if (r.ok) {
+      fecharModais();
+      carregarLeitos();
+      mostrarToast("Leito Atualizado", "Status operacional do leito gravado com sucesso.");
+    }
+  } catch (e) {
+    alert("Erro ao atualizar leito: " + e.message);
+  }
+}
+
 function obterFiltrados() {
   const dataManual = document.getElementById("filtro-data").value;
   const esp = document.getElementById("filtro-especialidade").value;
   const st = document.getElementById("filtro-status").value;
+  const manch = document.getElementById("filtro-manchester").value;
   const busca = document.getElementById("filtro-busca").value.toLowerCase().trim();
 
   const hoje = hojeISO();
@@ -456,34 +664,28 @@ function obterFiltrados() {
   const fimSemana = somarDias(hoje, 7);
 
   return dados.filter(a => {
-    // Filtro de data
     if (dataManual) {
       if (a.data !== dataManual) return false;
     } else if (filtroDataAtual === "hoje" && a.data !== hoje) return false;
     else if (filtroDataAtual === "amanha" && a.data !== amanha) return false;
     else if (filtroDataAtual === "semana" && (a.data < hoje || a.data > fimSemana)) return false;
 
-    // Filtro de especialidade
     if (esp && a.especialidade !== esp) return false;
-
-    // Filtro de status
     if (st && a.status !== st) return false;
+    if (manch && a.riscoManchester !== manch) return false;
 
-    // Busca textual
     if (busca) {
-      const texto = `${a.nome} ${a.telefone} ${a.protocolo} ${a.convenio} ${a.especialidadeNome}`.toLowerCase();
+      const texto = `${a.nome} ${a.telefone} ${a.protocolo} ${a.convenio} ${a.especialidadeNome} ${a.cpf || ""}`.toLowerCase();
       if (!texto.includes(busca)) return false;
     }
     return true;
   }).sort((x, y) => (x.data + " " + x.hora).localeCompare(y.data + " " + y.hora));
 }
 
-// Renderização da tabela
 function render() {
   const lista = obterFiltrados();
   const hoje = hojeISO();
 
-  // Atualiza KPIs rápidos
   const totalHoje = dados.filter(a => a.data === hoje && !["cancelado", "faltou"].includes(a.status)).length;
   const pendentes = dados.filter(a => a.status === "solicitado").length;
   const confirmados = dados.filter(a => a.status === "confirmado" && a.data === hoje).length;
@@ -495,9 +697,7 @@ function render() {
   document.getElementById("kpi-confirmados").textContent = confirmados;
   document.getElementById("kpi-espera").textContent = espera;
   document.getElementById("kpi-atendimento").textContent = atendimento;
-  document.getElementById("kpi-total").textContent = dados.length;
 
-  // Linhas da tabela
   const tbody = document.getElementById("tabela-corpo");
   if (!lista.length) {
     tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2.5rem;color:var(--cinza-sub)">
@@ -510,11 +710,12 @@ function render() {
     const dBr = A.dataBR(a.data);
     const espConfig = C.especialidades.find(e => e.id === a.especialidade);
     const telLimpo = "55" + a.telefone.replace(/\D/g, "");
-    
-    // Mensagem WhatsApp pré-montada
     const msgConf = `Olá, ${a.nome.split(" ")[0]}! Seu agendamento de *${a.especialidadeNome}* no *${C.nome}* está *confirmado* para *${dBr} às ${a.hora}*. Protocolo: *${a.protocolo}*. Chegue 15 min antes com documento oficial e cartão SUS/carteirinha.`;
 
-    const statusBadgeClass = `st-${a.status}`;
+    let badgeManch = `<span style="color:var(--cinza-sub);font-size:0.75rem">Não triado</span>`;
+    if (a.riscoManchester) {
+      badgeManch = `<span class="badge-manchester bm-${a.riscoManchester}">${a.riscoManchester.toUpperCase()}</span>`;
+    }
 
     return `<tr>
       <td>
@@ -528,13 +729,14 @@ function render() {
       </td>
       <td>
         <span>${espConfig?.icone || "🩺"} <b>${A.esc(a.especialidadeNome)}</b></span><br>
-        <small style="color:var(--cinza-sub)">${espConfig?.tipo === "exame" ? "Exame Diagnóstico" : "Consulta Médica"}</small>
+        <small style="color:var(--cinza-sub)">${A.esc(a.convenio || "Particular")}</small>
       </td>
       <td>
-        <span class="tag" style="background:#f1f5f9;color:#334155">${A.esc(a.convenio || "Particular")}</span>
+        ${badgeManch}<br>
+        <button class="btn-acao" style="font-size:0.68rem;padding:1px 5px;margin-top:0.2rem" onclick="abrirModalManchester('${a.id}')">Triar Risco</button>
       </td>
       <td>
-        <span class="badge-st ${statusBadgeClass}">${formatarStatus(a.status)}</span>
+        <span class="badge-st st-${a.status}">${formatarStatus(a.status)}</span>
       </td>
       <td>
         <div class="acoes-linha">
@@ -551,7 +753,6 @@ function render() {
     </tr>`;
   }).join("");
 
-  // Renderiza grade se estiver na aba
   renderGrade();
 }
 
@@ -568,7 +769,37 @@ function formatarStatus(s) {
   return map[s] || s;
 }
 
-// Render Grade Diária
+function abrirModalManchester(id) {
+  const ag = dados.find(x => x.id === id);
+  if (!ag) return;
+  document.getElementById("manchester-id").value = id;
+  document.getElementById("manchester-nome").textContent = ag.nome;
+  if (ag.riscoManchester) {
+    document.getElementById("manchester-cor").value = ag.riscoManchester;
+  }
+  document.getElementById("modal-manchester").classList.add("aberto");
+}
+
+async function salvarTriagemManchester() {
+  const id = document.getElementById("manchester-id").value;
+  const cor = document.getElementById("manchester-cor").value;
+  try {
+    const r = await api(`/api/agendamentos/${id}/risco`, {
+      method: "PATCH",
+      body: JSON.stringify({ riscoManchester: cor })
+    });
+    if (r.ok) {
+      const idx = dados.findIndex(x => x.id === id);
+      if (idx !== -1) dados[idx].riscoManchester = cor;
+      fecharModais();
+      render();
+      mostrarToast("Triagem Manchester Salva", `Classificação ${cor.toUpperCase()} registrada com sucesso.`);
+    }
+  } catch (e) {
+    alert("Erro ao salvar triagem: " + e.message);
+  }
+}
+
 function renderGrade() {
   const gradeDiv = document.getElementById("grade-horarios");
   const dataGrade = document.getElementById("filtro-data").value || hojeISO();
@@ -613,7 +844,6 @@ function renderGrade() {
   }).join("");
 }
 
-// Métricas e Indicadores
 function atualizarMetricas() {
   const statusCont = {};
   const espCont = {};
@@ -640,7 +870,6 @@ function atualizarMetricas() {
   `).join("") || "Nenhum dado registrado.";
 }
 
-// Alterar Status
 async function mudarStatus(id, novoStatus) {
   try {
     const r = await api(`/api/agendamentos/${id}`, {
@@ -663,7 +892,6 @@ async function mudarStatus(id, novoStatus) {
   }
 }
 
-// Cancelar com motivo
 async function cancelarAgendamento(id) {
   const motivo = prompt("Motivo do cancelamento (opcional):", "Cancelado a pedido do paciente");
   if (motivo === null) return;
@@ -684,7 +912,6 @@ async function cancelarAgendamento(id) {
   }
 }
 
-// Modal Reagendar
 function abrirModalReagendar(id) {
   const ag = dados.find(a => a.id === id);
   if (!ag) return;
@@ -756,7 +983,6 @@ document.getElementById("btn-confirmar-reagendamento").onclick = async () => {
   }
 };
 
-// Modal Ficha / Detalhes
 function verFicha(id) {
   const a = dados.find(x => x.id === id);
   if (!a) return;
@@ -768,9 +994,11 @@ function verFicha(id) {
       <div style="font-size:1.15rem;font-weight:800;color:var(--azul)">${A.esc(a.nome)}</div>
       <div>Protocolo: <b style="font-family:monospace">${a.protocolo}</b></div>
       <div>Status Atual: <span class="badge-st st-${a.status}">${formatarStatus(a.status)}</span></div>
+      ${a.riscoManchester ? `<div style="margin-top:0.4rem">Triagem Manchester: <span class="badge-manchester bm-${a.riscoManchester}">${a.riscoManchester.toUpperCase()}</span></div>` : ""}
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
       <div><b>Telefone:</b> ${A.esc(a.telefone)}</div>
+      <div><b>CPF:</b> ${a.cpf ? A.esc(a.cpf) : "Não informado"}</div>
       <div><b>Nascimento:</b> ${a.nascimento ? A.dataBR(a.nascimento) : "Não informado"}</div>
       <div><b>Especialidade:</b> ${A.esc(a.especialidadeNome)}</div>
       <div><b>Atendimento:</b> ${A.esc(a.convenio || "Particular")}</div>
@@ -786,7 +1014,6 @@ function verFicha(id) {
   document.getElementById("modal-detalhes").classList.add("aberto");
 }
 
-// Modal Novo Agendamento Balcão
 document.getElementById("btn-novo-agendamento").onclick = () => {
   const campoData = document.getElementById("novo-data");
   campoData.value = hojeISO();
@@ -829,6 +1056,7 @@ document.getElementById("btn-salvar-novo").onclick = async () => {
   const hora = document.getElementById("novo-hora").value;
   const nome = document.getElementById("novo-nome").value.trim();
   const tel = document.getElementById("novo-tel").value.trim();
+  const cpf = document.getElementById("novo-cpf").value.trim();
   const conv = document.getElementById("novo-conv").value;
   const obs = document.getElementById("novo-obs").value.trim();
 
@@ -847,6 +1075,7 @@ document.getElementById("btn-salvar-novo").onclick = async () => {
         hora,
         nome,
         telefone: tel,
+        cpf,
         convenio: conv,
         obs,
         origem: "recepcao"
@@ -871,7 +1100,6 @@ function fecharModais() {
   document.querySelectorAll(".modal-fundo").forEach(m => m.classList.remove("aberto"));
 }
 
-// Toast
 function mostrarToast(titulo, msg) {
   const t = document.getElementById("toast-aviso");
   document.getElementById("toast-titulo").textContent = titulo;
@@ -880,19 +1108,22 @@ function mostrarToast(titulo, msg) {
   setTimeout(() => t.classList.remove("visivel"), 4500);
 }
 
-// Abas
 document.querySelectorAll(".btn-aba").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll(".btn-aba").forEach(b => b.classList.remove("ativa"));
     document.querySelectorAll(".conteudo-aba").forEach(c => c.style.display = "none");
     btn.classList.add("ativa");
     document.getElementById(btn.dataset.aba).style.display = "block";
+    
+    // Esconder barra de filtros de agendamento na aba de leitos
+    document.getElementById("barra-acoes-agendamento").style.display = btn.dataset.aba === "aba-leitos" ? "none" : "flex";
+
+    if (btn.dataset.aba === "aba-leitos") carregarLeitos();
     if (btn.dataset.aba === "aba-grade") renderGrade();
     if (btn.dataset.aba === "aba-metricas") atualizarMetricas();
   };
 });
 
-// Filtros de Data
 document.querySelectorAll(".pill-data").forEach(p => {
   p.onclick = () => {
     document.querySelectorAll(".pill-data").forEach(b => b.classList.remove("ativo"));
@@ -909,24 +1140,38 @@ document.getElementById("filtro-data").onchange = () => {
   render();
 };
 
-["filtro-especialidade", "filtro-status", "filtro-busca"].forEach(id => {
+["filtro-especialidade", "filtro-status", "filtro-manchester", "filtro-busca"].forEach(id => {
   document.getElementById(id).addEventListener("input", render);
 });
 
-// Exportar CSV
-document.getElementById("btn-exportar").onclick = () => {
-  const cabecalho = ["Protocolo", "Data", "Hora", "Paciente", "Nascimento", "Telefone", "Especialidade", "Atendimento", "Status", "Origem", "Observacoes"];
+// Exportar CSV oficial através do backend ou fallback
+document.getElementById("btn-exportar").onclick = async () => {
+  try {
+    const r = await fetch("/api/painel/exportar-csv", {
+      headers: { Authorization: "Bearer " + token }
+    });
+    if (r.ok) {
+      const blob = await r.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `HMNO-Atendimentos-${hojeISO()}.csv`;
+      a.click();
+      return;
+    }
+  } catch (_) {}
+
+  // Fallback local
+  const cabecalho = ["Protocolo", "Data", "Hora", "Paciente", "Telefone", "Especialidade", "Atendimento", "Status", "RiscoManchester", "Observacoes"];
   const linhas = obterFiltrados().map(a => [
     a.protocolo,
     a.data,
     a.hora,
     a.nome,
-    a.nascimento || "",
     a.telefone,
     a.especialidadeNome,
     a.convenio || "Particular",
     a.status,
-    a.origem || "site",
+    a.riscoManchester || "",
     a.obs || ""
   ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(";"));
 
@@ -938,13 +1183,11 @@ document.getElementById("btn-exportar").onclick = () => {
   a.click();
 };
 
-// Imprimir
 document.getElementById("btn-imprimir").onclick = () => {
   document.getElementById("print-data").textContent = new Date().toLocaleDateString("pt-BR", { dateStyle: "full" });
   window.print();
 };
 
-// Login e Sessão
 function mostrarLogin() {
   document.getElementById("tela-login").style.display = "block";
   document.getElementById("tela-painel").style.display = "none";
@@ -974,7 +1217,6 @@ document.getElementById("btn-entrar").onclick = async () => {
       alert("Senha ou token incorreto.");
     }
   } catch {
-    // Se a API não estiver respondendo, permite uso do token local
     token = val;
     sessionStorage.setItem("hmno_tk", token);
     mostrarPainel();
@@ -987,7 +1229,6 @@ document.getElementById("btn-sair").onclick = () => {
   mostrarLogin();
 };
 
-// SSE: Server-Sent Events para Atualização em Tempo Real
 function iniciarSse() {
   if (!window.EventSource || !token) return;
   if (sseConexao) sseConexao.close();
@@ -1022,9 +1263,12 @@ function iniciarSse() {
       render();
     } catch (e) {}
   });
+
+  sseConexao.addEventListener("atualizacao_leito", () => {
+    carregarLeitos();
+  });
 }
 
-// Início
 if (token) {
   mostrarPainel();
 } else {

@@ -22,10 +22,10 @@
   "@type": "Hospital",
   "name": "Hospital e Maternidade Nova Olímpia",
   "legalName": "Hospital e Maternidade de Nova Olímpia Ltda",
-  "identifier": "CNES 2472716",
+  "identifier": "CNES 2392471",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Rua Minas Gerais, 831 - Jardim Shangri-lá",
+    "streetAddress": "Rua Manoel Rodrigues, 400",
     "addressLocality": "Nova Olímpia",
     "addressRegion": "MT",
     "postalCode": "78370-000",
@@ -50,16 +50,46 @@
 .linha-tempo h3{font-size:1.15rem;margin-bottom:.3rem}
 .linha-tempo p{color:var(--suave);font-size:.95rem}
 @media(max-width:560px){.linha-tempo li{grid-template-columns:1fr}.linha-tempo::before{display:none}.linha-tempo li>b{width:90px}}
+
+/* Barra de Acessibilidade */
+.barra-acessibilidade { background: #082830; color: #cbd5e1; font-size: 0.8rem; padding: 0.35rem 0; }
+.barra-acessibilidade .container { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.botoes-acessibilidade { display: flex; align-items: center; gap: 0.5rem; }
+.btn-acess { background: rgba(255,255,255,0.15); border: 0; color: #fff; padding: 0.2rem 0.6rem; border-radius: 6px; font-weight: 800; font-size: 0.78rem; cursor: pointer; }
+.btn-acess:hover { background: rgba(255,255,255,0.3); }
+
+/* Alto Contraste */
+body.alto-contraste { background: #000 !important; color: #fff !important; }
+body.alto-contraste .card, body.alto-contraste .alt, body.alto-contraste section, body.alto-contraste header, body.alto-contraste footer { background: #121212 !important; color: #fff !important; border-color: #444 !important; }
+body.alto-contraste a, body.alto-contraste h1, body.alto-contraste h2, body.alto-contraste h3, body.alto-contraste b { color: #facc15 !important; }
+body.alto-contraste .btn-azul, body.alto-contraste .btn-coral { background: #facc15 !important; color: #000 !important; font-weight: 900 !important; }
+
+/* Box Interativo de Validação */
+.box-validador { background: #fff; border-radius: 20px; padding: 2rem; border: 2px solid var(--borda); box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
+.box-calculadora { background: linear-gradient(135deg, #fff7ed, #fff1f2); border-radius: 20px; padding: 2rem; border: 2px solid #fed7aa; }
 </style>
 </head>
 <body>
+
+<!-- BARRA DE ACESSIBILIDADE SUS / GOV -->
+<div class="barra-acessibilidade" role="region" aria-label="Acessibilidade do Portal">
+  <div class="container">
+    <div>Portal Acessível · Diretrizes SUS de Humanização & e-MAG</div>
+    <div class="botoes-acessibilidade">
+      <span>Acessibilidade:</span>
+      <button class="btn-acess" onclick="mudarFonte(1)" title="Aumentar Fonte">A+</button>
+      <button class="btn-acess" onclick="mudarFonte(-1)" title="Diminuir Fonte">A-</button>
+      <button class="btn-acess" onclick="alternarContraste()" title="Alto Contraste">🌓 Contraste</button>
+    </div>
+  </div>
+</div>
 
 <!-- BARRA DE ACESSO RÁPIDO AOS SISTEMAS HOSPITALARES -->
 <aside class="top-bar-portais" aria-label="Acesso aos Portais do Hospital">
   <div class="container">
     <div style="display:flex;align-items:center;gap:.6rem">
       <span class="top-bar-badge">HMNO DIGITAL</span>
-      <span>Nova Olímpia · MT · CNES 2472716</span>
+      <span>Nova Olímpia · MT · CNES 2392471</span>
     </div>
     <div class="top-bar-links">
       <a href="app.html">📱 App do Paciente</a>
@@ -106,7 +136,8 @@
       <a href="#corpo-clinico">Corpo Clínico</a>
       <a href="#maternidade">Maternidade</a>
       <a href="#triagem">Pronto Socorro</a>
-      <a href="#visitas">Orientações</a>
+      <a href="#calculadora-gestacional">Calculadora Gestacional</a>
+      <a href="#validar-documentos">Validar Documento</a>
       <a href="#contato">Contato</a>
       <button class="btn btn-coral btn-sm" data-abrir-agenda>📅 Agendar</button>
     </nav>
@@ -205,6 +236,73 @@
         </div>
         <p style="font-size:.9rem;color:var(--suave)">Consultas com especialistas, pré-natal de rotina, renovação de receitas contínuas, ultrassonografia e exames laboratoriais preventivos.</p>
         <div style="margin-top:1rem;font-weight:800;font-size:.9rem;color:#065f46">➔ Agende online pelo site ou app sem filas no balcão.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEÇÃO: CALCULADORA GESTACIONAL (REGRA DE NAEGELE) -->
+<section id="calculadora-gestacional">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Apoio à Gestante</span>
+      <h2>Calculadora Gestacional Interativa</h2>
+      <p>Descubra suas semanas de gestação, o trimestre atual e a Data Provável do Parto (DPP) segundo os parâmetros do Ministério da Saúde.</p>
+    </div>
+
+    <div class="box-calculadora">
+      <div style="max-width:680px;margin:0 auto">
+        <div style="display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:flex-end">
+          <div>
+            <label for="dum-input" style="font-weight:800;font-size:0.95rem;color:#9a3412;display:block;margin-bottom:0.4rem">
+              Data da Última Menstruação (D.U.M.):
+            </label>
+            <input type="date" id="dum-input" style="width:100%;padding:0.75rem 1rem;border-radius:12px;border:1px solid #fdba74;font:inherit;font-size:1rem;background:#fff">
+          </div>
+          <button class="btn btn-coral" onclick="calcularGestacaoPublica()" style="padding:0.75rem 1.6rem">Calcular Minhas Semanas</button>
+        </div>
+
+        <div id="resultado-gestacional" style="display:none;margin-top:1.5rem;background:#fff;border-radius:16px;padding:1.5rem;border:1px solid #fed7aa">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1.2rem;text-align:center">
+            <div>
+              <small style="color:var(--suave);font-weight:800;text-transform:uppercase">Idade Gestacional</small>
+              <b style="font-size:1.8rem;color:var(--coral);display:block" id="res-semanas-txt">--</b>
+            </div>
+            <div>
+              <small style="color:var(--suave);font-weight:800;text-transform:uppercase">Trimestre</small>
+              <b style="font-size:1.2rem;color:var(--azul);display:block;margin-top:0.4rem" id="res-trimestre-txt">--</b>
+            </div>
+            <div>
+              <small style="color:var(--suave);font-weight:800;text-transform:uppercase">Data Provável do Parto (DPP)</small>
+              <b style="font-size:1.5rem;color:#15803d;display:block" id="res-dpp-txt">--</b>
+            </div>
+          </div>
+          <div style="margin-top:1.2rem;text-align:center">
+            <button class="btn btn-azul btn-sm" data-abrir-agenda="go">🤰 Agendar Consulta de Pré-Natal no HMNO</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SEÇÃO: VALIDADOR PÚBLICO DE DOCUMENTOS CLÍNICOS -->
+<section id="validar-documentos" class="alt">
+  <div class="container">
+    <div class="sec-head">
+      <span class="eyebrow">Autenticidade e Segurança</span>
+      <h2>Validador de Documentos Médicos Digitais</h2>
+      <p>Farmácias, laboratórios, empresas e pacientes podem validar a autenticidade jurídica de receitas, atestados e declarações emitidos pelo corpo clínico do HMNO.</p>
+    </div>
+
+    <div class="box-validador" style="max-width:760px;margin:0 auto">
+      <div style="display:flex;gap:0.8rem;flex-wrap:wrap">
+        <input type="text" id="input-doc-codigo" placeholder="Digite o código (ex: HMNO-2026-XXXX)..." style="flex:1;padding:0.8rem 1rem;border-radius:12px;border:1px solid var(--borda);font:inherit;font-size:1.05rem;text-transform:uppercase">
+        <button class="btn btn-azul" onclick="validarDocumentoPublico()">🔍 Verificar Documento</button>
+      </div>
+
+      <div id="resultado-validacao" style="display:none;margin-top:1.5rem">
+        <!-- Preenchido via JS -->
       </div>
     </div>
   </div>
@@ -336,7 +434,7 @@
       <li><b>1982</b><div><h3>Primeiro Registro Hospitalar</h3><p>Registro do primeiro núcleo de atendimento hospitalar sob a comarca de Barra do Bugres.</p></div></li>
       <li><b>1984</b><div><h3>Fundação da Empresa Atual</h3><p>Em 15 de maio de 1984 é fundada a Hospital e Maternidade de Nova Olímpia Ltda, que responde pela instituição até hoje.</p></div></li>
       <li><b>1986</b><div><h3>Emancipação do Município</h3><p>A Lei Estadual nº 4.996 emancipa Nova Olímpia. O hospital consolida-se como o centro cirúrgico e de maternidade da cidade.</p></div></li>
-      <li><b>2004</b><div><h3>Inscrição no CNES</h3><p>Registro no Cadastro Nacional de Estabelecimentos de Saúde sob o número oficial <b>2472716</b>.</p></div></li>
+      <li><b>2004</b><div><h3>Inscrição no CNES</h3><p>Registro no Cadastro Nacional de Estabelecimentos de Saúde sob o número oficial <b>2392471</b>.</p></div></li>
       <li><b>2026</b><div><h3>Hospital Digital & Teleatendimento</h3><p>Plataforma moderna com agendamento online, prontuário médico, TV na sala de espera e robô de WhatsApp.</p></div></li>
     </ol>
   </div>
@@ -419,81 +517,6 @@
   </div>
 </section>
 
-<!-- OUVIDORIA E TRABALHE CONOSCO -->
-<section id="fale" class="alt">
-  <div class="container">
-    <div class="sec-head">
-      <span class="eyebrow">Canal Direto com a Comunidade</span>
-      <h2>Ouvidoria e Trabalhe Conosco</h2>
-      <p>Sua manifestação nos ajuda a aprimorar o atendimento contínuo. Se você deseja integrar nossa equipe de saúde, envie sua candidatura.</p>
-    </div>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
-      
-      <!-- FORMULÁRIO DE OUVIDORIA -->
-      <form class="card" id="f-ouvidoria">
-        <h3>📣 Ouvidoria do Hospital</h3>
-        <p style="color:var(--suave);font-size:.88rem;margin-top:.4rem">Elogios, sugestões, reclamações e denúncias registradas diretamente com a diretoria.</p>
-        <div class="campo" style="margin-top:.8rem">
-          <label for="ov-tipo">Tipo de Manifestação</label>
-          <select id="ov-tipo">
-            <option value="Elogio">Elogio</option>
-            <option value="Sugestão">Sugestão</option>
-            <option value="Reclamação">Reclamação</option>
-            <option value="Denúncia">Denúncia</option>
-            <option value="Solicitação">Solicitação de Informação</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label for="ov-nome">Seu Nome (opcional)</label>
-          <input id="ov-nome" placeholder="Deixe em branco para envio anônimo">
-        </div>
-        <div class="campo">
-          <label for="ov-msg">Mensagem detalhada</label>
-          <textarea id="ov-msg" rows="4" required placeholder="Relate o ocorrido, setor ou profissional..."></textarea>
-        </div>
-        <button class="btn btn-azul btn-sm" type="submit">Enviar Manifestação</button>
-        <p class="aviso">Você receberá um número de protocolo para acompanhamento.</p>
-      </form>
-
-      <!-- FORMULÁRIO DE TRABALHE CONOSCO -->
-      <form class="card" id="f-trabalhe">
-        <h3>🤝 Trabalhe Conosco (Banco de Talentos)</h3>
-        <p style="color:var(--suave);font-size:.88rem;margin-top:.4rem">Cadastre seu currículo para vagas de enfermagem, medicina, recepção e apoio.</p>
-        <div class="campo" style="margin-top:.8rem">
-          <label for="tb-nome">Nome Completo</label>
-          <input id="tb-nome" required placeholder="Seu nome completo">
-        </div>
-        <div class="campo">
-          <label for="tb-area">Área de Interesse</label>
-          <select id="tb-area">
-            <option value="Enfermagem">Enfermagem (Graduação)</option>
-            <option value="Técnico de Enfermagem">Técnico de Enfermagem</option>
-            <option value="Médico(a)">Médico(a) Plantonista / Especialista</option>
-            <option value="Laboratório">Biomédico / Técnico de Laboratório</option>
-            <option value="Radiologia">Técnico de Radiologia</option>
-            <option value="Farmácia">Farmácia Hospitalar</option>
-            <option value="Recepção">Recepção / Atendimento ao Paciente</option>
-            <option value="Higienização">Higienização e Controle de Infecção</option>
-            <option value="Manutenção">Manutenção Predial</option>
-            <option value="Outra">Outra Área</option>
-          </select>
-        </div>
-        <div class="campo">
-          <label for="tb-tel">Telefone WhatsApp</label>
-          <input id="tb-tel" inputmode="tel" required placeholder="(65) 99999-9999">
-        </div>
-        <div class="campo">
-          <label for="tb-resumo">Breve Resumo Profissional / Experiências</label>
-          <textarea id="tb-resumo" rows="2" placeholder="Cursos, registro no conselho (Coren/CRM) e tempo de experiência..."></textarea>
-        </div>
-        <button class="btn btn-azul btn-sm" type="submit">Enviar Candidatura ao RH</button>
-        <p class="aviso">Os dados serão avaliados pela equipe de Recursos Humanos.</p>
-      </form>
-
-    </div>
-  </div>
-</section>
-
 <!-- LOCALIZAÇÃO E CONTATO -->
 <section id="contato">
   <div class="container">
@@ -518,7 +541,7 @@
         <a class="btn btn-whats" target="_blank" rel="noopener" data-whats>💬 Falar com a Recepção no WhatsApp</a>
       </div>
       <div class="mapa">
-        <iframe title="Mapa de Localização do Hospital e Maternidade Nova Olímpia" loading="lazy" src="https://maps.google.com/maps?q=Rua%20Minas%20Gerais%2C%20831%2C%20Nova%20Ol%C3%ADmpia%20MT&z=16&output=embed"></iframe>
+        <iframe title="Mapa de Localização do Hospital e Maternidade Nova Olímpia" loading="lazy" src="https://maps.google.com/maps?q=Rua%20Manoel%20Rodrigues%2C%20400%2C%20Nova%20Ol%C3%ADmpia%20MT&z=16&output=embed"></iframe>
       </div>
     </div>
   </div>
@@ -549,8 +572,8 @@
       <div>
         <h4>Institucional</h4>
         <a href="#privacidade" onclick="document.getElementById('lgpd').showModal();return false">Privacidade & LGPD</a>
-        <a href="#fale">Ouvidoria</a>
-        <a href="#fale">Trabalhe Conosco</a>
+        <a href="#calculadora-gestacional">Calculadora Gestacional</a>
+        <a href="#validar-documentos">Validador de Receitas</a>
         <a href="#historia">História de 40 Anos</a>
       </div>
       <div>
@@ -605,6 +628,89 @@ document.getElementById("ano").textContent = new Date().getFullYear();
 set("[data-diretor]", C.diretorClinico); set("[data-crm]", C.crmDiretor ? " – CRM-MT " + C.crmDiretor : "");
 document.querySelectorAll("[data-mail]").forEach(a => { a.href = "mailto:" + C.email; a.textContent = C.email; });
 
+// Acessibilidade
+let nivelFonte = 0;
+function mudarFonte(delta) {
+  nivelFonte = Math.max(-2, Math.min(3, nivelFonte + delta));
+  const tamanhos = ["85%", "92%", "100%", "108%", "116%", "124%"];
+  document.documentElement.style.fontSize = tamanhos[nivelFonte + 2];
+}
+function alternarContraste() {
+  document.body.classList.toggle("alto-contraste");
+}
+
+// Calculadora Gestacional Pública (Naegele)
+function calcularGestacaoPublica() {
+  const val = document.getElementById("dum-input").value;
+  if (!val) return alert("Por favor, selecione a data da última menstruação (D.U.M.).");
+  const dum = new Date(val + "T12:00:00");
+  const hoje = new Date();
+  const diffDias = Math.floor((hoje - dum) / (1000 * 60 * 60 * 24));
+  if (diffDias < 0) return alert("A data informada não pode ser uma data futura.");
+
+  const semanas = Math.floor(diffDias / 7);
+  const dias = diffDias % 7;
+
+  const dpp = new Date(dum);
+  dpp.setDate(dpp.getDate() + 7);
+  dpp.setMonth(dpp.getMonth() + 9);
+
+  let trimestre = "1º Trimestre (Semanas 1 a 13)";
+  if (semanas >= 14 && semanas <= 27) trimestre = "2º Trimestre (Semanas 14 a 27)";
+  if (semanas >= 28) trimestre = "3º Trimestre (Semanas 28 a 40+)";
+
+  document.getElementById("res-semanas-txt").textContent = `${semanas} semanas e ${dias} dias`;
+  document.getElementById("res-trimestre-txt").textContent = trimestre;
+  document.getElementById("res-dpp-txt").textContent = dpp.toLocaleDateString("pt-BR");
+  document.getElementById("resultado-gestacional").style.display = "block";
+}
+
+// Validador Público de Documentos Clínicos
+async function validarDocumentoPublico() {
+  const cod = document.getElementById("input-doc-codigo").value.trim().toUpperCase();
+  const divRes = document.getElementById("resultado-validacao");
+  if (!cod) return alert("Informe o código de autenticidade impresso no documento.");
+
+  divRes.style.display = "block";
+  divRes.innerHTML = `<p style="color:var(--suave);text-align:center">Consultando base de autenticidade clínica do HMNO...</p>`;
+
+  try {
+    const r = await fetch(`/api/verificar-documento/${encodeURIComponent(cod)}`);
+    const d = await r.json();
+
+    if (r.ok && d.autentico) {
+      divRes.innerHTML = `
+        <div style="background:#f0fdf4;border:2px solid #22c55e;padding:1.4rem;border-radius:14px">
+          <div style="display:flex;align-items:center;gap:0.6rem;color:#15803d;margin-bottom:0.8rem">
+            <span style="font-size:1.6rem">✓</span>
+            <b style="font-size:1.15rem">DOCUMENTO AUTÊNTICO E VÁLIDO</b>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;font-size:0.92rem;color:#1e293b">
+            <div><b>Tipo:</b> ${d.documento.tipo.toUpperCase()}</div>
+            <div><b>Código:</b> <code>${d.documento.codigo_validacao}</code></div>
+            <div><b>Médico Emissor:</b> ${d.documento.medico_nome} (${d.documento.crm})</div>
+            <div><b>Paciente:</b> ${d.documento.paciente_nome}</div>
+            <div><b>Data de Emissão:</b> ${new Date(d.documento.criado_em).toLocaleDateString('pt-BR')}</div>
+            ${d.documento.dias_afastamento ? `<div><b>Afastamento:</b> ${d.documento.dias_afastamento} dia(s)</div>` : ""}
+          </div>
+          <div style="margin-top:1rem;background:#fff;padding:1rem;border-radius:10px;border:1px solid #bbf7d0;font-size:0.92rem;white-space:pre-wrap">
+            <b>Conteúdo do Documento:</b><br>${d.documento.conteudo}
+          </div>
+        </div>
+      `;
+    } else {
+      divRes.innerHTML = `
+        <div style="background:#fee2e2;border:2px solid #ef4444;padding:1.4rem;border-radius:14px;color:#991b1b;text-align:center">
+          <b style="font-size:1.1rem;display:block">⚠️ Documento não localizado ou inválido</b>
+          <p style="margin:0.4rem 0 0;font-size:0.9rem">O código informado não confere com nenhum receituário ou atestado registrado na base médica do HMNO.</p>
+        </div>
+      `;
+    }
+  } catch (e) {
+    divRes.innerHTML = `<p style="color:#ef4444">Erro na consulta: ${e.message}</p>`;
+  }
+}
+
 // Carregamento dinâmico via API do CMS Público
 async function carregarConfiguracoesDinamicas() {
   try {
@@ -620,7 +726,6 @@ async function carregarConfiguracoesDinamicas() {
       if (d.hospital.diretorClinico) set("[data-diretor]", d.hospital.diretorClinico);
     }
 
-    // Comunicados do CMS
     if (d.comunicados && d.comunicados.length) {
       const com = d.comunicados.find(c => c.destaque) || d.comunicados[0];
       if (com) {
@@ -630,42 +735,35 @@ async function carregarConfiguracoesDinamicas() {
       }
     }
 
-    // Especialidades e Exames
     if (d.especialidades && d.especialidades.length) {
       especialidadesAtivas = d.especialidades;
       renderizarGradeEspecialidades();
     }
 
-    // Corpo Clínico
     if (d.corpoClinico && d.corpoClinico.length) {
       renderizarCorpoClinico(d.corpoClinico);
     }
 
-    // Convênios
     if (d.convenios && d.convenios.length) {
       document.getElementById("lista-convenios").innerHTML = d.convenios.map(c => `
         <span class="convenio-badge">✓ ${c}</span>
       `).join("");
     }
   } catch (err) {
-    console.warn("Utilizando dados padrão locais:", err);
     renderizarGradeEspecialidades();
     renderizarCorpoClinico(C.corpoClinico || []);
   }
 }
 
-// Renderização das Especialidades com Busca e Filtros
 function renderizarGradeEspecialidades() {
   const busca = (document.getElementById("campo-busca-esp").value || "").toLowerCase().trim();
   const grade = document.getElementById("grade-especialidades");
 
   let filtrados = especialidadesAtivas.filter(e => {
-    // Filtro por categoria
     if (filtroTipoAtual === "consulta" && e.tipo === "exame") return false;
     if (filtroTipoAtual === "exame" && e.tipo !== "exame") return false;
     if (filtroTipoAtual === "maternidade" && !["go", "us", "ped"].includes(e.id)) return false;
 
-    // Filtro textual
     if (busca) {
       const matchNome = (e.nome || "").toLowerCase().includes(busca);
       const matchDesc = (e.desc || e.desc_resumida || "").toLowerCase().includes(busca);
@@ -709,7 +807,6 @@ function limparBusca() {
   renderizarGradeEspecialidades();
 }
 
-// Renderização do Corpo Clínico
 function renderizarCorpoClinico(medicos) {
   const container = document.getElementById("grade-corpo-clinico");
   if (!medicos || !medicos.length) {
@@ -735,7 +832,6 @@ function renderizarCorpoClinico(medicos) {
   `).join("");
 }
 
-// Checklist Interativo da Maternidade
 const MALA_ITEMS = [
   "Documento de identificação com foto e CPF",
   "Cartão da Gestante e exames do pré-natal",
@@ -812,7 +908,6 @@ document.addEventListener("click", e => {
 
 document.querySelectorAll("nav.menu a").forEach(a => a.addEventListener("click", () => document.getElementById("menu").classList.remove("aberto")));
 
-// Busca de Paciente no Hero
 function consultarPacienteHero() {
   const termo = document.getElementById("input-hero-busca").value.trim();
   if (!termo) {
@@ -822,69 +917,12 @@ function consultarPacienteHero() {
   location.href = `app.html?busca=${encodeURIComponent(termo)}#meus`;
 }
 
-// Formulários de Ouvidoria e Trabalhe Conosco via API Central
-document.getElementById("f-ouvidoria").addEventListener("submit", async e => {
-  e.preventDefault();
-  const v = id => document.getElementById(id).value.trim();
-  const payload = {
-    tipo: v("ov-tipo"),
-    nome: v("ov-nome"),
-    mensagem: v("ov-msg")
-  };
-  try {
-    const r = await fetch("/api/ouvidoria", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const d = await r.json();
-    if (r.ok) {
-      alert(`Mensagem registrada na Ouvidoria com sucesso!\nNossa equipe analisará seu manifesto com atenção.`);
-      document.getElementById("f-ouvidoria").reset();
-    } else {
-      throw new Error(d.erro || "Falha ao enviar");
-    }
-  } catch (err) {
-    const txt = `*Ouvidoria – ${payload.tipo}*\nNome: ${payload.nome || "Anônimo"}\n\n${payload.mensagem}`;
-    window.open(Agendamento.linkWhats(txt), "_blank");
-  }
-});
-
-document.getElementById("f-trabalhe").addEventListener("submit", async e => {
-  e.preventDefault();
-  const v = id => document.getElementById(id).value.trim();
-  const payload = {
-    nome: v("tb-nome"),
-    area: v("tb-area"),
-    telefone: v("tb-tel"),
-    curriculoTexto: v("tb-resumo")
-  };
-  try {
-    const r = await fetch("/api/trabalhe-conosco", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const d = await r.json();
-    if (r.ok) {
-      alert(`Candidatura recebida pelo RH do Hospital com sucesso!\nEntraremos em contato para os próximos processos seletivos.`);
-      document.getElementById("f-trabalhe").reset();
-    } else {
-      throw new Error(d.erro || "Falha ao enviar");
-    }
-  } catch (err) {
-    const corpo = `Nome: ${payload.nome}\nÁrea: ${payload.area}\nTelefone: ${payload.telefone}\nResumo: ${payload.curriculoTexto}`;
-    location.href = `mailto:${C.email}?subject=${encodeURIComponent("Currículo – " + payload.area)}&body=${encodeURIComponent(corpo)}`;
-  }
-});
-
 // PWA
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 let promptInstalar;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); promptInstalar = e; document.getElementById("btn-instalar").hidden = false; });
 document.getElementById("btn-instalar").onclick = () => promptInstalar && promptInstalar.prompt();
 
-// Inicialização
 carregarConfiguracoesDinamicas();
 inicializarChecklistMala();
 </script>

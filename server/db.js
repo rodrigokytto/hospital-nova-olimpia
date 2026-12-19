@@ -207,6 +207,37 @@ async function migrarPg() {
       data_hora TIMESTAMPTZ DEFAULT now()
     );
 
+    
+    -- 14. Leitos Hospitalares
+    CREATE TABLE IF NOT EXISTS leitos_hospitalares (
+      id TEXT PRIMARY KEY,
+      numero TEXT NOT NULL,
+      ala TEXT NOT NULL, -- 'maternidade', 'bercario', 'clinica', 'observacao'
+      tipo TEXT NOT NULL, -- 'individual', 'coletivo', 'incubadora', 'berco'
+      status TEXT NOT NULL DEFAULT 'disponivel', -- 'disponivel', 'ocupado', 'higienizacao', 'manutencao'
+      paciente_nome TEXT,
+      paciente_protocolo TEXT,
+      ocupado_desde TIMESTAMPTZ,
+      atualizado_em TIMESTAMPTZ DEFAULT now()
+    );
+
+    -- 15. Documentos Clínicos (Receitas e Atestados)
+    CREATE TABLE IF NOT EXISTS documentos_clinicos (
+      id TEXT PRIMARY KEY,
+      codigo_validacao TEXT UNIQUE NOT NULL,
+      tipo TEXT NOT NULL, -- 'receita', 'atestado', 'declaracao', 'alta'
+      agendamento_id TEXT,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      medico_id TEXT NOT NULL,
+      medico_nome TEXT NOT NULL,
+      crm TEXT NOT NULL,
+      conteudo TEXT NOT NULL,
+      dias_afastamento INTEGER,
+      cid10 TEXT,
+      emitido_em TIMESTAMPTZ DEFAULT now()
+    );
+
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora) 
       WHERE status NOT IN ('cancelado', 'faltou');
@@ -219,7 +250,9 @@ async function migrarPg() {
     "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS medico_id TEXT;",
     "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS medico_nome TEXT;",
     "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS evolucao_medica TEXT;",
-    "ALTER TABLE logs_auditoria ADD COLUMN IF NOT EXISTS detalhes TEXT;"
+    "ALTER TABLE logs_auditoria ADD COLUMN IF NOT EXISTS detalhes TEXT;",
+    "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS risco_manchester TEXT DEFAULT 'verde';",
+    "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS cpf TEXT;"
   ]) {
     try { await pool.query(c); } catch (_) {}
   }
@@ -380,6 +413,37 @@ async function migrarSqlite() {
       data_hora TEXT DEFAULT CURRENT_TIMESTAMP
     );
 
+    
+    -- 14. Leitos Hospitalares
+    CREATE TABLE IF NOT EXISTS leitos_hospitalares (
+      id TEXT PRIMARY KEY,
+      numero TEXT NOT NULL,
+      ala TEXT NOT NULL,
+      tipo TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'disponivel',
+      paciente_nome TEXT,
+      paciente_protocolo TEXT,
+      ocupado_desde TEXT,
+      atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- 15. Documentos Clínicos (Receitas e Atestados)
+    CREATE TABLE IF NOT EXISTS documentos_clinicos (
+      id TEXT PRIMARY KEY,
+      codigo_validacao TEXT UNIQUE NOT NULL,
+      tipo TEXT NOT NULL,
+      agendamento_id TEXT,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      medico_id TEXT NOT NULL,
+      medico_nome TEXT NOT NULL,
+      crm TEXT NOT NULL,
+      conteudo TEXT NOT NULL,
+      dias_afastamento INTEGER,
+      cid10 TEXT,
+      emitido_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora) 
       WHERE status NOT IN ('cancelado', 'faltou');
@@ -388,9 +452,31 @@ async function migrarSqlite() {
     CREATE INDEX IF NOT EXISTS idx_ag_protocolo ON agendamentos (protocolo);
     CREATE INDEX IF NOT EXISTS idx_chamadas_tempo ON chamadas_tv (chamado_em DESC);
   `);
-  for (const c of ["ALTER TABLE agendamentos ADD COLUMN medico_id TEXT;", "ALTER TABLE agendamentos ADD COLUMN medico_nome TEXT;", "ALTER TABLE agendamentos ADD COLUMN evolucao_medica TEXT;", "ALTER TABLE logs_auditoria ADD COLUMN detalhes TEXT;"]) {
+  for (const c of ["ALTER TABLE agendamentos ADD COLUMN medico_id TEXT;", "ALTER TABLE agendamentos ADD COLUMN medico_nome TEXT;", "ALTER TABLE agendamentos ADD COLUMN evolucao_medica TEXT;", "ALTER TABLE logs_auditoria ADD COLUMN detalhes TEXT;", "ALTER TABLE agendamentos ADD COLUMN risco_manchester TEXT DEFAULT 'verde';", "ALTER TABLE agendamentos ADD COLUMN cpf TEXT;"]) {
     try { sqliteDb.exec(c); } catch (_) {}
   }
+
+  try {
+    const qtd = sqliteDb.prepare("SELECT COUNT(*) as c FROM leitos_hospitalares").get();
+    if (qtd.c === 0) {
+      const leitosPadrao = [
+        ['l-mat-101', '101', 'maternidade', 'individual', 'disponivel', null, null, null],
+        ['l-mat-102', '102', 'maternidade', 'coletivo', 'ocupado', 'Mariana Alencar Ribeiro', 'HMNO-8A2K91', '2026-12-18 10:30'],
+        ['l-mat-103', '103', 'maternidade', 'suíte parto humanizado', 'disponivel', null, null, null],
+        ['l-ber-b1', 'Berço B-01', 'bercario', 'alojamento conjunto', 'ocupado', 'Enzo Gabriel (Mãe: Fernanda)', 'HMNO-9B3L82', '2026-12-18 11:15'],
+        ['l-ber-inc1', 'Incubadora 01', 'bercario', 'cuidados intermediarios', 'disponivel', null, null, null],
+        ['l-obs-01', 'Leito OBS-1', 'observacao', 'individual', 'disponivel', null, null, null],
+        ['l-obs-02', 'Leito OBS-2', 'observacao', 'individual', 'higienizacao', null, null, null],
+        ['l-cli-201', '201-A', 'clinica', 'coletivo', 'disponivel', null, null, null],
+        ['l-cli-202', '201-B', 'clinica', 'coletivo', 'disponivel', null, null, null]
+      ];
+      const ins = sqliteDb.prepare("INSERT INTO leitos_hospitalares (id, numero, ala, tipo, status, paciente_nome, paciente_protocolo, ocupado_desde) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+      for (const l of leitosPadrao) ins.run(...l);
+    }
+  } catch (e) {
+    console.warn('Aviso seed leitos:', e.message);
+  }
+
 }
 
 // Adaptador universal de queries

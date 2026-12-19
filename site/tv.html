@@ -19,44 +19,61 @@
   body { background: var(--bg-tv); color: var(--texto-claro); font-family: var(--sans); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
 
   /* Topo do Painel TV */
-  .tv-header { background: #041217; padding: 1.2rem 2.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid rgba(255,255,255,0.1); }
+  .tv-header { background: #041217; padding: 1rem 2.5rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid rgba(255,255,255,0.1); }
   .tv-marca { display: flex; align-items: center; gap: 1rem; }
   .tv-marca svg { width: 50px; height: 50px; }
   .tv-marca h1 { font-family: var(--serif); font-size: 1.8rem; color: #fff; margin: 0; line-height: 1.1; }
-  .tv-marca small { font-size: 0.9rem; color: #8fa6ad; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 800; }
+  .tv-marca small { font-size: 0.85rem; color: #8fa6ad; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 800; }
   .tv-relogio { text-align: right; }
   .tv-relogio b { font-family: var(--serif); font-size: 2.2rem; color: var(--destaque-tv); display: block; line-height: 1; }
-  .tv-relogio span { font-size: 1rem; color: #cbd5e1; }
+  .tv-relogio span { font-size: 0.95rem; color: #cbd5e1; }
 
   /* Corpo Principal */
-  .tv-corpo { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 2rem; padding: 2rem 2.5rem; }
+  .tv-corpo { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 2rem; padding: 1.5rem 2.5rem; }
   @media(max-width: 900px) { .tv-corpo { grid-template-columns: 1fr; overflow-y: auto; } }
 
   /* Card do Paciente Chamado em Destaque */
-  .card-chamado-destaque { background: linear-gradient(145deg, #0f3d4a, #0a2932); border-radius: 28px; border: 3px solid var(--destaque-tv); padding: 3rem 2.5rem; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: relative; animation: pulsarBorda 2s infinite; }
+  .card-chamado-destaque { background: linear-gradient(145deg, #0f3d4a, #0a2932); border-radius: 28px; border: 3px solid var(--destaque-tv); padding: 2.5rem 2.2rem; display: flex; flex-direction: column; justify-content: center; box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: relative; animation: pulsarBorda 2s infinite; }
   @keyframes pulsarBorda {
     0% { box-shadow: 0 0 20px rgba(245,158,11,0.2); }
     50% { box-shadow: 0 0 50px rgba(245,158,11,0.5); }
     100% { box-shadow: 0 0 20px rgba(245,158,11,0.2); }
   }
-  .tag-chamado { align-self: flex-start; background: var(--destaque-tv); color: #000; font-size: 1.1rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.5rem 1.4rem; border-radius: 999px; margin-bottom: 1.8rem; }
-  .nome-paciente { font-family: var(--serif); font-size: clamp(2.6rem, 5vw, 4.2rem); font-weight: 700; line-height: 1.1; margin-bottom: 2rem; color: #fff; text-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .tag-chamado { align-self: flex-start; background: var(--destaque-tv); color: #000; font-size: 1.1rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.4rem 1.4rem; border-radius: 999px; margin-bottom: 1.5rem; }
+  .nome-paciente { font-family: var(--serif); font-size: clamp(2.4rem, 4.8vw, 4rem); font-weight: 700; line-height: 1.1; margin-bottom: 1.8rem; color: #fff; text-shadow: 0 4px 12px rgba(0,0,0,0.4); }
   .info-local { display: flex; gap: 1.5rem; flex-wrap: wrap; }
-  .box-info-local { background: rgba(0,0,0,0.35); padding: 1.2rem 1.8rem; border-radius: 18px; border: 1px solid rgba(255,255,255,0.15); flex: 1; }
-  .box-info-local small { font-size: 0.85rem; text-transform: uppercase; color: #94a3b8; font-weight: 800; display: block; margin-bottom: 0.3rem; }
-  .box-info-local b { font-size: 1.8rem; color: #fff; display: block; }
+  .box-info-local { background: rgba(0,0,0,0.35); padding: 1.1rem 1.6rem; border-radius: 18px; border: 1px solid rgba(255,255,255,0.15); flex: 1; }
+  .box-info-local small { font-size: 0.82rem; text-transform: uppercase; color: #94a3b8; font-weight: 800; display: block; margin-bottom: 0.3rem; }
+  .box-info-local b { font-size: 1.7rem; color: #fff; display: block; }
 
   /* Coluna Direita: Fila e Últimos Chamados */
-  .coluna-lateral { display: flex; flex-direction: column; gap: 1.5rem; }
-  .bloco-lateral { background: #0a262e; border-radius: 22px; padding: 1.5rem 1.8rem; border: 1px solid rgba(255,255,255,0.08); flex: 1; display: flex; flex-direction: column; }
-  .bloco-lateral h3 { font-size: 1.15rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; border-bottom: 2px solid rgba(255,255,255,0.08); padding-bottom: 0.6rem; }
-  
-  .lista-ultimos { list-style: none; display: flex; flex-direction: column; gap: 0.7rem; }
-  .item-ultimo { background: rgba(255,255,255,0.04); border-radius: 14px; padding: 0.85rem 1.2rem; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--verde-tv); }
-  .item-ultimo b { font-size: 1.15rem; color: #fff; }
-  .item-ultimo span { font-size: 0.95rem; color: var(--destaque-tv); font-weight: 800; }
+  .coluna-lateral { display: flex; flex-direction: column; gap: 1.2rem; }
+  .bloco-lateral { background: #0a262e; border-radius: 20px; padding: 1.2rem 1.6rem; border: 1px solid rgba(255,255,255,0.08); flex: 1; display: flex; flex-direction: column; }
+  .bloco-lateral h3 { font-size: 1.05rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.8rem; border-bottom: 2px solid rgba(255,255,255,0.08); padding-bottom: 0.5rem; }
 
-  .rodape-tv { background: #041217; padding: 0.8rem 2.5rem; font-size: 0.9rem; color: #64748b; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.08); }
+  .lista-ultimos { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
+  .item-ultimo { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 0.75rem 1.1rem; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--verde-tv); }
+  .item-ultimo b { font-size: 1.1rem; color: #fff; }
+  .item-ultimo span { font-size: 0.92rem; color: var(--destaque-tv); font-weight: 800; }
+
+  /* Ticker Rodapé com Notícias e Saúde */
+  .tv-ticker-barra { background: #041217; border-top: 2px solid rgba(255,255,255,0.1); display: flex; align-items: center; height: 44px; overflow: hidden; position: relative; }
+  .tv-ticker-badge { background: #e8736a; color: #fff; font-weight: 900; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; padding: 0 1.2rem; height: 100%; display: flex; align-items: center; white-space: nowrap; z-index: 10; }
+  .tv-ticker-conteudo { white-space: nowrap; display: inline-block; animation: tickerAnim 35s linear infinite; font-size: 0.95rem; color: #cbd5e1; }
+  @keyframes tickerAnim {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .rodape-tv { background: #020b0e; padding: 0.6rem 2.5rem; font-size: 0.85rem; color: #64748b; display: flex; justify-content: space-between; align-items: center; }
+
+  /* Botão de Ativação do Áudio */
+  #btn-ativar-audio { position: fixed; bottom: 5rem; right: 2rem; background: #f59e0b; color: #000; border: 0; padding: 0.8rem 1.4rem; border-radius: 999px; font: 800 0.95rem var(--sans); cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,0.5); z-index: 999; display: flex; align-items: center; gap: 0.5rem; animation: pulseBtn 1.5s infinite; }
+  @keyframes pulseBtn {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
 </style>
 </head>
 <body>
@@ -76,7 +93,7 @@
 </header>
 
 <main class="tv-corpo">
-  
+
   <!-- CHAMADO EM DESTAQUE -->
   <section class="card-chamado-destaque" id="box-destaque">
     <div class="tag-chamado" id="tag-chamada">🔔 Chamando Agora</div>
@@ -111,13 +128,31 @@
 
 </main>
 
+<!-- BARRA DE NOTÍCIAS E INFORMATIVOS DE SAÚDE -->
+<div class="tv-ticker-barra">
+  <div class="tv-ticker-badge">Informativo HMNO</div>
+  <div class="tv-ticker-conteudo" id="ticker-texto">
+    🌸 Maternidade HMNO: Parto Humanizado e Acolhimento 24h &nbsp;·&nbsp; 🍼 Amamentação: O leite materno fortalece a imunidade e o vínculo afetivo &nbsp;·&nbsp; 💉 Vacinação: Mantenha a caderneta de vacinas do seu bebê sempre atualizada &nbsp;·&nbsp; 🩺 Plantão Clínico e Pediátrico Ininterrupto em Nova Olímpia - MT &nbsp;·&nbsp; ☀️ Nova Olímpia - MT · 28°C · Plantão Geral Ativo
+  </div>
+</div>
+
 <footer class="rodape-tv">
-  <span>Hospital e Maternidade Nova Olímpia · CNES 2472716 · Pronto Atendimento 24 Horas</span>
-  <span style="display:flex;align-items:center;gap:0.5rem"><span style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981"></span> Conectado em Tempo Real</span>
+  <span>Hospital e Maternidade Nova Olímpia · CNES 2392471 · R. Manoel Rodrigues, 400</span>
+  <span style="display:flex;align-items:center;gap:0.5rem">
+    <span style="width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 8px #10b981"></span> 
+    <span id="status-conexao">Conectado em Tempo Real (SSE)</span>
+  </span>
 </footer>
 
+<!-- BOTÃO PARA AUTORIZAÇÃO DE ÁUDIO NO NAVEGADOR -->
+<button id="btn-ativar-audio" onclick="ativarAudioManual()">
+  🔊 Clique para Ativar Áudio & Sintetizador de Voz
+</button>
+
 <script>
-// Relógio e Data
+let audioAutorizado = false;
+
+// Relógio e Data de Nova Olímpia
 function atualizarRelogio() {
   const agora = new Date();
   document.getElementById("relogio-tv").textContent = agora.toLocaleTimeString("pt-BR");
@@ -126,8 +161,9 @@ function atualizarRelogio() {
 setInterval(atualizarRelogio, 1000);
 atualizarRelogio();
 
-// Sinal sonoro agradável hospitalar usando Web Audio API (sem dependências externas)
+// Sinal sonoro agradável hospitalar usando Web Audio API (Duplo Tom Hospitalar)
 function tocarSinoChamada() {
+  if (!audioAutorizado) return;
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return;
@@ -138,7 +174,7 @@ function tocarSinoChamada() {
     const gain1 = ctx.createGain();
     osc1.type = "sine";
     osc1.frequency.setValueAtTime(587.33, ctx.currentTime);
-    gain1.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain1.gain.setValueAtTime(0.35, ctx.currentTime);
     gain1.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.2);
     osc1.connect(gain1);
     gain1.connect(ctx.destination);
@@ -151,21 +187,54 @@ function tocarSinoChamada() {
       const gain2 = ctx.createGain();
       osc2.type = "sine";
       osc2.frequency.setValueAtTime(880, ctx.currentTime);
-      gain2.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain2.gain.setValueAtTime(0.35, ctx.currentTime);
       gain2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 1.6);
       osc2.connect(gain2);
       gain2.connect(ctx.destination);
       osc2.start(ctx.currentTime);
       osc2.stop(ctx.currentTime + 1.6);
-    }, 400);
+    }, 380);
   } catch (e) {
     console.warn("Áudio não disponível:", e);
   }
 }
 
-// Permite ativar áudio no primeiro clique na TV (requisito dos navegadores)
-document.addEventListener("click", () => {
+// Síntese de Voz Nativa Web Speech API (Text-to-Speech em Português)
+function falarChamada(nome, consultorio) {
+  if (!audioAutorizado || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    const texto = `Atenção: Paciente ${nome}, favor comparecer ao ${consultorio}.`;
+    const utterance = new SpeechSynthesisUtterance(texto);
+    utterance.lang = "pt-BR";
+    utterance.rate = 0.92;
+    utterance.pitch = 1.0;
+
+    const vozes = window.speechSynthesis.getVoices();
+    const vozPt = vozes.find(v => v.lang.startsWith("pt") || v.lang.includes("BR"));
+    if (vozPt) utterance.voice = vozPt;
+
+    window.speechSynthesis.speak(utterance);
+  } catch (e) {
+    console.warn("TTS error:", e);
+  }
+}
+
+function ativarAudioManual() {
+  audioAutorizado = true;
+  const btn = document.getElementById("btn-ativar-audio");
+  if (btn) btn.style.display = "none";
   tocarSinoChamada();
+  if (window.speechSynthesis) {
+    const u = new SpeechSynthesisUtterance("Sistema de áudio e voz do Hospital e Maternidade Nova Olímpia ativado.");
+    u.lang = "pt-BR";
+    window.speechSynthesis.speak(u);
+  }
+}
+
+// Também ativa com qualquer clique inicial no documento
+document.addEventListener("click", () => {
+  if (!audioAutorizado) ativarAudioManual();
 }, { once: true });
 
 async function carregarDadosTV() {
@@ -182,17 +251,25 @@ async function carregarDadosTV() {
   } catch (e) {}
 }
 
-function exibirChamada(c, tocarSom = true) {
-  document.getElementById("destaque-nome").textContent = c.paciente_nome || c.pacienteNome;
-  document.getElementById("destaque-local").textContent = c.consultorio || "Consultório";
-  document.getElementById("destaque-medico").textContent = c.medico_nome || c.medicoNome || "Corpo Clínico HMNO";
+function exibirChamada(c, notificar = true) {
+  const nome = c.paciente_nome || c.pacienteNome || "Paciente";
+  const consultorio = c.consultorio || "Consultório";
+  const medico = c.medico_nome || c.medicoNome || "Corpo Clínico HMNO";
+
+  document.getElementById("destaque-nome").textContent = nome;
+  document.getElementById("destaque-local").textContent = consultorio;
+  document.getElementById("destaque-medico").textContent = medico;
 
   const box = document.getElementById("box-destaque");
   box.style.transform = "scale(1.02)";
   setTimeout(() => box.style.transform = "scale(1)", 400);
 
-  if (tocarSom) {
+  if (notificar) {
     tocarSinoChamada();
+    // Inicia a voz após o sino tocar (900ms)
+    setTimeout(() => {
+      falarChamada(nome, consultorio);
+    }, 900);
   }
 }
 
@@ -247,6 +324,7 @@ function conectarTempoReal() {
   ev.addEventListener("atualizacao_agendamento", () => setTimeout(carregarDadosTV, 1000));
 
   ev.onerror = () => {
+    document.getElementById("status-conexao").textContent = "Reconectando SSE...";
     setTimeout(conectarTempoReal, 5000);
   };
 }
