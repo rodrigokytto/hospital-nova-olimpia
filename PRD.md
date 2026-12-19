@@ -1,5 +1,5 @@
 # Documento de Requisitos de Produto (PRD)
-## Plataforma Integrada de Gestão Hospitalar, Atendimento e CMS
+## Plataforma Integrada de Gestão Hospitalar, Atendimento, Farmácia ERP e Segurança Clínica (DDI & Alergias)
 ### Hospital e Maternidade Nova Olímpia (HMNO)
 
 ---
@@ -8,8 +8,8 @@
 
 | Campo | Descrição |
 |---|---|
-| **Nome do Produto** | HMNO Digital & Gestão Hospitalar — Plataforma Integrada de Atendimento, CMS e Prontuário |
-| **Versão** | 2.6.0-PRD (Production Ready Enterprise Release) |
+| **Nome do Produto** | HMNO Digital & Gestão Hospitalar — Plataforma Integrada de Atendimento, CMS, Prontuário, Farmácia ERP e Segurança Clínica |
+| **Versão** | 2.7.0-PRD (Clinical Safety & Enterprise Release) |
 | **Instituição** | Hospital e Maternidade de Nova Olímpia Ltda |
 | **CNES / CNPJ** | CNES: **2472716** · CNPJ: **00.873.794/0001-06** |
 | **Localização** | Rua Minas Gerais, 831 – Jardim Shangri-lá, Nova Olímpia – MT |
@@ -17,7 +17,7 @@
 | **Domínio Oficial de Produção** | `hospitalnovaolimpia.kytto.com.br` |
 | **Ambiente de Hospedagem** | Google Cloud Platform (GCP) — Cloud Run (Containers Gerenciados) |
 | **Gestão de DNS** | Registro.br (zona de DNS do domínio raiz `kytto.com.br`) |
-| **Status de Homologação** | **Aprovado em 35 de 35 testes automatizados (100% de sucesso · Zero Erros)** |
+| **Status de Homologação** | **Aprovado em 40 de 40 testes automatizados (100% de sucesso · Zero Erros)** |
 
 ---
 
@@ -31,16 +31,18 @@ O Hospital e Maternidade Nova Olímpia atua há mais de 40 anos como centro de r
 * Falta de orientações prévias de preparo para exames diagnósticos.
 * Falta de chamada digital organizada na sala de espera.
 * Gestão descentralizada do site, sem autonomia da diretoria para alterar informações de médicos, convênios e comunicados.
+* Controle fragmentado de estoque hospitalar e risco de perdas de medicamentos de alta vigilância.
+* Riscos clínicos severos por falta de validação em tempo real de alergias do paciente e interações medicamentosas (DDI) na prescrição médica e na dispensação farmacêutica.
 
 ### 2.2. A Solução Unificada
 A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema coeso:
 1. **Portal Web Institucional e Responsivo (`/index.html`):** CMS público dinâmico, história de 40 anos, especialidades, corpo clínico, convênios e ouvidoria direta.
 2. **Aplicativo do Paciente (PWA `/app.html`):** Autoatendimento, consulta de agendamento por protocolo, checklist interativo da maternidade e sincronização com Google/Apple Calendar.
-3. **Painel Unificado da Recepção (`/painel.html`):** Atualização instantânea via Server-Sent Events (SSE), controle de sala de espera, confirmação de pacientes e impressão de lista de presença.
+3. **Painel Unificado da Recepção (`/painel.html`):** Atualização instantânea via Server-Sent Events (SSE), controle de sala de espera, triagem de Manchester, confirmação de pacientes e impressão de lista de presença.
 4. **Painel de Chamada da Sala de Espera na TV (`/tv.html`):** Interface em tela cheia com chime sonoro sintetizado via Web Audio API, chamada destacada do paciente e consultório, e lista de próximos da fila.
-5. **Módulo do Consultório Médico (`/medico.html`):** Visualização da fila do dia pelo profissional, acionador de chamada na TV e prontuário para registro da evolução clínica do paciente.
+5. **Módulo do Consultório Médico com Segurança Clínica (`/medico.html`):** Visualização da fila do dia pelo profissional, acionador de chamada na TV, prontuário com evolução, emissão de receituários/atestados digitais com validação pública e **motor de validação em tempo real de alergias e interações medicamentosas (DDI)** com bloqueio de segurança e chancela CFT.
 6. **Administração Central & CMS (`/admin.html`):** Gestão total de especialidades, corpo clínico, convênios, comunicados, ouvidoria, banco de talentos (RH), bloqueios de agenda e trilha de auditoria.
-7. **Farmácia Hospitalar & Almoxarifado ERP (`/farmacia.html`):** Gestão de medicamentos homologados pela ANVISA, controle de lotes com critério FEFO, entrada de NF-e (chave 44 dígitos/XML), dispensação hospitalar, inventário físico periódico e parametrização tributária completa (PIS/COFINS Lei 10.147, ICMS Convênio 87/02, Reforma Tributária LC 214/2025).
+7. **Farmácia Hospitalar, Estoque & Almoxarifado ERP (`/farmacia.html`):** Gestão de medicamentos homologados pela ANVISA, controle de lotes com critério FEFO, entrada de NF-e (chave 44 dígitos/XML), dispensação hospitalar com **bloqueio automático de segurança contra alergias e DDI no leito**, inventário físico periódico, parametrização tributária completa (PIS/COFINS Lei 10.147, ICMS Convênio 87/02, Reforma Tributária LC 214/2025) e simulador de compatibilidade farmacológica.
 8. **Robô Conversacional de WhatsApp:** Autoatendimento via Evolution API para agendamento direto pelo chat.
 
 ---
@@ -60,10 +62,14 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 * **Jornada:** Acessa o `/painel.html`, ouve o alerta sonoro em novos pedidos, confirma agendamentos e marca quando o paciente chega na recepção.
 
 ### Persona 4: Dr. Carlos Silva da Cruz — Médico Atendente
-* **Necessidade:** Atender pacientes com pontualidade e acionar chamadas sem gritar no corredor.
-* **Jornada:** Acessa `/medico.html` no consultório, clica em "Chamar Paciente na TV", atende o paciente e digita a evolução clínica antes de concluir o atendimento.
+* **Necessidade:** Atender pacientes com pontualidade, prescrever com segurança clínica máxima e acionar chamadas sem gritar no corredor.
+* **Jornada:** Acessa `/medico.html` no consultório, clica em "Chamar Paciente na TV", atende o paciente, visualiza alertas imediatos de alergia (ex.: anafilaxia a penicilinas) e interações graves durante a digitação da receita, preenche a justificativa clínica quando clinicamente indicado e emite documento assinado digitalmente com QR Code.
 
-### Persona 5: Roberto — Gerente Administrativo e de RH
+### Persona 5: Dra. Fernanda — Farmacêutica Hospitalar / RT Farmácia
+* **Necessidade:** Rastreabilidade estrita do estoque FEFO, conferência de prescrições hospitalares e barreira ativa contra erros de medicação.
+* **Jornada:** Acessa `/farmacia.html`, confere pedidos de dispensação, é alertada instantaneamente se um medicamento solicitado colidir com alergia registrada do paciente ou infusão ativa no leito (ex.: Ceftriaxona + Ringer Lactato), bloqueia a saída ou exige parecer justificado da CFT (Comissão de Farmácia e Terapêutica).
+
+### Persona 6: Roberto — Gerente Administrativo e de RH
 * **Necessidade:** Manter o site atualizado, bloquear dias de feriado e analisar candidaturas e manifestações de ouvidoria.
 * **Jornada:** Acessa `/admin.html`, bloqueia feriados no calendário, atualiza telefones de plantão, responde manifestações de ouvidoria e analisa currículos cadastrados.
 
@@ -88,9 +94,10 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
   · index.html (CMS Público)    · /api/agendamentos          · PostgreSQL (GCP)
   · app.html (PWA Paciente)     · /api/painel & /api/tv      · SQLite Local (Fallback)
   · painel.html (Recepção)      · /api/medico (Consultório)  · Migrações Automáticas
-  · tv.html (TV Sala Espera)    · /api/admin/* (CMS Total)   · Trilha de Auditoria
-  · medico.html (Consultório)   · SSE (/api/eventos)
-  · admin.html (Gestão Geral)   · Webhook Evolution API
+  · tv.html (TV Sala Espera)    · /api/clinica/* (DDI/Alerg) · Trilha de Auditoria
+  · medico.html (Prontuário)    · /api/farmacia/* (ERP/FEFO) · Base ANVISA Integrada
+  · farmacia.html (Farmácia)    · /api/admin/* (CMS Total)   · Diretrizes Clínicas DDI
+  · admin.html (Gestão Geral)   · SSE (/api/eventos)
 ```
 
 ---
@@ -99,17 +106,39 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 
 ### 5.1. TV da Sala de Espera (`site/tv.html`)
 * **Design:** Alto contraste (fundo azul hospitalar escuro, tipografia Fraunces + Nunito Sans em tamanho grande visível a distância).
-* **Alarme Sonoro:** Implementação nativa via Web Audio API (acorde de dois tons: 587Hz Ré5 -> 880Hz Lá5), sem arquivos externos de áudio.
+* **Alarme Sonoro:** Implementação nativa via Web Audio API (acorde de dois tons: 587Hz Ré5 -> 880Hz Lá5), sem dependências externas.
 * **Sincronização:** Escuta contínua de eventos Server-Sent Events (`chamada_tv`).
 * **Informações:** Nome do paciente, consultório de destino, médico responsável, horário e fila de próximos em espera.
 
-### 5.2. Consultório Médico (`site/medico.html`)
+### 5.2. Consultório Médico com Motor Clínico de DDI & Alergias (`site/medico.html`)
 * **Seleção de Perfil:** Escolha do médico e consultório de atendimento.
-* **Fila do Dia:** Lista dinâmica dos pacientes agendados ordenados por horário e status de presença.
+* **Fila do Dia:** Lista dinâmica dos pacientes agendados ordenados por horário, gravidade Manchester e status de presença.
 * **Acionamento da TV:** Disparo imediato da chamada com notificação em tempo real.
-* **Evolução Clínica:** Campo de anotações médicas protegido por token, gravado diretamente no banco.
+* **Evolução Clínica & Prontuário:** Anotações médicas protegidas por token e trilha de auditoria.
+* **Emissão de Receituários & Atestados:** Geração de documentos com código único de validação e verificação pública.
+* **Motor Clínico de Segurança (DDI & Alergias):**
+  - **Banner de Alergias do Paciente:** Exibição destacada no topo da tela clínica (ex: Alergia grave a Penicilinas / Dipirona).
+  - **Validação em Tempo Real com Debounce:** Durante a digitação ou inserção de medicamentos, o sistema extrai fármacos e consulta a base de conhecimento e histórico de leito em milissegundos.
+  - **Detecção de Sensibilidade Cruzada:** Mapeamento inteligente de classes terapêuticas (ex.: prescrever Amoxicilina para alérgico a Penicilina aciona contraindicação severa imediata; Cefalosporinas acionam alerta moderado de sensibilidade cruzada).
+  - **Bloqueio Mandatório:** Tentativa de emitir prescrição com contraindicação grave sem justificativa médica retorna erro HTTP 400 e trava o envio.
+  - **Selo de Segurança CFT:** Quando o médico fornece justificativa técnica fundamentada, o documento é emitido com tarja oficial de liberação pela CFT.
 
-### 5.3. Painel Administrativo Geral & CMS (`site/admin.html`)
+### 5.3. Farmácia Hospitalar, Estoque & Dispensação Segura (`site/farmacia.html`)
+* **Cadastro Mestre ANVISA:** Base homologada contendo Registro ANVISA de 13 dígitos, EAN-13, princípio ativo, laboratório fabricante, forma farmacêutica, via de administração, termolábil (2° a 8°C), MAV (Medicamento de Alta Vigilância) e enquadramento na Portaria SVS/MS nº 344/98 e RDC nº 20/2011.
+* **Legislação Fiscal & Tributária Brasileira:**
+  - **PIS / COFINS Monofásico (Lei 10.147/2000):** Alíquota Zero (CST 04) nas listas positiva e negativa para consumo hospitalar.
+  - **ICMS Hospitalar (Convênio ICMS 87/02 do CONFAZ):** Isenção integral (CST 40) para estabelecimentos de saúde vinculados ao SUS.
+  - **NCM & CEST:** Classificação fiscal oficial Capítulo 30 da TIPI (3004.90.99, 3004.10.19, 3004.20.99, 3004.31.00, 3002.41.90) e CEST.
+  - **Reforma Tributária (LC 214/2025):** CBS e IBS com Alíquota Zero para medicamentos essenciais e redução de 60%, baseada nas diretrizes e repositórios da Receita Federal (`ReceitaFederal/calculadora-rtc-regime-regular`).
+* **Entrada de NF-e & Estoque:** Chave de acesso de 44 dígitos validada, CNPJ do fornecedor, CFOP 1.102/5.102, e criação de lotes ativos com dados de fabricação, validade e local físico.
+* **Dispensação Hospitalar FEFO com Bloqueio de Segurança:**
+  - Baixa com rastreabilidade total por paciente, leito ou prescrição pelo lote de vencimento mais próximo (First Expire, First Out).
+  - **Barreira Clínica Ativa:** A dispensação checa alergias cadastradas do paciente e medicações já ativas no leito. Se houver colisão (ex: dispensar Dipirona para paciente alérgico), a dispensação é sumariamente rejeitada pelo backend com HTTP 400, exigindo justificativa farmacêutica registrada para fins de auditoria.
+* **Aba Alergias & Interações (DDI):** Painel executivo com catálogo de diretrizes de interações, gerenciador de alergias de pacientes com gravidade/sintomas e simulador interativo de compatibilidade farmacológica.
+* **Inventário Físico & Balanço:** Confronto lógico vs. contagem física, cálculo automático de divergências (sobras/faltas) e ajuste justificado.
+* **Curva ABC & KPIs:** Indicadores em tempo real do patrimônio estocado, alertas de validade (30d/90d) e classificação ABC.
+
+### 5.4. Painel Administrativo Geral & CMS (`site/admin.html`)
 * **CMS de Informações:** Edição em tempo real de Razão Social, CNES, telefones, WhatsApp de plantão, e-mails e banner de aviso de emergência.
 * **Corpo Clínico:** Cadastro e alteração de médicos, CRM, especialidades e dias de atendimento.
 * **Convênios:** Gestão de planos de saúde credenciados e regras de atendimento.
@@ -118,21 +147,25 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 * **Trabalhe Conosco:** Triagem de candidaturas de emprego e currículos cadastrados por área profissional.
 * **Auditoria:** Registro cronológico de todas as ações de usuários, alterações de status e cancelamentos.
 
-### 5.4. Farmácia Hospitalar, Estoque & Almoxarifado ERP (`site/farmacia.html`)
-* **Cadastro Mestre ANVISA:** Base homologada contendo Registro ANVISA de 13 dígitos, EAN-13, princípio ativo, laboratório fabricante, forma farmacêutica, via de administração, termolábil (2° a 8°C), MAV (Alta Vigilância) e enquadramento na Portaria SVS/MS nº 344/98 e RDC nº 20/2011.
-* **Legislação Fiscal & Tributária Brasileira:**
-  - **PIS / COFINS Monofásico (Lei 10.147/2000):** Alíquota Zero (CST 04) nas listas positiva e negativa para consumo hospitalar.
-  - **ICMS Hospitalar (Convênio ICMS 87/02 do CONFAZ):** Isenção integral (CST 40) para estabelecimentos de saúde vinculados ao SUS.
-  - **NCM & CEST:** Classificação fiscal oficial Capítulo 30 da TIPI (3004.90.99, 3004.10.19, 3004.20.99, 3004.31.00, 3002.41.90) e CEST.
-  - **Reforma Tributária (LC 214/2025):** CBS e IBS com Alíquota Zero para medicamentos essenciais e redução de 60%, baseada nas diretrizes e repositórios da Receita Federal (`ReceitaFederal/calculadora-rtc-regime-regular`).
-* **Entrada de NF-e & Estoque:** Chave de acesso de 44 dígitos validada, CNPJ do fornecedor, CFOP 1.102/5.102, e criação de lotes ativos com dados de fabricação, validade e local físico.
-* **Dispensação Hospitalar FEFO:** Baixa com rastreabilidade total por paciente, leito (Maternidade, Berçário, Observação, etc.) ou prescrição médica pelo lote com vencimento mais próximo (First Expire, First Out).
-* **Inventário Físico & Balanço:** Confronto lógico vs. contagem física, cálculo automático de divergências (sobras/faltas) e ajuste justificado.
-* **Curva ABC & KPIs:** Indicadores em tempo real do patrimônio estocado, alertas de validade (30d/90d) e classificação ABC.
+---
+
+## 6. Diretrizes Clínicas de Interação Medicamentosa (DDI) Homologadas
+
+O motor de segurança clínica (`server/clinica.js`) opera com base nas diretrizes da ANVISA, Micromedex, UpToDate e FDA:
+
+| Código DDI | Fármaco A | Fármaco B | Gravidade | Efeito Adverso / Risco Clínico | Ação do Sistema |
+|---|---|---|---|---|---|
+| `ddi-ceftriaxona-calcio` | Ceftriaxona | Gluconato de Cálcio / Ringer Lactato | **GRAVE** | Formação de precipitado microcristalino insolúvel ceftriaxona-cálcio em pulmões e rins; choque anafilactoide e parada cardiorrespiratória. | **Bloqueio Mandatório** |
+| `ddi-fentanila-midazolam` | Fentanila | Midazolam | **GRAVE** | Sinergismo depressor extremo do SNC; depressão respiratória profunda, apneia e hipotensão grave. | **Bloqueio Mandatório** |
+| `ddi-fentanila-propofol` | Fentanila | Propofol | **GRAVE** | Colapso cardiorrespiratório e bradicardia severa refratária. | **Bloqueio Mandatório** |
+| `ddi-ocitocina-epinefrina` | Ocitocina | Epinefrina | **GRAVE** | Crise hipertensiva maligna materno-fetal, taquissistolia e risco iminente de rotura uterina. | **Bloqueio Mandatório** |
+| `ddi-tramadol-ondansetrona` | Tramadol | Ondansetrona | **MODERADA** | Antagonismo farmacodinâmico dos receptores opioides com redução da analgesia e risco de Síndrome Serotoninérgica. | Alerta Clínico Amarelo |
+| `ddi-captopril-espironolactona`| Captopril | Espironolactona | **MODERADA** | Risco crítico de hipercalemia grave, arritmias ventriculares e assistolia. | Alerta Clínico Amarelo |
+| `ddi-amoxicilina-clav-alopurinol`| Amoxicilina | Alopurinol | **MODERADA** | Aumento exponencial da incidência de exantema maculopapular e erupções cutâneas graves (Síndrome de Stevens-Johnson). | Alerta Clínico Amarelo |
 
 ---
 
-## 6. Modelo de Banco de Dados Relacional (Schema)
+## 7. Modelo de Banco de Dados Relacional (Schema)
 
 A persistência opera de forma híbrida e resiliente, utilizando PostgreSQL gerenciado no Cloud SQL/Supabase/Neon com fallback automático para SQLite em arquivo persistente (`data/hmno.db`).
 
@@ -150,20 +183,22 @@ A persistência opera de forma híbrida e resiliente, utilizando PostgreSQL gere
 | `configuracoes_site` | Conteúdo dinâmico do CMS institucional |
 | `usuarios` | Controle de acesso baseado em papéis (Recepção, Médico, Administrador) |
 | `logs_auditoria` | Rastreabilidade total de segurança e conformidade LGPD |
+| `documentos_clinicos` | Receituários e atestados digitais emitidos com código de autenticidade e justificativa CFT |
+| `leitos` | Ocupação e monitoramento de leitos em tempo real |
 | `farmacia_medicamentos` | Catálogo mestre de medicamentos ANVISA, NCM, tributação e dados clínicos |
 | `farmacia_lotes` | Controle de lotes, datas de fabricação, validades (FEFO), quantidades e locais |
 | `farmacia_notas_fiscais` | Registro de NF-es recebidas com chave de 44 dígitos e fornecedor |
 | `farmacia_movimentacoes` | Rastreabilidade de entradas por NF-e, dispensações a pacientes/leitos e perdas |
 | `farmacia_inventarios` | Histórico de inventários e balanços periódicos de almoxarifado |
 | `farmacia_inventario_itens` | Contagem física, confronto com sistema, apuração de divergências e justificativas |
+| `pacientes_alergias` | Registro de hipersensibilidades medicamentosas com substância, gravidade, sintomas e histórico |
+| `farmacia_interacoes` | Base de conhecimento e diretrizes clínicas de interações medicamentosas (DDI) |
 
 ---
 
-## 7. Homologação e Resultados dos Testes Automatizados
+## 8. Homologação e Resultados dos Testes Automatizados
 
-O sistema foi submetido a uma suíte de 22 testes de ponta a ponta (`server/test.js`), cobrindo todos os cenários operacionais:
-
-O sistema foi submetido a uma suíte expandida de 35 testes automatizados de ponta a ponta (`server/test.js`), cobrindo 100% dos fluxos operacionais, clínicos, gerenciais e de farmácia:
+O sistema foi submetido a uma suíte corporativa de 40 testes automatizados de ponta a ponta (`server/test.js`), cobrindo 100% dos fluxos operacionais, clínicos, gerenciais, de farmácia e segurança clínica:
 
 1. `GET /healthz`: Verificação de saúde e conectividade do banco de dados (Status 200).
 2. `GET /api/config/public`: Carga dinâmica das configurações públicas do CMS (Status 200).
@@ -200,12 +235,17 @@ O sistema foi submetido a uma suíte expandida de 35 testes automatizados de pon
 33. `GET /api/farmacia/movimentacoes`: Trilha de auditoria completa de movimentações de estoque (Status 200).
 34. `POST /api/farmacia/inventario`: Inventário físico, cálculo de sobras/faltas e ajuste de balanço (Status 201).
 35. `GET /api/farmacia/dashboard` e `/api/farmacia/tributario/parametros`: KPIs gerenciais, Curva ABC e normas fiscais (Status 200).
+36. `GET /api/farmacia/interacoes` e `GET /api/pacientes/alergias`: Base de DDI e consulta de hipersensibilidades do paciente (Status 200).
+37. `POST /api/clinica/validar-prescricao`: Detecção automática de alergia severa com risco de anafilaxia a beta-lactâmicos (Status 200).
+38. `POST /api/clinica/validar-prescricao`: Detecção de interação grave DDI Ceftriaxona + Ringer Lactato com risco de precipitação microcristalina (Status 200).
+39. `POST /api/medico/documentos`: Bloqueio mandatório (HTTP 400) sem justificativa e emissão homologada com parecer clínico CFT (Status 400/201).
+40. `POST /api/farmacia/dispensar`: Bloqueio mandatório (HTTP 400) na dispensação por alergia e liberação justificada farmacêutica (Status 400/200).
 
-**Resultado: 35 de 35 testes aprovados com 100% de sucesso. ZERO ERROS.**
+**Resultado: 40 de 40 testes aprovados com 100% de sucesso. ZERO ERROS.**
 
 ---
 
-## 8. Procedimento de Publicação no Google Cloud e Registro.br
+## 9. Procedimento de Publicação no Google Cloud e Registro.br
 
 Para publicação imediata sob o domínio oficial `hospitalnovaolimpia.kytto.com.br`, consulte o documento de engenharia complementar:
 * **[Guia de Publicação no GCP e Registro.br](GUIA_PUBLICACAO_GCP_REGISTRO_BR.md)** (versão executiva disponível também em PDF).

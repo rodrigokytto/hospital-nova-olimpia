@@ -12,6 +12,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { initDatabase, query, getDatabaseStatus } from "./db.js";
+import { validarSegurancaPrescricao, identificarMedicamentos } from "./clinica.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -539,6 +540,99 @@ app.post("/api/medico/evoluir/:id", authRecepcao, async (req, res) => {
 // 5.1 DOCUMENTOS CLÍNICOS (RECEITAS DIGITAIS & ATESTADOS)
 // =============================================================
 
+// Validação de Prescrição Clínica: Alergias e Interações Medicamentosas (DDI)
+app.post("/api/clinica/validar-prescricao", authRecepcao, async (req, res) => {
+  try {
+    const { pacienteNome, pacienteDocumento, medicamentosIds, textoPrescricao, leitoId } = req.body;
+    const resultado = await validarSegurancaPrescricao({
+      pacienteNome: pacienteNome || "",
+      pacienteDocumento: pacienteDocumento || "",
+      medicamentosIds: medicamentosIds || [],
+      textoPrescricao: textoPrescricao || "",
+      leitoId: leitoId || null
+    });
+    res.json(resultado);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Listar Alergias de Pacientes
+app.get("/api/pacientes/alergias", authRecepcao, async (req, res) => {
+  try {
+    const { paciente, documento } = req.query;
+    let sql = "SELECT * FROM pacientes_alergias WHERE 1=1";
+    const params = [];
+    if (paciente) {
+      params.push(`%${paciente.toLowerCase()}%`);
+      sql += ` AND LOWER(paciente_nome) LIKE $${params.length}`;
+    }
+    if (documento) {
+      params.push(documento);
+      sql += ` AND paciente_documento = $${params.length}`;
+    }
+    sql += " ORDER BY criado_em DESC";
+    const { rows } = await query(sql, params);
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Cadastrar Nova Alergia do Paciente
+app.post("/api/pacientes/alergias", authRecepcao, async (req, res) => {
+  try {
+    const {
+      pacienteNome,
+      pacienteDocumento,
+      substancia,
+      categoria = "Medicamento",
+      gravidade = "Grave / Anafilaxia",
+      reacao,
+      registradoPor
+    } = req.body;
+
+    if (!pacienteNome || !substancia) {
+      return res.status(400).json({ erro: "Nome do paciente e substância alérgena são obrigatórios." });
+    }
+
+    const id = "alerg-" + crypto.randomUUID().slice(0, 8);
+    const resp = registradoPor || req.usuario?.nome || "Médico Responsável";
+
+    await query(
+      `INSERT INTO pacientes_alergias (
+        id, paciente_nome, paciente_documento, substancia, categoria, gravidade, reacao, registrado_por
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [id, pacienteNome, pacienteDocumento || null, substancia, categoria, gravidade, reacao || null, resp]
+    );
+
+    registrarLog(id, "CADASTRO_ALERGIA_PACIENTE", "clinica", { paciente: pacienteNome, substancia, gravidade });
+    res.status(201).json({ sucesso: true, id, pacienteNome, substancia, gravidade });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Remover Alergia do Paciente
+app.delete("/api/pacientes/alergias/:id", authRecepcao, async (req, res) => {
+  try {
+    await query("DELETE FROM pacientes_alergias WHERE id = $1", [req.params.id]);
+    res.json({ sucesso: true });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// Base de Conhecimento de Interações Medicamentosas (DDI)
+app.get("/api/farmacia/interacoes", authRecepcao, async (req, res) => {
+  try {
+    const { rows } = await query("SELECT * FROM farmacia_interacoes WHERE ativo = 1 OR ativo = true ORDER BY gravidade ASC");
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
 // Emitir Receita Médica ou Atestado com Código de Autenticidade
 app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
   try {
@@ -552,11 +646,39 @@ app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
       tipo = "receita",
       conteudo,
       diasAfastamento,
-      cid10
+      cid10,
+      medicamentosIds,
+      justificativaMedica
     } = req.body;
 
     if (!pacienteNome || !conteudo || !crm) {
       return res.status(400).json({ erro: "Nome do paciente, CRM e conteúdo do documento são obrigatórios." });
+    }
+
+    let alertasSeguranca = null;
+    let validacaoClinica = null;
+
+    // Se for prescrição médica / receita, executa checagem obrigatória de alergias e DDI
+    if (tipo === "receita") {
+      validacaoClinica = await validarSegurancaPrescricao({
+        pacienteNome,
+        pacienteDocumento,
+        textoPrescricao: conteudo,
+        medicamentosIds: medicamentosIds || []
+      });
+
+      // Se houver contraindicação grave e não tiver justificativa médica fundamentada, bloqueia a emissão!
+      if (validacaoClinica.temContraindicacaoGrave && !justificativaMedica) {
+        return res.status(400).json({
+          erro: "Emissão BLOQUEADA por Contraindicação Clínica Grave de Segurança do Paciente (Alergia Severa ou Interação Medicamentosa Crítica). Para prosseguir, é obrigatório preencher a Justificativa Médica fundamentada para a Comissão de Farmácia e Terapêutica (CFT).",
+          bloqueioSeguranca: true,
+          validacao: validacaoClinica
+        });
+      }
+
+      if (validacaoClinica.totalAlertas > 0) {
+        alertasSeguranca = JSON.stringify(validacaoClinica.alertas);
+      }
     }
 
     const id = "doc-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 6);
@@ -566,16 +688,22 @@ app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
 
     const { rows } = await query(
       `INSERT INTO documentos_clinicos 
-      (id, codigo_validacao, tipo, agendamento_id, paciente_nome, paciente_documento, medico_id, medico_nome, crm, conteudo, dias_afastamento, cid10)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *`,
-      [id, codigoValidacao, tipo, agendamentoId || null, pacienteNome, pacienteDocumento || "", medicoId || "med-1", medicoNome || "Dr. Médico HMNO", crm, conteudo, diasAfastamento ? parseInt(diasAfastamento, 10) : null, cid10 || null]
+      (id, codigo_validacao, tipo, agendamento_id, paciente_nome, paciente_documento, medico_id, medico_nome, crm, conteudo, dias_afastamento, cid10, alertas_seguranca, justificativa_medica)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING *`,
+      [
+        id, codigoValidacao, tipo, agendamentoId || null, pacienteNome, pacienteDocumento || "",
+        medicoId || "med-1", medicoNome || "Dr. Médico HMNO", crm, conteudo,
+        diasAfastamento ? parseInt(diasAfastamento, 10) : null, cid10 || null,
+        alertasSeguranca, justificativaMedica || null
+      ]
     );
 
     const doc = rows[0];
-    registrarLog(agendamentoId, "EMISSAO_DOCUMENTO", "medico", { tipo, codigoValidacao });
+    registrarLog(agendamentoId, "EMISSAO_DOCUMENTO", "medico", { tipo, codigoValidacao, temAlertas: !!alertasSeguranca });
     res.status(201).json({
       ...doc,
-      urlValidacao: '/api/verificar-documento/' + codigoValidacao
+      urlValidacao: '/api/verificar-documento/' + codigoValidacao,
+      validacao: validacaoClinica
     });
   } catch (e) {
     res.status(500).json({ erro: e.message });
@@ -1093,7 +1221,8 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
       prescricaoCodigo,
       setorDestino = "Maternidade",
       motivo = "Prescrição médica hospitalar",
-      responsavel
+      responsavel,
+      justificativaFarmaceutica
     } = req.body;
 
     const qtdPedida = parseInt(quantidade, 10);
@@ -1105,6 +1234,24 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
     const { rows: meds } = await query("SELECT * FROM farmacia_medicamentos WHERE id = $1", [medicamentoId]);
     if (!meds[0]) return res.status(404).json({ erro: "Medicamento não encontrado no cadastro hospitalar." });
     const med = meds[0];
+
+    // Validação Automática de Segurança Clínica: Alergias e Interações (DDI)
+    const validacaoClinica = await validarSegurancaPrescricao({
+      pacienteNome: pacienteNome || "",
+      leitoId: leitoId || null,
+      medicamentosIds: [medicamentoId]
+    });
+
+    if (validacaoClinica.temContraindicacaoGrave && !justificativaFarmaceutica) {
+      const primeiroAlerta = validacaoClinica.alertas[0] || {};
+      return res.status(400).json({
+        erro: `Dispensação BLOQUEADA por Risco de Segurança Clínica: ${primeiroAlerta.titulo || 'Contraindicação Grave'}. ${primeiroAlerta.mensagem || ''}. Para liberar a dispensação, registre a Justificativa Farmacêutica formal.`,
+        bloqueioSeguranca: true,
+        validacao: validacaoClinica
+      });
+    }
+
+    const alertasVerificados = validacaoClinica.totalAlertas > 0 ? JSON.stringify(validacaoClinica.alertas) : null;
 
     // Selecionar lotes disponíveis via FEFO
     let lotesDisponiveis = [];
@@ -1152,11 +1299,13 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
       await query(
         `INSERT INTO farmacia_movimentacoes (
           id, tipo, medicamento_id, lote_id, quantidade, saldo_anterior, saldo_posterior,
-          motivo, paciente_nome, leito_id, prescricao_codigo, setor_destino, responsavel
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+          motivo, paciente_nome, leito_id, prescricao_codigo, setor_destino, responsavel,
+          alertas_verificados, justificativa_farmaceutica
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
         [
           movId, tipoMov, medicamentoId, l.id, aBaixar, disponivelLote, novoSaldoLote,
-          motivo, pacienteNome || null, leitoId || null, prescricaoCodigo || null, setorDestino, nomeResp
+          motivo, pacienteNome || null, leitoId || null, prescricaoCodigo || null, setorDestino, nomeResp,
+          alertasVerificados, justificativaFarmaceutica || null
         ]
       );
 
@@ -1182,6 +1331,7 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
       pacienteNome,
       leitoId,
       setorDestino,
+      validacao: validacaoClinica,
       mensagem: "Dispensação hospitalar efetuada com rastreabilidade total (FEFO)!"
     });
   } catch (e) {

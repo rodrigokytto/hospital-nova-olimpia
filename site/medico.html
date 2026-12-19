@@ -59,6 +59,18 @@
   .badge-risco-amarelo { background: #eab308; color: #000; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
   .badge-risco-verde { background: #22c55e; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
   .badge-risco-azul { background: #3b82f6; color: #fff; font-weight: 800; font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 999px; }
+
+  /* Alertas Clínicos e Segurança Farmacológica (DDI & Alergias) */
+  .box-alerta-grave { background: #fef2f2; border: 2px solid #ef4444; border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1rem; color: #991b1b; animation: pulseAlerta 2s infinite alternate; }
+  .box-alerta-moderado { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1rem; color: #92400e; }
+  .box-alerta-ok { background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 0.8rem 1rem; margin-bottom: 1rem; color: #166534; font-size: 0.88rem; }
+  @keyframes pulseAlerta { 0% { box-shadow: 0 0 0 rgba(239,68,68,0); } 100% { box-shadow: 0 0 16px rgba(239,68,68,0.25); } }
+  .tag-alergia { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.65rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; }
+  .tag-alergia.grave { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .tag-alergia.moderada { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .pills-medicamentos { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+  .pill-med { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; font-size: 0.75rem; font-weight: 700; border-radius: 6px; padding: 0.25rem 0.6rem; cursor: pointer; transition: all 0.15s; }
+  .pill-med:hover { background: #0284c7; color: #fff; }
 </style>
 </head>
 <body>
@@ -156,6 +168,24 @@
       <button class="btn btn-sm btn-linha" style="font-size:0.75rem;padding:0.25rem 0.6rem" onclick="inserirModelo('pediatrico')">👶 Pediátrico / Antitérmico</button>
     </div>
 
+    <!-- ALERGIAS CONHECIDAS DO PACIENTE (BANNER EM DESTAQUE) -->
+    <div id="bloco-alergias-paciente-modal" style="margin-bottom:1rem;"></div>
+
+    <!-- INSERÇÃO RÁPIDA DE ITENS DA FARMÁCIA HOSPITALAR ANVISA -->
+    <div id="bloco-selecao-rapida-meds" style="margin-bottom:1rem;">
+      <small style="font-weight:800;color:#475569;display:block;margin-bottom:0.4rem;">MEDICAMENTOS HOSPITALARES ANVISA (CLIQUE PARA ADICIONAR):</small>
+      <div class="pills-medicamentos">
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Ceftriaxona Sódica 1g IV Eurofarma', '1 frasco-ampola IV de 12/12h após reconstituição')">💉 Ceftriaxona 1g IV</button>
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Amoxicilina + Clavulanato 500+125mg EMS', '1 comprimido revestido VO de 8/8h por 7 dias')">💊 Amox + Clav 500mg</button>
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Dipirona Sódica 500mg/mL Teuto', '1 ampola (2mL) IV em caso de dor ou febre > 38°C')">💉 Dipirona 500mg/mL</button>
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Ocitocina Eurofarma 5 UI/mL', '5 UI IV em infusão contínua em SG 5%')">🤰 Ocitocina 5 UI</button>
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Sulfato de Magnésio 50% Isofarma', '4g IV em dose de ataque lenta (Protocolo Zuspan)')">⚡ Sulfato Magnésio 50%</button>
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Ringer com Lactato B. Braun 500mL', '500mL IV em infusão contínua')">💧 Ringer com Lactato</button>
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Citrato de Fentanila 0,05mg/mL Cristália', '50 a 100 mcg IV para analgesia sob oximetria')">🔒 Citrato de Fentanila</button>
+        <button type="button" class="pill-med" onclick="anexarMedicamentoTexto('Midazolam 15mg/3mL União Química', '5mg IV sob monitorização')">🔒 Midazolam 15mg</button>
+      </div>
+    </div>
+
     <div id="form-doc-conteudo">
       <div id="bloco-atestado-opcoes" style="display:none;background:#fef3c7;padding:0.8rem 1rem;border-radius:10px;margin-bottom:1rem">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem">
@@ -171,8 +201,25 @@
       </div>
 
       <div class="campo" style="margin-bottom:1rem">
-        <label for="doc-texto"><b>Conteúdo / Prescrição:</b></label>
-        <textarea id="doc-texto" rows="8" style="width:100%;padding:0.8rem;border-radius:10px;border:1px solid var(--borda);font:inherit" placeholder="Descreva os medicamentos, dosagem, posologia ou o texto do atestado..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem">
+          <label for="doc-texto"><b>Conteúdo / Prescrição Médica:</b></label>
+          <span id="badge-status-validacao" style="font-size:0.75rem;color:#64748b;font-weight:700">🔍 Validação de DDI & Alergias ativa</span>
+        </div>
+        <textarea id="doc-texto" rows="7" oninput="agendarValidacaoClinica()" style="width:100%;padding:0.8rem;border-radius:10px;border:1px solid var(--borda);font:inherit" placeholder="Descreva os medicamentos, dosagem, posologia ou o texto do atestado..."></textarea>
+      </div>
+
+      <!-- PAINEL DINÂMICO DE ALERTAS CLÍNICOS (DDI & ALERGIAS) -->
+      <div id="bloco-alertas-clinicos" style="display:none;margin-bottom:1rem;"></div>
+
+      <!-- CAMPO DE JUSTIFICATIVA MÉDICA (CFT) CASO HAJA CONTRAINDICAÇÃO GRAVE -->
+      <div id="bloco-justificativa-prescricao" style="display:none;background:#fef2f2;border:2px dashed #dc2626;padding:1rem;border-radius:12px;margin-bottom:1rem;">
+        <b style="color:#991b1b;font-size:0.9rem;display:flex;align-items:center;gap:0.4rem;">
+          🛡️ Justificativa Médica Mandatória para a CFT (Comissão de Farmácia e Terapêutica):
+        </b>
+        <p style="font-size:0.8rem;color:#7f1d1d;margin:0.3rem 0 0.6rem 0;">
+          Devido à detecção de contraindicação grave (alergia documentada ou interação farmacológica crítica), a emissão requer justificativa clínica formal que constará no prontuário e na receita emitida.
+        </p>
+        <textarea id="doc-justificativa-medica" rows="3" style="width:100%;padding:0.6rem;border-radius:8px;border:1px solid #ef4444;font:inherit;font-size:0.88rem;" placeholder="Ex: Paciente monitorado em leito de alta vigilância, benefício clínico supera o risco, equipe treinada para reversão imediata com antídotos disponíveis à beira do leito..."></textarea>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -202,6 +249,9 @@
         </div>
 
         <div style="min-height:180px;white-space:pre-wrap;line-height:1.6;font-size:1rem;color:#1e293b;margin-bottom:2rem" id="timbre-conteudo-doc"></div>
+
+        <!-- TARJA DE AUDITORIA CFT / SEGURANÇA CLÍNICA NA FOLHA IMPRESSA -->
+        <div id="timbre-tarja-seguranca" style="display:none;margin-bottom:1.5rem;background:#f8fafc;border-left:4px solid #0f4c5c;padding:0.6rem 0.8rem;border-radius:4px;font-size:0.82rem;color:#334155;"></div>
 
         <div style="display:flex;justify-content:space-between;align-items:flex-end;border-top:1px dashed #cbd5e1;padding-top:1.2rem;margin-top:2rem">
           <div>
@@ -264,6 +314,68 @@
   </div>
 </div>
 
+<!-- MODAL: REGISTRO DE ALERGIA MEDICAMENTOSA -->
+<div class="modal-overlay" id="modal-nova-alergia">
+  <div class="modal-corpo" style="max-width:540px">
+    <button class="modal-fechar" onclick="fecharModalNovaAlergia()">✕</button>
+    <h3 style="font-family:var(--serif);color:#991b1b;margin-top:0;display:flex;align-items:center;gap:0.5rem">
+      🛡️ Registrar Alergia do Paciente
+    </h3>
+    <p style="font-size:0.85rem;color:#64748b;margin-bottom:1rem">
+      Os dados serão integrados à barreira de segurança clínica do Prontuário, Prescrição e Dispensação da Farmácia.
+    </p>
+
+    <form id="form-cad-alergia" onsubmit="salvarNovaAlergia(event)">
+      <div class="campo" style="margin-bottom:0.8rem">
+        <label><b>Paciente:</b></label>
+        <input type="text" id="cad-alergia-paciente" readonly style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;font-weight:700">
+      </div>
+
+      <div class="campo" style="margin-bottom:0.8rem">
+        <label><b>Substância Alérgena / Classe de Medicamento *:</b></label>
+        <input type="text" id="cad-alergia-substancia" required placeholder="Ex: Penicilinas, Dipirona, Cefalosporinas, AINEs, Sulfas..." style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--borda)">
+        <div style="display:flex;gap:0.3rem;flex-wrap:wrap;margin-top:0.4rem">
+          <small style="color:#64748b;font-weight:700">Atalhos:</small>
+          <button type="button" class="btn btn-linha btn-sm" style="font-size:0.7rem;padding:0.15rem 0.4rem" onclick="document.getElementById('cad-alergia-substancia').value='Penicilinas e Beta-lactâmicos'">Penicilinas</button>
+          <button type="button" class="btn btn-linha btn-sm" style="font-size:0.7rem;padding:0.15rem 0.4rem" onclick="document.getElementById('cad-alergia-substancia').value='Dipirona e Pirazolonas'">Dipirona</button>
+          <button type="button" class="btn btn-linha btn-sm" style="font-size:0.7rem;padding:0.15rem 0.4rem" onclick="document.getElementById('cad-alergia-substancia').value='Cefalosporinas (Ceftriaxona)'">Cefalosporinas</button>
+          <button type="button" class="btn btn-linha btn-sm" style="font-size:0.7rem;padding:0.15rem 0.4rem" onclick="document.getElementById('cad-alergia-substancia').value='AINEs (Anti-inflamatórios Não Esteroidais)'">AINEs</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:0.8rem">
+        <div>
+          <label style="font-size:0.82rem;font-weight:700">Gravidade do Risco *:</label>
+          <select id="cad-alergia-gravidade" required style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--borda)">
+            <option value="Grave / Anafilaxia" selected>Grave / Choque Anafilático</option>
+            <option value="Moderada">Moderada (Urticária / Broncoespasmo)</option>
+            <option value="Leve">Leve (Prurido / Rash passageiro)</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.82rem;font-weight:700">Categoria:</label>
+          <select id="cad-alergia-categoria" style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--borda)">
+            <option value="Medicamento" selected>Medicamento</option>
+            <option value="Alimento">Alimento</option>
+            <option value="Contraste Radiológico">Contraste Radiológico</option>
+            <option value="Látex">Látex</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="campo" style="margin-bottom:1.2rem">
+        <label><b>Manifestação Clínica / Reação Observada:</b></label>
+        <textarea id="cad-alergia-reacao" rows="3" style="width:100%;padding:0.5rem;border-radius:8px;border:1px solid var(--borda);font:inherit" placeholder="Ex: Edema de glote súbito, broncoespasmo severo, eritema generalizado..."></textarea>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:0.8rem">
+        <button type="button" class="btn btn-linha" onclick="fecharModalNovaAlergia()">Cancelar</button>
+        <button type="submit" class="btn btn-azul" style="background:#b91c1c">Salvar no Prontuário</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script src="assets/config.js"></script>
 <script src="assets/agendamento.js"></script>
 <script>
@@ -271,6 +383,9 @@ const C = window.HMNO, A = window.Agendamento;
 let pacientes = [];
 let pacienteAtual = null;
 let tipoDocAtual = "receita";
+let alergiasPacienteAtual = [];
+let validacaoClinicaAtual = null;
+let timerValidacaoClinica = null;
 
 document.getElementById("sel-data").value = new Date().toISOString().slice(0, 10);
 
@@ -343,6 +458,9 @@ async function selecionarPaciente(id) {
   if (!pacienteAtual) return;
 
   const p = pacienteAtual;
+
+  // Carregar alergias do paciente
+  await carregarAlergiasPaciente(p.nome);
   
   // Buscar documentos já emitidos
   let docsHtml = "";
@@ -379,6 +497,22 @@ async function selecionarPaciente(id) {
         <b>Especialidade:</b> ${A.esc(p.especialidadeNome)} · <b>Horário:</b> ${p.hora} · <b>Protocolo:</b> <code>${p.protocolo}</code>
       </div>
       ${p.obs ? `<div style="margin-top:0.6rem;background:#fff8db;padding:0.6rem 0.8rem;border-radius:8px;font-size:0.85rem">📝 <b>Observação da Recepção:</b> ${A.esc(p.obs)}</div>` : ""}
+
+      <!-- BARREIRA DE SEGURANÇA: ALERGIAS DO PACIENTE NO PRONTUÁRIO -->
+      <div style="margin-top:0.8rem;padding:0.8rem 1rem;border-radius:10px;background:#fff;border:1px solid #e2e8f0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem">
+          <b style="font-size:0.88rem;color:#0f4c5c;display:flex;align-items:center;gap:0.4rem">
+            🛡️ Alergias Medicamentosas Registradas
+          </b>
+          <button class="btn btn-linha btn-sm" style="font-size:0.75rem;padding:0.2rem 0.6rem" onclick="abrirModalNovaAlergia()">
+            ➕ Registrar Alergia
+          </button>
+        </div>
+        <div id="prontuario-lista-alergias" style="display:flex;gap:0.4rem;flex-wrap:wrap">
+          ${renderizarBadgesAlergias(alergiasPacienteAtual)}
+        </div>
+      </div>
+
       ${docsHtml}
     </div>
 
@@ -465,7 +599,9 @@ function abrirModalDocumentos() {
   document.getElementById("modal-documentos").classList.add("ativo");
   document.getElementById("bloco-documento-gerado").style.display = "none";
   document.getElementById("form-doc-conteudo").style.display = "block";
+  atualizarBannerAlergiasModal();
   trocarAbaDoc("receita");
+  agendarValidacaoClinica();
 }
 
 function fecharModalDocumentos() {
@@ -478,11 +614,216 @@ function trocarAbaDoc(tipo) {
   document.getElementById("aba-btn-ate").className = "aba-doc-btn" + (tipo === "atestado" ? " ativa" : "");
   document.getElementById("aba-btn-dec").className = "aba-doc-btn" + (tipo === "declaracao" ? " ativa" : "");
   document.getElementById("bloco-atestado-opcoes").style.display = tipo === "atestado" ? "block" : "none";
+  document.getElementById("bloco-selecao-rapida-meds").style.display = tipo === "receita" ? "block" : "none";
+  document.getElementById("bloco-alergias-paciente-modal").style.display = tipo === "receita" ? "block" : "none";
+  if (tipo !== "receita") {
+    document.getElementById("bloco-alertas-clinicos").style.display = "none";
+    document.getElementById("bloco-justificativa-prescricao").style.display = "none";
+  }
 
   if (tipo === "declaracao") {
     document.getElementById("doc-texto").value = `Declaro para os devidos fins que o(a) paciente ${pacienteAtual.nome} compareceu a este Hospital e Maternidade Nova Olímpia para consulta médica ambulatorial nesta data, no período das ${pacienteAtual.hora} às ${new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}.`;
   } else if (tipo === "atestado") {
     document.getElementById("doc-texto").value = `Atesto para os devidos fins que o(a) paciente ${pacienteAtual.nome} esteve sob meus cuidados profissionais nesta data, necessitando de 1 (um) dia(s) de repouso e afastamento de suas atividades laborais.`;
+  } else {
+    agendarValidacaoClinica();
+  }
+}
+
+async function carregarAlergiasPaciente(nome) {
+  alergiasPacienteAtual = [];
+  try {
+    const r = await fetch(`/api/pacientes/alergias?paciente=${encodeURIComponent(nome)}`, {
+      headers: { Authorization: "Bearer hmno-segredo-recepcao-2026" }
+    });
+    if (r.ok) {
+      alergiasPacienteAtual = await r.json();
+    }
+  } catch (e) {
+    console.warn("Erro ao carregar alergias:", e);
+  }
+}
+
+function renderizarBadgesAlergias(alergias) {
+  if (!alergias || !alergias.length) {
+    return `<span style="font-size:0.82rem;color:#166534">🛡️ Nenhuma alergia medicamentosa registrada nesta admissão.</span>`;
+  }
+  return alergias.map(a => {
+    const isGrave = (a.gravidade || "").includes("Grave");
+    return `
+      <span class="tag-alergia ${isGrave ? 'grave' : 'moderada'}" title="${A.esc(a.reacao || '')}">
+        ⚠️ ${A.esc(a.substancia)} · <b>${A.esc(a.gravidade)}</b>
+      </span>
+    `;
+  }).join("");
+}
+
+function atualizarBannerAlergiasModal() {
+  const banner = document.getElementById("bloco-alergias-paciente-modal");
+  if (!alergiasPacienteAtual || !alergiasPacienteAtual.length) {
+    banner.innerHTML = `
+      <div style="background:#f0fdf4;border:1px solid #86efac;padding:0.6rem 0.9rem;border-radius:10px;font-size:0.82rem;color:#166534;display:flex;justify-content:space-between;align-items:center">
+        <span>🛡️ <b>Segurança do Paciente:</b> Nenhuma alergia medicamentosa conhecida registrada para <b>${A.esc(pacienteAtual.nome)}</b>.</span>
+        <button type="button" class="btn btn-linha btn-sm" style="font-size:0.72rem;padding:0.15rem 0.5rem" onclick="abrirModalNovaAlergia()">+ Alergia</button>
+      </div>
+    `;
+  } else {
+    banner.innerHTML = `
+      <div style="background:#fef2f2;border:2px solid #ef4444;padding:0.7rem 1rem;border-radius:10px;font-size:0.85rem;color:#991b1b">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem">
+          <b style="font-size:0.88rem;display:flex;align-items:center;gap:0.3rem">🚨 ALERGIAS CONHECIDAS DO PACIENTE (${alergiasPacienteAtual.length}):</b>
+          <button type="button" class="btn btn-linha btn-sm" style="font-size:0.72rem;padding:0.15rem 0.5rem;background:#fff" onclick="abrirModalNovaAlergia()">+ Nova Alergia</button>
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+          ${renderizarBadgesAlergias(alergiasPacienteAtual)}
+        </div>
+      </div>
+    `;
+  }
+}
+
+function anexarMedicamentoTexto(nomeMed, posologia) {
+  const txt = document.getElementById("doc-texto");
+  const linhas = txt.value.trim() ? txt.value.trim().split("\n") : [];
+  const num = linhas.filter(l => /^\d+\./.test(l.trim())).length + 1;
+  const novoItem = `${num}. ${nomeMed}\n   Posologia: ${posologia}\n`;
+  txt.value = (txt.value.trim() ? txt.value.trim() + "\n\n" : "") + novoItem;
+  agendarValidacaoClinica();
+}
+
+function agendarValidacaoClinica() {
+  if (tipoDocAtual !== "receita") return;
+  document.getElementById("badge-status-validacao").innerHTML = "⏳ Validando DDI & Alergias...";
+  clearTimeout(timerValidacaoClinica);
+  timerValidacaoClinica = setTimeout(executarValidacaoClinica, 300);
+}
+
+async function executarValidacaoClinica() {
+  if (tipoDocAtual !== "receita" || !pacienteAtual) return;
+  const texto = document.getElementById("doc-texto").value.trim();
+  const container = document.getElementById("bloco-alertas-clinicos");
+  const badge = document.getElementById("badge-status-validacao");
+  const blocoJust = document.getElementById("bloco-justificativa-prescricao");
+
+  if (!texto || texto.length < 5) {
+    container.style.display = "none";
+    blocoJust.style.display = "none";
+    badge.innerHTML = "🔍 Validação de DDI & Alergias ativa";
+    validacaoClinicaAtual = null;
+    return;
+  }
+
+  try {
+    const r = await fetch("/api/clinica/validar-prescricao", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+      body: JSON.stringify({
+        pacienteNome: pacienteAtual.nome,
+        pacienteDocumento: pacienteAtual.telefone,
+        textoPrescricao: texto
+      })
+    });
+
+    if (!r.ok) return;
+    validacaoClinicaAtual = await r.json();
+
+    if (validacaoClinicaAtual.totalAlertas === 0) {
+      container.style.display = "block";
+      container.innerHTML = `
+        <div class="box-alerta-ok">
+          ✓ <b>Segurança Farmacológica Verificada:</b> Nenhuma alergia cruzada ou interação medicamentosa adversa detectada na base ANVISA/CFT.
+        </div>
+      `;
+      blocoJust.style.display = "none";
+      badge.innerHTML = `<span style="color:#15803d">✓ Protocolo Seguro</span>`;
+      return;
+    }
+
+    // Alertas encontrados
+    container.style.display = "block";
+    const temGrave = validacaoClinicaAtual.temContraindicacaoGrave;
+
+    badge.innerHTML = temGrave
+      ? `<span style="color:#b91c1c;font-weight:800">🚨 CONTRAINDICAÇÃO GRAVE DETECTADA</span>`
+      : `<span style="color:#d97706;font-weight:800">⚠️ ${validacaoClinicaAtual.totalAlertas} alerta(s) de atenção</span>`;
+
+    blocoJust.style.display = temGrave ? "block" : "none";
+
+    container.innerHTML = validacaoClinicaAtual.alertas.map(a => {
+      const isGrave = a.contraindicacaoGrave;
+      return `
+        <div class="${isGrave ? 'box-alerta-grave' : 'box-alerta-moderado'}">
+          <div style="font-weight:800;font-size:0.95rem;margin-bottom:0.3rem">
+            ${A.esc(a.titulo)}
+          </div>
+          <div style="font-size:0.85rem;line-height:1.45;margin-bottom:0.4rem">
+            ${A.esc(a.mensagem)}
+          </div>
+          ${a.mecanismo ? `<div style="font-size:0.8rem;margin-bottom:0.2rem"><b>Mecanismo Farmacológico:</b> ${A.esc(a.mecanismo)}</div>` : ''}
+          ${a.condutaRecomendada ? `
+            <div style="font-size:0.82rem;font-weight:700;margin-top:0.4rem;padding:0.4rem 0.6rem;background:rgba(255,255,255,0.7);border-radius:6px">
+              📋 Conduta Recomendada: ${A.esc(a.condutaRecomendada)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join("");
+
+  } catch (e) {
+    console.warn("Erro ao validar prescrição:", e);
+  }
+}
+
+function abrirModalNovaAlergia() {
+  if (!pacienteAtual) return alert("Selecione um paciente.");
+  document.getElementById("cad-alergia-paciente").value = pacienteAtual.nome;
+  document.getElementById("cad-alergia-substancia").value = "";
+  document.getElementById("cad-alergia-reacao").value = "";
+  document.getElementById("modal-nova-alergia").classList.add("ativo");
+}
+
+function fecharModalNovaAlergia() {
+  document.getElementById("modal-nova-alergia").classList.remove("ativo");
+}
+
+async function salvarNovaAlergia(e) {
+  e.preventDefault();
+  const substancia = document.getElementById("cad-alergia-substancia").value.trim();
+  const gravidade = document.getElementById("cad-alergia-gravidade").value;
+  const categoria = document.getElementById("cad-alergia-categoria").value;
+  const reacao = document.getElementById("cad-alergia-reacao").value.trim();
+  const med = atualizarInfoMedico();
+
+  try {
+    const r = await fetch("/api/pacientes/alergias", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+      body: JSON.stringify({
+        pacienteNome: pacienteAtual.nome,
+        pacienteDocumento: pacienteAtual.telefone,
+        substancia,
+        gravidade,
+        categoria,
+        reacao,
+        registradoPor: `${med.nome} (${med.crm})`
+      })
+    });
+
+    if (r.ok) {
+      fecharModalNovaAlergia();
+      await carregarAlergiasPaciente(pacienteAtual.nome);
+      // Atualizar lista no prontuário se estiver visível
+      const el = document.getElementById("prontuario-lista-alergias");
+      if (el) el.innerHTML = renderizarBadgesAlergias(alergiasPacienteAtual);
+      atualizarBannerAlergiasModal();
+      agendarValidacaoClinica();
+      alert(`Alergia a "${substancia}" registrada com sucesso e integrada à barreira de segurança!`);
+    } else {
+      const err = await r.json();
+      alert("Erro ao salvar alergia: " + (err.erro || "Falha no servidor"));
+    }
+  } catch (err) {
+    alert("Erro de conexão: " + err.message);
   }
 }
 
@@ -495,6 +836,7 @@ function inserirModelo(mod) {
   } else if (mod === "pediatrico") {
     t.value = "1. Paracetamol Gotas (200mg/mL) ------------------------------- 1 frasco\n   Administrar 1 gota por kg de peso corporal por via oral até de 6/6h em caso de febre (>37.8°C).\n\n2. Soro Fisiológico 0,9% -------------------------------------- 1 frasco\n   Lavagem nasal abundante com seringa de 3mL em cada narina antes das mamadas e antes de dormir.";
   }
+  agendarValidacaoClinica();
 }
 
 async function gerarDocumentoOficial() {
@@ -506,6 +848,15 @@ async function gerarDocumentoOficial() {
   const med = atualizarInfoMedico();
   const dias = tipoDocAtual === "atestado" ? document.getElementById("doc-dias").value : null;
   const cid = tipoDocAtual === "atestado" ? document.getElementById("doc-cid").value : null;
+  const justMedica = document.getElementById("doc-justificativa-medica").value.trim();
+
+  // Verificação de contraindicação grave no momento da emissão
+  if (tipoDocAtual === "receita" && validacaoClinicaAtual?.temContraindicacaoGrave && !justMedica) {
+    alert("🚫 BLOQUEIO DE SEGURANÇA CLÍNICA:\n\nEsta prescrição contém CONTRAINDICAÇÃO GRAVE (Alergia ou Interação Farmacológica Crítica).\n\nPara autorizar a emissão, preencha a Justificativa Médica fundamentada para a Comissão de Farmácia e Terapêutica (CFT).");
+    document.getElementById("bloco-justificativa-prescricao").style.display = "block";
+    document.getElementById("doc-justificativa-medica").focus();
+    return;
+  }
 
   try {
     const r = await fetch("/api/medico/documentos", {
@@ -521,25 +872,49 @@ async function gerarDocumentoOficial() {
         tipo: tipoDocAtual,
         conteudo: texto,
         diasAfastamento: dias,
-        cid10: cid
+        cid10: cid,
+        justificativaMedica: justMedica
       })
     });
 
-    if (r.ok) {
-      const doc = await r.json();
-      document.getElementById("timbre-titulo-tipo").innerText = tipoDocAtual === "receita" ? "RECEITUÁRIO MÉDICO DIGITAL" : (tipoDocAtual === "atestado" ? "ATESTADO MÉDICO" : "DECLARAÇÃO DE COMPARECIMENTO");
-      document.getElementById("timbre-nome-paciente").innerText = pacienteAtual.nome;
-      document.getElementById("timbre-protocolo-paciente").innerText = pacienteAtual.protocolo;
-      document.getElementById("timbre-data-doc").innerText = new Date().toLocaleDateString("pt-BR");
-      document.getElementById("timbre-data-hora").innerText = new Date().toLocaleString("pt-BR");
-      document.getElementById("timbre-conteudo-doc").innerText = texto;
-      document.getElementById("timbre-cod-validacao").innerText = doc.codigo_validacao;
-      document.getElementById("timbre-medico-nome").innerText = med.nome;
-      document.getElementById("timbre-medico-crm").innerText = `${med.crm} · ${med.esp}`;
+    const data = await r.json();
 
-      document.getElementById("form-doc-conteudo").style.display = "none";
-      document.getElementById("bloco-documento-gerado").style.display = "block";
+    if (!r.ok) {
+      if (data.bloqueioSeguranca) {
+        alert(`🚫 BLOQUEIO DE SEGURANÇA CLÍNICA:\n\n${data.erro}`);
+        document.getElementById("bloco-justificativa-prescricao").style.display = "block";
+        document.getElementById("doc-justificativa-medica").focus();
+      } else {
+        alert("Erro ao emitir documento: " + (data.erro || "Falha"));
+      }
+      return;
     }
+
+    const doc = data;
+    document.getElementById("timbre-titulo-tipo").innerText = tipoDocAtual === "receita" ? "RECEITUÁRIO MÉDICO DIGITAL" : (tipoDocAtual === "atestado" ? "ATESTADO MÉDICO" : "DECLARAÇÃO DE COMPARECIMENTO");
+    document.getElementById("timbre-nome-paciente").innerText = pacienteAtual.nome;
+    document.getElementById("timbre-protocolo-paciente").innerText = pacienteAtual.protocolo;
+    document.getElementById("timbre-data-doc").innerText = new Date().toLocaleDateString("pt-BR");
+    document.getElementById("timbre-data-hora").innerText = new Date().toLocaleString("pt-BR");
+    document.getElementById("timbre-conteudo-doc").innerText = texto;
+    document.getElementById("timbre-cod-validacao").innerText = doc.codigo_validacao;
+    document.getElementById("timbre-medico-nome").innerText = med.nome;
+    document.getElementById("timbre-medico-crm").innerText = `${med.crm} · ${med.esp}`;
+
+    // Tarja de Segurança Clínica e Auditoria CFT
+    const tarja = document.getElementById("timbre-tarja-seguranca");
+    if (doc.justificativa_medica) {
+      tarja.style.display = "block";
+      tarja.innerHTML = `
+        <b>🛡️ AUDITORIA CFT / SEGURANÇA DO PACIENTE:</b> Documento emitido com liberação clínica fundamentada.<br>
+        <b>Justificativa Médica Registrada:</b> "${A.esc(doc.justificativa_medica)}"
+      `;
+    } else {
+      tarja.style.display = "none";
+    }
+
+    document.getElementById("form-doc-conteudo").style.display = "none";
+    document.getElementById("bloco-documento-gerado").style.display = "block";
   } catch (e) {
     alert("Erro ao emitir documento: " + e.message);
   }

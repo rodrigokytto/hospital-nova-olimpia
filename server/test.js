@@ -623,6 +623,132 @@ async function runTests() {
   assert.ok(dTrib.normasFederais.some(n => n.tributo.includes("Reforma Tributária")));
   console.log("   ✓ Dashboard executivo e parâmetros tributários validados com sucesso!");
 
+  // =============================================================
+  // MÓDULO DE SEGURANÇA CLÍNICA: DDI & ALERGIAS (TESTES 36 A 40)
+  // =============================================================
+
+  // 36. Base de Conhecimento DDI e Consulta de Alergias do Paciente
+  console.log("36. Testando GET /api/farmacia/interacoes e GET /api/pacientes/alergias...");
+  const rInteracoes = await fetch(`${BASE_URL}/api/farmacia/interacoes`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rInteracoes.status, 200);
+  const dInteracoes = await rInteracoes.json();
+  assert.ok(Array.isArray(dInteracoes) && dInteracoes.length >= 5, "Deve conter diretrizes de interações ativas");
+  assert.ok(dInteracoes.some(i => i.id === "ddi-ceftriaxona-calcio"), "Deve conter diretriz Ceftriaxona + Cálcio");
+
+  const rAlergias = await fetch(`${BASE_URL}/api/pacientes/alergias?paciente=Mariana`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rAlergias.status, 200);
+  const dAlergias = await rAlergias.json();
+  assert.ok(Array.isArray(dAlergias) && dAlergias.length >= 1, "Deve encontrar alergia cadastrada de Mariana Alencar");
+  assert.ok(dAlergias.some(a => a.substancia.includes("Penicilina")), "Mariana deve ter alergia a Penicilinas registrada");
+  console.log("   ✓ Base de DDI e registros de alergias clínicas homologados com sucesso!");
+
+  // 37. Validação Clínica Automática: Detecção de Alergia Severa a Beta-Lactâmicos
+  console.log("37. Testando POST /api/clinica/validar-prescricao (Alerta de Alergia a Amoxicilina)...");
+  const rValAlergia = await fetch(`${BASE_URL}/api/clinica/validar-prescricao`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      pacienteNome: "Mariana Alencar Ribeiro",
+      textoPrescricao: "1. Amoxicilina + Clavulanato 500mg VO de 8/8h por 7 dias"
+    })
+  });
+  assert.strictEqual(rValAlergia.status, 200);
+  const dValAlergia = await rValAlergia.json();
+  assert.strictEqual(dValAlergia.valido, false, "Prescrição com alergia severa deve ser inválida sem justificativa");
+  assert.strictEqual(dValAlergia.temContraindicacaoGrave, true);
+  assert.ok(dValAlergia.alertas.some(a => a.tipo === "ALERGIA" && a.substancia.includes("Penicilina")));
+  console.log("   ✓ Detecção automática de alergia severa (Anafilaxia) validada!");
+
+  // 38. Validação Clínica Automática: Detecção de DDI Crítica (Ceftriaxona + Cálcio/Ringer)
+  console.log("38. Testando POST /api/clinica/validar-prescricao (DDI Ceftriaxona + Ringer Lactato)...");
+  const rValDdi = await fetch(`${BASE_URL}/api/clinica/validar-prescricao`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      pacienteNome: "Paciente Teste Geral",
+      textoPrescricao: "1. Ceftriaxona 1g IV de 12/12h\n2. Ringer com Lactato 500mL em bomba contínua"
+    })
+  });
+  assert.strictEqual(rValDdi.status, 200);
+  const dValDdi = await rValDdi.json();
+  assert.strictEqual(dValDdi.valido, false);
+  assert.strictEqual(dValDdi.temContraindicacaoGrave, true);
+  assert.ok(dValDdi.alertas.some(a => a.tipo === "INTERACAO" && a.titulo.includes("INTERAÇÃO MEDICAMENTOSA")));
+  console.log("   ✓ Detecção automática de interação medicamentosa grave DDI validada!");
+
+  // 39. Bloqueio Mandatório na Emissão de Receita Médica sem Justificativa e Liberação com Justificativa
+  console.log("39. Testando bloqueio na prescrição médica (POST /api/medico/documentos)...");
+  const rPrescBloq = await fetch(`${BASE_URL}/api/medico/documentos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      agendamentoId: dCriar.id,
+      pacienteNome: "Mariana Alencar Ribeiro",
+      crm: "CRM-MT 4812",
+      tipo: "receita",
+      conteudo: "1. Amoxicilina + Clavulanato 500mg 1 comp VO de 8/8h"
+    })
+  });
+  assert.strictEqual(rPrescBloq.status, 400, "Deve bloquear receita com contraindicação grave sem justificativa (400)");
+  const dPrescBloq = await rPrescBloq.json();
+  assert.strictEqual(dPrescBloq.bloqueioSeguranca, true);
+
+  // Emissão liberada com Justificativa Médica fundamentada
+  const rPrescOk = await fetch(`${BASE_URL}/api/medico/documentos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      agendamentoId: dCriar.id,
+      pacienteNome: "Mariana Alencar Ribeiro",
+      crm: "CRM-MT 4812",
+      tipo: "receita",
+      conteudo: "1. Amoxicilina + Clavulanato 500mg 1 comp VO de 8/8h",
+      justificativaMedica: "Paciente sob protocolo assistido de dessensibilização com suporte intensivo de retaguarda."
+    })
+  });
+  assert.strictEqual(rPrescOk.status, 201, "Deve emitir receita com justificativa médica fundamentada (201)");
+  const dPrescOk = await rPrescOk.json();
+  assert.ok(dPrescOk.codigo_validacao);
+  assert.ok(dPrescOk.justificativa_medica);
+  console.log("   ✓ Bloqueio de segurança e emissão fundamentada na prescrição médica 100% validados!");
+
+  // 40. Bloqueio Mandatório na Dispensação Farmacêutica por Alergia e Liberação com Justificativa CFT
+  console.log("40. Testando bloqueio na dispensação farmacêutica (POST /api/farmacia/dispensar)...");
+  const rDispBloq = await fetch(`${BASE_URL}/api/farmacia/dispensar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      medicamentoId: "med-dipirona-500mg",
+      quantidade: 1,
+      pacienteNome: "Mariana Alencar Ribeiro",
+      leitoId: "102"
+    })
+  });
+  assert.strictEqual(rDispBloq.status, 400, "Deve bloquear dispensação com alergia sem justificativa farmacêutica (400)");
+  const dDispBloq = await rDispBloq.json();
+  assert.strictEqual(dDispBloq.bloqueioSeguranca, true);
+
+  // Dispensação liberada com Justificativa Farmacêutica formal
+  const rDispOk = await fetch(`${BASE_URL}/api/farmacia/dispensar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      medicamentoId: "med-dipirona-500mg",
+      quantidade: 1,
+      pacienteNome: "Mariana Alencar Ribeiro",
+      leitoId: "102",
+      justificativaFarmaceutica: "Contato telefônico com prescritor Dr. Roberto Santos. Paciente em teste de tolerância com suporte de urgência."
+    })
+  });
+  assert.strictEqual(rDispOk.status, 200, "Deve dispensar quando houver justificativa farmacêutica formal (200)");
+  const dDispOk = await rDispOk.json();
+  assert.strictEqual(dDispOk.sucesso, true);
+  console.log("   ✓ Bloqueio de segurança e dispensação fundamentada na Farmácia Hospitalar 100% validados!");
+
   // Limpeza final dos dados de teste da Farmácia
   await query("DELETE FROM farmacia_movimentacoes WHERE responsavel LIKE '%Teste%'");
   await query("DELETE FROM farmacia_inventario_itens WHERE inventario_id = $1", [dInv.inventarioId]);
@@ -638,7 +764,7 @@ async function runTests() {
   console.log("   ✓ Limpeza pós-teste concluída.");
 
   console.log("\n=======================================================");
-  console.log("🎉 TODOS OS 35 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
+  console.log("🎉 TODOS OS 40 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
   console.log("   ZERO ERROS · SISTEMA 100% HOMOLOGADO PARA O PRD");
   console.log("=======================================================");
 }

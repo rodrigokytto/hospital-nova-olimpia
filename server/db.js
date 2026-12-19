@@ -32,6 +32,7 @@ export async function initDatabase(databaseUrl) {
       console.log("✅ Conectado ao PostgreSQL em produção.");
       await migrarPg();
       await seedFarmacia();
+      await seedAlergiasEInteracoes();
       return { driver: "pg" };
     } catch (err) {
       console.warn("⚠️ Falha ao conectar ao PostgreSQL (" + err.message + "). Ativando SQLite persistente local.");
@@ -51,6 +52,7 @@ export async function initDatabase(databaseUrl) {
   console.log(`✅ Banco SQLite inicializado em: ${dbFile}`);
   await migrarSqlite();
   await seedFarmacia();
+  await seedAlergiasEInteracoes();
   return { driver: "sqlite", path: dbFile };
 }
 
@@ -348,6 +350,31 @@ async function migrarPg() {
       justificativa TEXT
     );
 
+    -- 17. Alergias a Medicamentos do Paciente
+    CREATE TABLE IF NOT EXISTS pacientes_alergias (
+      id TEXT PRIMARY KEY,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      substancia TEXT NOT NULL, -- ex: 'Penicilina', 'Dipirona', 'AINEs', 'Ceftriaxona', 'Sulfas'
+      categoria TEXT DEFAULT 'Medicamento',
+      gravidade TEXT NOT NULL DEFAULT 'Grave', -- 'Grave / Anafilaxia', 'Moderada', 'Leve'
+      reacao TEXT, -- ex: 'Edema de glote e broncoespasmo'
+      registrado_por TEXT NOT NULL,
+      criado_em TIMESTAMPTZ DEFAULT now()
+    );
+
+    -- 18. Base de Conhecimento de Interações Medicamentosas (DDI)
+    CREATE TABLE IF NOT EXISTS farmacia_interacoes (
+      id TEXT PRIMARY KEY,
+      principio_ativo_a TEXT NOT NULL,
+      principio_ativo_b TEXT NOT NULL,
+      gravidade TEXT NOT NULL, -- 'Contraindicada / Grave', 'Moderada', 'Leve / Monitoramento'
+      mecanismo TEXT NOT NULL,
+      efeito_clinico TEXT NOT NULL,
+      conduta_recomendada TEXT NOT NULL,
+      ativo BOOLEAN DEFAULT true
+    );
+
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora)
       WHERE status NOT IN ('cancelado', 'faltou');
@@ -362,7 +389,11 @@ async function migrarPg() {
     "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS evolucao_medica TEXT;",
     "ALTER TABLE logs_auditoria ADD COLUMN IF NOT EXISTS detalhes TEXT;",
     "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS risco_manchester TEXT DEFAULT 'verde';",
-    "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS cpf TEXT;"
+    "ALTER TABLE agendamentos ADD COLUMN IF NOT EXISTS cpf TEXT;",
+    "ALTER TABLE documentos_clinicos ADD COLUMN IF NOT EXISTS alertas_seguranca TEXT;",
+    "ALTER TABLE documentos_clinicos ADD COLUMN IF NOT EXISTS justificativa_medica TEXT;",
+    "ALTER TABLE farmacia_movimentacoes ADD COLUMN IF NOT EXISTS alertas_verificados TEXT;",
+    "ALTER TABLE farmacia_movimentacoes ADD COLUMN IF NOT EXISTS justificativa_farmaceutica TEXT;"
   ]) {
     try { await pool.query(c); } catch (_) {}
   }
@@ -662,6 +693,31 @@ async function migrarSqlite() {
       justificativa TEXT
     );
 
+    -- 17. Alergias a Medicamentos do Paciente (SQLite)
+    CREATE TABLE IF NOT EXISTS pacientes_alergias (
+      id TEXT PRIMARY KEY,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      substancia TEXT NOT NULL,
+      categoria TEXT DEFAULT 'Medicamento',
+      gravidade TEXT NOT NULL DEFAULT 'Grave',
+      reacao TEXT,
+      registrado_por TEXT NOT NULL,
+      criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- 18. Base de Conhecimento de Interações Medicamentosas DDI (SQLite)
+    CREATE TABLE IF NOT EXISTS farmacia_interacoes (
+      id TEXT PRIMARY KEY,
+      principio_ativo_a TEXT NOT NULL,
+      principio_ativo_b TEXT NOT NULL,
+      gravidade TEXT NOT NULL,
+      mecanismo TEXT NOT NULL,
+      efeito_clinico TEXT NOT NULL,
+      conduta_recomendada TEXT NOT NULL,
+      ativo INTEGER DEFAULT 1
+    );
+
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora)
       WHERE status NOT IN ('cancelado', 'faltou');
@@ -671,6 +727,14 @@ async function migrarSqlite() {
     CREATE INDEX IF NOT EXISTS idx_chamadas_tempo ON chamadas_tv (chamado_em DESC);
   `);
   for (const c of ["ALTER TABLE agendamentos ADD COLUMN medico_id TEXT;", "ALTER TABLE agendamentos ADD COLUMN medico_nome TEXT;", "ALTER TABLE agendamentos ADD COLUMN evolucao_medica TEXT;", "ALTER TABLE logs_auditoria ADD COLUMN detalhes TEXT;", "ALTER TABLE agendamentos ADD COLUMN risco_manchester TEXT DEFAULT 'verde';", "ALTER TABLE agendamentos ADD COLUMN cpf TEXT;"]) {
+    try { sqliteDb.exec(c); } catch (_) {}
+  }
+  for (const c of [
+    "ALTER TABLE documentos_clinicos ADD COLUMN alertas_seguranca TEXT;",
+    "ALTER TABLE documentos_clinicos ADD COLUMN justificativa_medica TEXT;",
+    "ALTER TABLE farmacia_movimentacoes ADD COLUMN alertas_verificados TEXT;",
+    "ALTER TABLE farmacia_movimentacoes ADD COLUMN justificativa_farmaceutica TEXT;"
+  ]) {
     try { sqliteDb.exec(c); } catch (_) {}
   }
 
@@ -1232,5 +1296,140 @@ export async function seedFarmacia() {
     console.log("✅ Base da Farmácia Hospitalar e Estoque ANVISA povoada com sucesso!");
   } catch (err) {
     console.warn("⚠️ Aviso seed Farmácia:", err.message);
+  }
+}
+
+export async function seedAlergiasEInteracoes() {
+  try {
+    const resInt = await query("SELECT COUNT(*) as c FROM farmacia_interacoes");
+    const countInt = parseInt(resInt.rows[0].c || resInt.rows[0].count || 0, 10);
+    if (countInt === 0) {
+      console.log("🧬 Povoando Base de Conhecimento de Interações Medicamentosas (DDI)...");
+      const interacoes = [
+        {
+          id: 'ddi-ceftriaxona-calcio',
+          principio_ativo_a: 'Ceftriaxona Dissódica',
+          principio_ativo_b: 'Ringer com Lactato (Solução com Cálcio)',
+          gravidade: 'Contraindicada / Grave',
+          mecanismo: 'Precipitação microcristalina de sal insolúvel de ceftriaxona cálcica na circulação sanguínea, acumulando em capilares pulmonares e renais com risco de embolia fatal.',
+          efeito_clinico: 'Embolia microcristalina, insuficiência renal aguda e choque / parada cardiorrespiratória.',
+          conduta_recomendada: 'CONTRAINDICAÇÃO ABSOLUTA (Bula ANVISA / FDA). Nunca administrar em conjunto ou na mesma via de infusão. Em neonatos, contraindicado mesmo em acessos vasculares separados.'
+        },
+        {
+          id: 'ddi-fentanila-midazolam',
+          principio_ativo_a: 'Citrato de Fentanila',
+          principio_ativo_b: 'Midazolam',
+          gravidade: 'Contraindicada / Grave',
+          mecanismo: 'Sinergismo depressor acentuado do Sistema Nervoso Central e do centro respiratório bulbar (agonismo opioide mu combinado à potenciação GABAérgica).',
+          efeito_clinico: 'Depressão respiratória severa, apneia obstrutiva e central, dessaturação súbita, hipotensão arterial e coma.',
+          conduta_recomendada: 'Se necessária a coadministração (anestesia/sedação), reduzir a dose de ambos em pelo menos 50%, com monitoramento ininterrupto de SpO2 e capnografia, dispondo de Naloxona e Flumazenil.'
+        },
+        {
+          id: 'ddi-fentanila-propofol',
+          principio_ativo_a: 'Citrato de Fentanila',
+          principio_ativo_b: 'Propofol',
+          gravidade: 'Contraindicada / Grave',
+          mecanismo: 'Acentuada depressão hemodinâmica e cardiorrespiratória sinérgica com redução do tônus simpático e colapso vascular periférico.',
+          efeito_clinico: 'Bradicardia grave, hipotensão profunda refratária, apneia e parada respiratória imediata.',
+          conduta_recomendada: 'Uso restrito a centro cirúrgico / UTI sob intubação orotraqueal e ventilação mecânica, com bomba de infusão contínua e drogas vasoativas de pronto uso.'
+        },
+        {
+          id: 'ddi-ocitocina-epinefrina',
+          principio_ativo_a: 'Ocitocina Sintética',
+          principio_ativo_b: 'Epinefrina (Adrenalina)',
+          gravidade: 'Contraindicada / Grave',
+          mecanismo: 'Ação sinérgica simpaticomimética e uterotônica, levando a vasoconstrição sistêmica e miometrial descontrolada.',
+          efeito_clinico: 'Crise hipertensiva paroxística materna, risco de rotura uterina e arritmias ventriculares graves.',
+          conduta_recomendada: 'Evitar uso concomitante. Se houver anafilaxia durante o parto, suspender imediatamente a infusão de ocitocina e monitorar tônus uterino e PA materna rigorosamente.'
+        },
+        {
+          id: 'ddi-sulf-magnesio-midazolam',
+          principio_ativo_a: 'Sulfato de Magnésio Heptaidratado',
+          principio_ativo_b: 'Midazolam',
+          gravidade: 'Moderada',
+          mecanismo: 'O íon magnésio bloqueia a liberação de acetilcolina na placa motora e potencializa os efeitos depressores centrais dos benzodiazepínicos.',
+          efeito_clinico: 'Hipotonia muscular intensa, depressão de reflexos osteotendinosos e insuficiência ventilatória.',
+          conduta_recomendada: 'Avaliar reflexo patelar e FR a cada hora. Manter ampola de Gluconato de Cálcio 10% IV pronta para reversão de toxicidade magnésica.'
+        },
+        {
+          id: 'ddi-amox-alopurinol',
+          principio_ativo_a: 'Amoxicilina Tri-hidratada + Clavulanato de Potássio',
+          principio_ativo_b: 'Alopurinol',
+          gravidade: 'Moderada',
+          mecanismo: 'Aumento significativo da hipersensibilidade imunológica cutânea à ampicilina/amoxicilina mediada por metabólitos do alopurinol.',
+          efeito_clinico: 'Exantema maculopapular difuso, dermatite e risco de reações cutâneas graves.',
+          conduta_recomendada: 'Optar por antimicrobiano alternativo não betalactâmico se viável ou monitorar sinais dermatológicos precoces.'
+        },
+        {
+          id: 'ddi-insulina-epinefrina',
+          principio_ativo_a: 'Insulina Humana Recombinante NPH',
+          principio_ativo_b: 'Epinefrina (Adrenalina)',
+          gravidade: 'Moderada',
+          mecanismo: 'Epinefrina estimula a glicogenólise hepática e antagoniza a ação da insulina nos tecidos periféricos.',
+          efeito_clinico: 'Hiperglicemia aguda de rebote e descontrole metabólico.',
+          conduta_recomendada: 'Monitorar glicemia capilar horária e titular insulina rápida conforme protocolo institucional.'
+        }
+      ];
+
+      for (const item of interacoes) {
+        await query(
+          `INSERT INTO farmacia_interacoes (
+            id, principio_ativo_a, principio_ativo_b, gravidade, mecanismo, efeito_clinico, conduta_recomendada, ativo
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, 1)`,
+          [item.id, item.principio_ativo_a, item.principio_ativo_b, item.gravidade, item.mecanismo, item.efeito_clinico, item.conduta_recomendada]
+        );
+      }
+      console.log("✅ Base de Conhecimento DDI povoada com 7 diretrizes farmacológicas!");
+    }
+
+    const resAlerg = await query("SELECT COUNT(*) as c FROM pacientes_alergias");
+    const countAlerg = parseInt(resAlerg.rows[0].c || resAlerg.rows[0].count || 0, 10);
+    if (countAlerg === 0) {
+      console.log("🛡️ Povoando registros de Alergias Medicamentosas de pacientes modelo...");
+      const alergias = [
+        {
+          id: 'alerg-001',
+          paciente_nome: 'Mariana Alencar Ribeiro',
+          paciente_documento: '482.910.334-12',
+          substancia: 'Penicilinas e Beta-lactâmicos (Amoxicilina)',
+          categoria: 'Medicamento',
+          gravidade: 'Grave / Anafilaxia',
+          reacao: 'Antecedente de edema de glote, broncoespasmo severo e choque anafilático prévio.',
+          registrado_por: 'Dr. Roberto Santos - CRM/SP 142.890'
+        },
+        {
+          id: 'alerg-002',
+          paciente_nome: 'Mariana Alencar Ribeiro',
+          paciente_documento: '482.910.334-12',
+          substancia: 'Dipirona e Pirazolonas',
+          categoria: 'Medicamento',
+          gravidade: 'Moderada',
+          reacao: 'Urticária disseminada, eritema facial e prurido intenso.',
+          registrado_por: 'Dra. Camila Valente - Farmacêutica Clínica'
+        },
+        {
+          id: 'alerg-003',
+          paciente_nome: 'Carlos Eduardo Silveira',
+          paciente_documento: '312.455.789-01',
+          substancia: 'Cefalosporinas (Ceftriaxona)',
+          categoria: 'Medicamento',
+          gravidade: 'Grave / Anafilaxia',
+          reacao: 'Angioedema labial e hipotensão postural.',
+          registrado_por: 'Dra. Ana Carolina Mendes - CRM/SP 158.420'
+        }
+      ];
+
+      for (const a of alergias) {
+        await query(
+          `INSERT INTO pacientes_alergias (
+            id, paciente_nome, paciente_documento, substancia, categoria, gravidade, reacao, registrado_por
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+          [a.id, a.paciente_nome, a.paciente_documento, a.substancia, a.categoria, a.gravidade, a.reacao, a.registrado_por]
+        );
+      }
+      console.log("✅ Registros de Alergias de pacientes modelo povoados com sucesso!");
+    }
+  } catch (err) {
+    console.warn("⚠️ Aviso seed alergias/interações:", err.message);
   }
 }
