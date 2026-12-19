@@ -1,7 +1,8 @@
 // =============================================================
-// Testes Automatizados da API HMNO — Suíte de Produção Completa (PRD)
-// Valida 27 fluxos corporativos críticos: Atendimento, Paciente, Recepção, TV,
-// Consultório Médico, Documentos Clínicos, Triagem Manchester, Leitos e CMS Admin
+// Testes Automatizados da API HMNO — Suíte de Produção Completa (PRD v2.6.0)
+// Valida 35 fluxos corporativos críticos: Atendimento, Paciente, Recepção, TV,
+// Consultório Médico, Documentos Clínicos, Triagem Manchester, Leitos, CMS Admin,
+// Farmácia Hospitalar, Base ANVISA, Entrada de NF-e, Dispensação FEFO e Inventário
 // =============================================================
 import assert from "node:assert";
 import { initDatabase, query } from "./db.js";
@@ -444,13 +445,200 @@ async function runTests() {
   assert.ok(csvTexto.includes("Protocolo;Data;Hora;Paciente"));
   console.log("   ✓ Exportação oficial de CSV gerada e validada com sucesso!");
 
+  // =============================================================
+  // MÓDULO CORPORATIVO DE FARMÁCIA & ESTOQUE HOSPITALAR (TESTES 28 A 35)
+  // =============================================================
+
+  // 28. Base de Medicamentos Homologados ANVISA & Parâmetros Fiscais
+  console.log("28. Testando GET /api/farmacia/medicamentos (Base ANVISA)...");
+  const rMeds = await fetch(`${BASE_URL}/api/farmacia/medicamentos`);
+  assert.strictEqual(rMeds.status, 200);
+  const dMeds = await rMeds.json();
+  assert.ok(Array.isArray(dMeds) && dMeds.length >= 15, "Deve conter ao menos 15 medicamentos homologados ANVISA");
+  const medOcitocina = dMeds.find(m => m.id === "med-ocitocina-5ui");
+  assert.ok(medOcitocina, "Ocitocina para Maternidade deve estar presente");
+  assert.strictEqual(medOcitocina.registro_anvisa, "1004300760012");
+  assert.strictEqual(medOcitocina.termolabil, true);
+  assert.strictEqual(medOcitocina.mav, true);
+  assert.strictEqual(medOcitocina.cst_icms, "40");
+  assert.strictEqual(medOcitocina.cst_pis_cofins, "04");
+  console.log("   ✓ Base ANVISA homologada validada com sucesso! Itens cadastrados:", dMeds.length);
+
+  // 29. Cadastro / Edição de Medicamento com Dados Fiscais (NCM, CEST, Reforma Tributária)
+  console.log("29. Testando POST /api/farmacia/medicamentos (Cadastro com NCM)...");
+  const rCadMed = await fetch(`${BASE_URL}/api/farmacia/medicamentos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      id: "med-teste-un",
+      registroAnvisa: "1023501112223",
+      codigoBarrasEan: "7891234567890",
+      principioAtivo: "Ibuprofeno 50mg/mL",
+      nomeComercial: "Alivium Gotas Pediátrico",
+      apresentacao: "Suspensão Oral frasco 30mL",
+      laboratorio: "Cosmed Indústria de Cosméticos e Medicamentos S.A.",
+      formaFarmaceutica: "Suspensão Oral",
+      viaAdministracao: "VO",
+      tipoMedicamento: "Similar",
+      classificacaoControle: "Livre",
+      termolabil: 0,
+      mav: 0,
+      ncm: "3004.90.99",
+      cest: "13.001.00",
+      listaTributaria: "Negativa",
+      cstIcms: "40",
+      cstPisCofins: "04",
+      reformaTributariaCbsIbs: "Reducao 60%",
+      estoqueMinimo: 10,
+      estoqueMaximo: 100,
+      pontoPedido: 20,
+      precoCustoMedio: 8.50,
+      precoMaximoCmed: 15.00
+    })
+  });
+  assert.strictEqual(rCadMed.status, 201);
+  const dCadMed = await rCadMed.json();
+  assert.strictEqual(dCadMed.id, "med-teste-un");
+  assert.strictEqual(dCadMed.registro_anvisa, "1023501112223");
+  console.log("   ✓ Cadastro de medicamento com NCM e tributação validado!");
+
+  // 30. Posição de Estoque por Lotes Ordenados por Validade (FEFO)
+  console.log("30. Testando GET /api/farmacia/estoque (Critério FEFO)...");
+  const rEstoque = await fetch(`${BASE_URL}/api/farmacia/estoque`);
+  assert.strictEqual(rEstoque.status, 200);
+  const dEstoque = await rEstoque.json();
+  assert.ok(Array.isArray(dEstoque) && dEstoque.length >= 15);
+  // Validar ordenação FEFO (data_validade ascendente)
+  for (let i = 0; i < dEstoque.length - 1; i++) {
+    const d1 = new Date(dEstoque[i].data_validade);
+    const d2 = new Date(dEstoque[i + 1].data_validade);
+    assert.ok(d1 <= d2, "Lotes devem estar ordenados por menor validade (FEFO)");
+  }
+  console.log("   ✓ Posição de estoque com critério FEFO validada com sucesso!");
+
+  // 31. Entrada de Mercadorias por NF-e (44 Dígitos) e Alimentação de Estoque
+  console.log("31. Testando POST /api/farmacia/nfe/entrada (NF-e 44 dígitos)...");
+  const chaveTesteNfe = "35261299999999000199550010000999991098765432";
+  const rNfe = await fetch(`${BASE_URL}/api/farmacia/nfe/entrada`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      chaveAcessoNfe: chaveTesteNfe,
+      numeroNota: "99999",
+      serie: "1",
+      dataEmissao: "2026-12-18",
+      fornecedorNome: "Distribuidora Hospitalar Teste Ltda",
+      fornecedorCnpj: "99.999.999/0001-99",
+      valorTotalNota: 850.00,
+      responsavelRecebimento: "Farmacêutico Teste Unitário",
+      itens: [
+        {
+          medicamentoId: "med-teste-un",
+          lote: "LOT-TESTE-99",
+          dataFabricacao: "2026-11-01",
+          dataValidade: "2028-11-01",
+          quantidade: 50,
+          valorUnitario: 8.50,
+          localizacao: "Prateleira Teste Farmácia"
+        }
+      ]
+    })
+  });
+  assert.strictEqual(rNfe.status, 201);
+  const dNfe = await rNfe.json();
+  assert.strictEqual(dNfe.sucesso, true);
+  assert.strictEqual(dNfe.chaveAcessoNfe, chaveTesteNfe);
+  console.log("   ✓ Entrada de NF-e e alimentação de estoque realizada com sucesso!");
+
+  // 32. Dispensação Hospitalar FEFO para Leito e Paciente
+  console.log("32. Testando POST /api/farmacia/dispensar (Dispensação FEFO)...");
+  const rDisp = await fetch(`${BASE_URL}/api/farmacia/dispensar`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      medicamentoId: "med-teste-un",
+      quantidade: 5,
+      pacienteNome: "Paciente Teste Pediátrico",
+      leitoId: "101",
+      prescricaoCodigo: "HMNO-REC-TESTE-01",
+      setorDestino: "Maternidade",
+      responsavel: "Farm. Camila Valente - Teste"
+    })
+  });
+  assert.strictEqual(rDisp.status, 200);
+  const dDisp = await rDisp.json();
+  assert.strictEqual(dDisp.sucesso, true);
+  assert.strictEqual(dDisp.quantidadeTotalDispensada, 5);
+  assert.ok(dDisp.dispensacoesRealizadas.length >= 1);
+  console.log("   ✓ Dispensação FEFO com rastreabilidade hospitalar validada!");
+
+  // 33. Rastreabilidade e Trilha de Auditoria de Movimentações
+  console.log("33. Testando GET /api/farmacia/movimentacoes (Auditoria de Estoque)...");
+  const rMovs = await fetch(`${BASE_URL}/api/farmacia/movimentacoes?medicamentoId=med-teste-un`);
+  assert.strictEqual(rMovs.status, 200);
+  const dMovs = await rMovs.json();
+  assert.ok(Array.isArray(dMovs) && dMovs.length >= 2, "Deve conter registro de ENTRADA_NFE e DISPENSACAO");
+  console.log("   ✓ Trilha de auditoria da Farmácia Hospitalar 100% OK! Movimentações:", dMovs.length);
+
+  // 34. Inventário Físico Periódico & Ajuste de Balanço
+  console.log("34. Testando POST /api/farmacia/inventario (Balanço de Estoque)...");
+  const loteTeste = dDisp.dispensacoesRealizadas[0].loteId;
+  const rInv = await fetch(`${BASE_URL}/api/farmacia/inventario`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      responsavel: "Comissão de Inventário - Teste",
+      tipo: "Contagem Teste",
+      observacoes: "Conferência física automatizada",
+      itens: [
+        {
+          loteId: loteTeste,
+          medicamentoId: "med-teste-un",
+          quantidadeFisica: 44, // 1 unidade de divergência justificada (45 no sistema -> 44 física)
+          justificativa: "Ajuste de quebra em teste unitário"
+        }
+      ]
+    })
+  });
+  assert.strictEqual(rInv.status, 201);
+  const dInv = await rInv.json();
+  assert.strictEqual(dInv.sucesso, true);
+  assert.strictEqual(dInv.totalDivergencias, 1);
+  console.log("   ✓ Inventário físico e ajuste justificado de balanço validado!");
+
+  // 35. Dashboard Executivo da Farmácia & Legislação Tributária
+  console.log("35. Testando GET /api/farmacia/dashboard e /api/farmacia/tributario/parametros...");
+  const rDash = await fetch(`${BASE_URL}/api/farmacia/dashboard`);
+  assert.strictEqual(rDash.status, 200);
+  const dDash = await rDash.json();
+  assert.ok(dDash.totais.totalItensFisicos > 0);
+  assert.ok(dDash.totais.valorTotalPatrimonio > 0);
+  assert.ok(Array.isArray(dDash.curvaAbc));
+
+  const rTrib = await fetch(`${BASE_URL}/api/farmacia/tributario/parametros`);
+  assert.strictEqual(rTrib.status, 200);
+  const dTrib = await rTrib.json();
+  assert.strictEqual(dTrib.hospital, "Hospital e Maternidade Nova Olímpia (HMNO)");
+  assert.ok(dTrib.normasFederais.some(n => n.tributo.includes("PIS / COFINS")));
+  assert.ok(dTrib.normasFederais.some(n => n.tributo.includes("Reforma Tributária")));
+  console.log("   ✓ Dashboard executivo e parâmetros tributários validados com sucesso!");
+
+  // Limpeza final dos dados de teste da Farmácia
+  await query("DELETE FROM farmacia_movimentacoes WHERE responsavel LIKE '%Teste%'");
+  await query("DELETE FROM farmacia_inventario_itens WHERE inventario_id = $1", [dInv.inventarioId]);
+  await query("DELETE FROM farmacia_inventarios WHERE id = $1", [dInv.inventarioId]);
+  await query("DELETE FROM farmacia_lotes WHERE lote LIKE '%TESTE%'");
+  await query("DELETE FROM farmacia_notas_fiscais WHERE chave_acesso_nfe = $1", [chaveTesteNfe]);
+  await query("DELETE FROM farmacia_medicamentos WHERE id = 'med-teste-un'");
+  console.log("   ✓ Limpeza pós-teste de Farmácia concluída.");
+
   // Limpeza final
   await query("DELETE FROM agendamentos WHERE id = $1", [dCriar.id]);
   await query("DELETE FROM documentos_clinicos WHERE agendamento_id = $1", [dCriar.id]);
   console.log("   ✓ Limpeza pós-teste concluída.");
 
   console.log("\n=======================================================");
-  console.log("🎉 TODOS OS 27 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
+  console.log("🎉 TODOS OS 35 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
   console.log("   ZERO ERROS · SISTEMA 100% HOMOLOGADO PARA O PRD");
   console.log("=======================================================");
 }

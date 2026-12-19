@@ -9,7 +9,7 @@
 | Campo | Descrição |
 |---|---|
 | **Nome do Produto** | HMNO Digital & Gestão Hospitalar — Plataforma Integrada de Atendimento, CMS e Prontuário |
-| **Versão** | 2.5.0-PRD (Production Ready Enterprise Release) |
+| **Versão** | 2.6.0-PRD (Production Ready Enterprise Release) |
 | **Instituição** | Hospital e Maternidade de Nova Olímpia Ltda |
 | **CNES / CNPJ** | CNES: **2472716** · CNPJ: **00.873.794/0001-06** |
 | **Localização** | Rua Minas Gerais, 831 – Jardim Shangri-lá, Nova Olímpia – MT |
@@ -17,7 +17,7 @@
 | **Domínio Oficial de Produção** | `hospitalnovaolimpia.kytto.com.br` |
 | **Ambiente de Hospedagem** | Google Cloud Platform (GCP) — Cloud Run (Containers Gerenciados) |
 | **Gestão de DNS** | Registro.br (zona de DNS do domínio raiz `kytto.com.br`) |
-| **Status de Homologação** | **Aprovado em 22 de 22 testes automatizados (100% de sucesso · Zero Erros)** |
+| **Status de Homologação** | **Aprovado em 35 de 35 testes automatizados (100% de sucesso · Zero Erros)** |
 
 ---
 
@@ -40,7 +40,8 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 4. **Painel de Chamada da Sala de Espera na TV (`/tv.html`):** Interface em tela cheia com chime sonoro sintetizado via Web Audio API, chamada destacada do paciente e consultório, e lista de próximos da fila.
 5. **Módulo do Consultório Médico (`/medico.html`):** Visualização da fila do dia pelo profissional, acionador de chamada na TV e prontuário para registro da evolução clínica do paciente.
 6. **Administração Central & CMS (`/admin.html`):** Gestão total de especialidades, corpo clínico, convênios, comunicados, ouvidoria, banco de talentos (RH), bloqueios de agenda e trilha de auditoria.
-7. **Robô Conversacional de WhatsApp:** Autoatendimento via Evolution API para agendamento direto pelo chat.
+7. **Farmácia Hospitalar & Almoxarifado ERP (`/farmacia.html`):** Gestão de medicamentos homologados pela ANVISA, controle de lotes com critério FEFO, entrada de NF-e (chave 44 dígitos/XML), dispensação hospitalar, inventário físico periódico e parametrização tributária completa (PIS/COFINS Lei 10.147, ICMS Convênio 87/02, Reforma Tributária LC 214/2025).
+8. **Robô Conversacional de WhatsApp:** Autoatendimento via Evolution API para agendamento direto pelo chat.
 
 ---
 
@@ -117,6 +118,18 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 * **Trabalhe Conosco:** Triagem de candidaturas de emprego e currículos cadastrados por área profissional.
 * **Auditoria:** Registro cronológico de todas as ações de usuários, alterações de status e cancelamentos.
 
+### 5.4. Farmácia Hospitalar, Estoque & Almoxarifado ERP (`site/farmacia.html`)
+* **Cadastro Mestre ANVISA:** Base homologada contendo Registro ANVISA de 13 dígitos, EAN-13, princípio ativo, laboratório fabricante, forma farmacêutica, via de administração, termolábil (2° a 8°C), MAV (Alta Vigilância) e enquadramento na Portaria SVS/MS nº 344/98 e RDC nº 20/2011.
+* **Legislação Fiscal & Tributária Brasileira:**
+  - **PIS / COFINS Monofásico (Lei 10.147/2000):** Alíquota Zero (CST 04) nas listas positiva e negativa para consumo hospitalar.
+  - **ICMS Hospitalar (Convênio ICMS 87/02 do CONFAZ):** Isenção integral (CST 40) para estabelecimentos de saúde vinculados ao SUS.
+  - **NCM & CEST:** Classificação fiscal oficial Capítulo 30 da TIPI (3004.90.99, 3004.10.19, 3004.20.99, 3004.31.00, 3002.41.90) e CEST.
+  - **Reforma Tributária (LC 214/2025):** CBS e IBS com Alíquota Zero para medicamentos essenciais e redução de 60%, baseada nas diretrizes e repositórios da Receita Federal (`ReceitaFederal/calculadora-rtc-regime-regular`).
+* **Entrada de NF-e & Estoque:** Chave de acesso de 44 dígitos validada, CNPJ do fornecedor, CFOP 1.102/5.102, e criação de lotes ativos com dados de fabricação, validade e local físico.
+* **Dispensação Hospitalar FEFO:** Baixa com rastreabilidade total por paciente, leito (Maternidade, Berçário, Observação, etc.) ou prescrição médica pelo lote com vencimento mais próximo (First Expire, First Out).
+* **Inventário Físico & Balanço:** Confronto lógico vs. contagem física, cálculo automático de divergências (sobras/faltas) e ajuste justificado.
+* **Curva ABC & KPIs:** Indicadores em tempo real do patrimônio estocado, alertas de validade (30d/90d) e classificação ABC.
+
 ---
 
 ## 6. Modelo de Banco de Dados Relacional (Schema)
@@ -137,12 +150,20 @@ A persistência opera de forma híbrida e resiliente, utilizando PostgreSQL gere
 | `configuracoes_site` | Conteúdo dinâmico do CMS institucional |
 | `usuarios` | Controle de acesso baseado em papéis (Recepção, Médico, Administrador) |
 | `logs_auditoria` | Rastreabilidade total de segurança e conformidade LGPD |
+| `farmacia_medicamentos` | Catálogo mestre de medicamentos ANVISA, NCM, tributação e dados clínicos |
+| `farmacia_lotes` | Controle de lotes, datas de fabricação, validades (FEFO), quantidades e locais |
+| `farmacia_notas_fiscais` | Registro de NF-es recebidas com chave de 44 dígitos e fornecedor |
+| `farmacia_movimentacoes` | Rastreabilidade de entradas por NF-e, dispensações a pacientes/leitos e perdas |
+| `farmacia_inventarios` | Histórico de inventários e balanços periódicos de almoxarifado |
+| `farmacia_inventario_itens` | Contagem física, confronto com sistema, apuração de divergências e justificativas |
 
 ---
 
 ## 7. Homologação e Resultados dos Testes Automatizados
 
 O sistema foi submetido a uma suíte de 22 testes de ponta a ponta (`server/test.js`), cobrindo todos os cenários operacionais:
+
+O sistema foi submetido a uma suíte expandida de 35 testes automatizados de ponta a ponta (`server/test.js`), cobrindo 100% dos fluxos operacionais, clínicos, gerenciais e de farmácia:
 
 1. `GET /healthz`: Verificação de saúde e conectividade do banco de dados (Status 200).
 2. `GET /api/config/public`: Carga dinâmica das configurações públicas do CMS (Status 200).
@@ -166,8 +187,21 @@ O sistema foi submetido a uma suíte de 22 testes de ponta a ponta (`server/test
 20. Painel Admin Ouvidoria & RH: Acesso aos manifestos e candidaturas no Admin (Status 200).
 21. Trilha de Auditoria: Rastreabilidade cronológica de eventos no Admin (Status 200).
 22. `POST /api/paciente/cancelar`: Cancelamento autônomo com justificativa pelo paciente (Status 200).
+23. `PATCH /api/agendamentos/:id/risco`: Triagem de Manchester com classificação de gravidade (Status 200).
+24. `GET /api/leitos` e `PATCH /api/leitos/:id`: Gestão e ocupação de leitos hospitalares (Status 200).
+25. `POST /api/medico/documentos`: Emissão de receitas digitais e atestados com código de autenticidade (Status 201).
+26. `GET /api/verificar-documento/:codigo`: Validação pública de autenticidade clínica (Status 200).
+27. `GET /api/painel/exportar-csv`: Exportação oficial de relatórios de atendimentos em CSV (Status 200).
+28. `GET /api/farmacia/medicamentos`: Base homologada ANVISA com registro de 13 dígitos, EAN e tributos (Status 200).
+29. `POST /api/farmacia/medicamentos`: Cadastro e parametrização com NCM, CEST e Reforma Tributária (Status 201).
+30. `GET /api/farmacia/estoque`: Posição consolidada de estoque com ordenação estrita por FEFO (Status 200).
+31. `POST /api/farmacia/nfe/entrada`: Entrada de NF-e com chave de 44 dígitos e alimentação de estoque (Status 201).
+32. `POST /api/farmacia/dispensar`: Dispensação hospitalar para paciente/leito com baixa FEFO e rastreabilidade (Status 200).
+33. `GET /api/farmacia/movimentacoes`: Trilha de auditoria completa de movimentações de estoque (Status 200).
+34. `POST /api/farmacia/inventario`: Inventário físico, cálculo de sobras/faltas e ajuste de balanço (Status 201).
+35. `GET /api/farmacia/dashboard` e `/api/farmacia/tributario/parametros`: KPIs gerenciais, Curva ABC e normas fiscais (Status 200).
 
-**Resultado: 22 de 22 testes aprovados com 100% de sucesso. ZERO ERROS.**
+**Resultado: 35 de 35 testes aprovados com 100% de sucesso. ZERO ERROS.**
 
 ---
 

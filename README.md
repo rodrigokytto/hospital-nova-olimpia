@@ -1,7 +1,7 @@
 # Hospital e Maternidade Nova Olímpia (HMNO Digital & Gestão Hospitalar)
-## Plataforma Integrada de Atendimento, Recepção, TV, Consultório e CMS (v2.5.0-PRD)
+## Plataforma Integrada de Atendimento, Recepção, TV, Consultório, Farmácia ERP e CMS (v2.6.0-PRD)
 
-Sistema web hospitalar completo e aplicativo PWA para o **Hospital e Maternidade Nova Olímpia** (CNES 2472716, Nova Olímpia – MT), incluindo portal institucional, aplicativo do paciente, painel em tempo real da recepção, painel digital de chamada na TV da sala de espera, painel de consultório médico com prontuário/evolução clínica, administração central (CMS, Ouvidoria, RH e Bloqueios de Agenda) e robô de agendamentos por WhatsApp via Evolution API.
+Sistema web hospitalar completo e aplicativo PWA para o **Hospital e Maternidade Nova Olímpia** (CNES 2472716, Nova Olímpia – MT), incluindo portal institucional, aplicativo do paciente, painel em tempo real da recepção, painel digital de chamada na TV da sala de espera, painel de consultório médico com prontuário/evolução clínica, gestão de leitos hospitalares, módulo corporativo de farmácia e estoque (ERP), administração central (CMS, Ouvidoria, RH e Bloqueios de Agenda) e robô de agendamentos por WhatsApp via Evolution API.
 
 Pronto para produção no **Google Cloud Platform (Cloud Run)** com domínio oficial **`hospitalnovaolimpia.kytto.com.br`** gerenciado no **Registro.br**.
 
@@ -16,6 +16,7 @@ Pronto para produção no **Google Cloud Platform (Cloud Run)** com domínio ofi
 | `/painel` (`site/painel.html`) | **Painel da Recepção** | Atualização em tempo real via Server-Sent Events (SSE), controle de sala de espera, confirmação de pacientes, reagendamento e impressão de folhas de presença. |
 | `/tv` (`site/tv.html`) | **TV da Sala de Espera** | Painel em tela cheia com alarme sonoro agradável sintetizado via Web Audio API, chamada destacada do paciente e consultório, e lista de próximos da fila. |
 | `/medico` (`site/medico.html`) | **Consultório Médico** | Fila do dia por profissional, botão de acionamento imediato de chamada na TV da sala de espera e prontuário para registro da evolução clínica. |
+| `/farmacia` (`site/farmacia.html`) | **Farmácia Hospitalar & Almoxarifado (ERP)** | Cadastro mestre ANVISA (13 dígitos, EAN, NCM), entrada de NF-e (44 dígitos/XML), dispensação FEFO para pacientes e leitos, inventário físico, Curva ABC e tributação (PIS/COFINS Lei 10.147, Convênio ICMS 87/02, Reforma CBS/IBS LC 214/2025). |
 | `/admin` (`site/admin.html`) | **Administração & CMS** | Gestão central: edição de dados do site (CMS), corpo clínico, convênios, comunicados/notícias, bloqueios de feriados na agenda, ouvidoria, candidaturas de RH e auditoria. |
 | `/healthz` | **Verificação de Saúde** | Endpoint de monitoramento para o Cloud Run e Kubernetes, verificando status da API e conectividade do banco de dados. |
 
@@ -46,15 +47,17 @@ Acesse no navegador:
 * **TV da Sala de Espera:** [http://localhost:8080/tv](http://localhost:8080/tv)
 * **Consultório Médico:** [http://localhost:8080/medico](http://localhost:8080/medico)
 * **Painel da Recepção:** [http://localhost:8080/painel](http://localhost:8080/painel)
+* **Farmácia Hospitalar & Estoque:** [http://localhost:8080/farmacia](http://localhost:8080/farmacia)
 * **Administração & CMS:** [http://localhost:8080/admin](http://localhost:8080/admin)
 * **Status do Sistema:** [http://localhost:8080/healthz](http://localhost:8080/healthz)
 
 ### 2. Executar os Testes Automatizados (22 Testes de Produção)
+### 2. Executar os Testes Automatizados (35 Testes de Produção)
 ```bash
 cd server
 npm test
 ```
-*Todos os 22 testes passam com 100% de sucesso e zero erros.*
+*Todos os 35 testes passam com 100% de sucesso e zero erros.*
 
 ### 3. Execução com Docker Compose (Node.js + PostgreSQL)
 ```bash

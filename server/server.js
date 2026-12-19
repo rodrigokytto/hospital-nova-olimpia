@@ -723,6 +723,760 @@ app.get("/api/painel/exportar-csv", authRecepcao, async (req, res) => {
 });
 
 // =============================================================
+// 5.4 MÓDULO CORPORATIVO DE FARMÁCIA HOSPITALAR & GESTÃO DE ESTOQUE (ERP)
+// =============================================================
+
+// 1. Listar Medicamentos com Base ANVISA e Posição Consolidada de Estoque
+app.get("/api/farmacia/medicamentos", async (req, res) => {
+  try {
+    const { q, controle, termolabil, mav } = req.query;
+    let sql = `
+      SELECT m.*, 
+             COALESCE(SUM(l.quantidade_atual), 0) AS saldo_estoque,
+             COUNT(l.id) AS total_lotes_ativos
+      FROM farmacia_medicamentos m
+      LEFT JOIN farmacia_lotes l ON l.medicamento_id = m.id AND l.status = 'ativo' AND l.quantidade_atual > 0
+      WHERE 1=1
+    `;
+    const params = [];
+    let pIdx = 1;
+
+    if (q) {
+      sql += ` AND (LOWER(m.nome_comercial) LIKE $${pIdx} OR LOWER(m.principio_ativo) LIKE $${pIdx} OR m.registro_anvisa LIKE $${pIdx} OR m.codigo_barras_ean LIKE $${pIdx})`;
+      params.push(`%${q.toLowerCase()}%`);
+      pIdx++;
+    }
+    if (controle) {
+      sql += ` AND m.classificacao_controle = $${pIdx}`;
+      params.push(controle);
+      pIdx++;
+    }
+    if (termolabil !== undefined) {
+      sql += ` AND m.termolabil = $${pIdx}`;
+      params.push(termolabil === "true" || termolabil === "1" ? 1 : 0);
+      pIdx++;
+    }
+    if (mav !== undefined) {
+      sql += ` AND m.mav = $${pIdx}`;
+      params.push(mav === "true" || mav === "1" ? 1 : 0);
+      pIdx++;
+    }
+
+    sql += ` GROUP BY m.id ORDER BY m.nome_comercial ASC`;
+    const { rows } = await query(sql, params);
+    
+    const dados = rows.map(r => ({
+      ...r,
+      saldo_estoque: parseInt(r.saldo_estoque || 0, 10),
+      termolabil: Boolean(r.termolabil),
+      mav: Boolean(r.mav),
+      ativo: Boolean(r.ativo),
+      status_estoque: parseInt(r.saldo_estoque || 0, 10) <= r.estoque_minimo ? 'critico' : (parseInt(r.saldo_estoque || 0, 10) <= r.ponto_pedido ? 'atencao' : 'regular')
+    }));
+
+    res.json(dados);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 2. Cadastrar ou Atualizar Medicamento na Base ANVISA / ERP
+app.post("/api/farmacia/medicamentos", authRecepcao, async (req, res) => {
+  try {
+    const {
+      id,
+      registroAnvisa,
+      codigoBarrasEan,
+      principioAtivo,
+      nomeComercial,
+      apresentacao,
+      laboratorio,
+      formaFarmaceutica,
+      viaAdministracao,
+      tipoMedicamento,
+      classificacaoControle,
+      termolabil,
+      mav,
+      ncm,
+      cest,
+      listaTributaria,
+      cstIcms,
+      cstPisCofins,
+      reformaTributariaCbsIbs,
+      estoqueMinimo,
+      estoqueMaximo,
+      pontoPedido,
+      precoCustoMedio,
+      precoMaximoCmed
+    } = req.body;
+
+    if (!principioAtivo || !nomeComercial || !apresentacao || !laboratorio) {
+      return res.status(400).json({ erro: "Princípio ativo, nome comercial, apresentação e laboratório são obrigatórios." });
+    }
+
+    const medId = id || `med-${crypto.randomUUID().slice(0, 12)}`;
+    const { rows: existente } = await query("SELECT id FROM farmacia_medicamentos WHERE id = $1", [medId]);
+
+    if (existente && existente.length > 0) {
+      await query(
+        `UPDATE farmacia_medicamentos SET
+          registro_anvisa = $1, codigo_barras_ean = $2, principio_ativo = $3, nome_comercial = $4,
+          apresentacao = $5, laboratorio = $6, forma_farmaceutica = $7, via_administracao = $8,
+          tipo_medicamento = $9, classificacao_controle = $10, termolabil = $11, mav = $12,
+          ncm = $13, cest = $14, lista_tributaria = $15, cst_icms = $16, cst_pis_cofins = $17,
+          reforma_tributaria_cbs_ibs = $18, estoque_minimo = $19, estoque_maximo = $20, ponto_pedido = $21,
+          preco_custo_medio = $22, preco_maximo_cmed = $23, atualizado_em = now()
+        WHERE id = $24`,
+        [
+          registroAnvisa || null, codigoBarrasEan || null, principioAtivo, nomeComercial,
+          apresentacao, laboratorio, formaFarmaceutica || "Injetável", viaAdministracao || "IV / IM",
+          tipoMedicamento || "Genérico", classificacaoControle || "Livre", termolabil ? 1 : 0, mav ? 1 : 0,
+          ncm || "3004.90.99", cest || "13.001.00", listaTributaria || "Positiva", cstIcms || "40", cstPisCofins || "04",
+          reformaTributariaCbsIbs || "Aliquota Zero", estoqueMinimo || 10, estoqueMaximo || 200, pontoPedido || 30,
+          precoCustoMedio || 0, precoMaximoCmed || 0, medId
+        ]
+      );
+    } else {
+      await query(
+        `INSERT INTO farmacia_medicamentos (
+          id, registro_anvisa, codigo_barras_ean, principio_ativo, nome_comercial,
+          apresentacao, laboratorio, forma_farmaceutica, via_administracao,
+          tipo_medicamento, classificacao_controle, termolabil, mav,
+          ncm, cest, lista_tributaria, cst_icms, cst_pis_cofins, reforma_tributaria_cbs_ibs,
+          estoque_minimo, estoque_maximo, ponto_pedido, preco_custo_medio, preco_maximo_cmed, ativo
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, 1)`,
+        [
+          medId, registroAnvisa || null, codigoBarrasEan || null, principioAtivo, nomeComercial,
+          apresentacao, laboratorio, formaFarmaceutica || "Injetável", viaAdministracao || "IV / IM",
+          tipoMedicamento || "Genérico", classificacaoControle || "Livre", termolabil ? 1 : 0, mav ? 1 : 0,
+          ncm || "3004.90.99", cest || "13.001.00", listaTributaria || "Positiva", cstIcms || "40", cstPisCofins || "04",
+          reformaTributariaCbsIbs || "Aliquota Zero", estoqueMinimo || 10, estoqueMaximo || 200, pontoPedido || 30,
+          precoCustoMedio || 0, precoMaximoCmed || 0
+        ]
+      );
+    }
+
+    const { rows: resultado } = await query("SELECT * FROM farmacia_medicamentos WHERE id = $1", [medId]);
+    registrarLog(medId, "CADASTRO_MEDICAMENTO", req.usuario?.papel || "farmacia", { nome: nomeComercial });
+    res.status(201).json(resultado[0]);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 3. Posição Detalhada de Estoque e Lotes (Ordenado por FEFO)
+app.get("/api/farmacia/estoque", async (req, res) => {
+  try {
+    const { mostrarZerados } = req.query;
+    let sql = `
+      SELECT l.*, 
+             m.nome_comercial, m.principio_ativo, m.apresentacao, m.laboratorio, 
+             m.registro_anvisa, m.classificacao_controle, m.termolabil, m.mav,
+             m.ncm, m.cest, m.lista_tributaria, m.reforma_tributaria_cbs_ibs,
+             m.estoque_minimo, m.ponto_pedido
+      FROM farmacia_lotes l
+      JOIN farmacia_medicamentos m ON m.id = l.medicamento_id
+      WHERE l.status != 'cancelado'
+    `;
+    if (mostrarZerados !== "true") {
+      sql += ` AND l.quantidade_atual > 0`;
+    }
+    sql += ` ORDER BY l.data_validade ASC, l.criado_em ASC`; // FEFO
+
+    const { rows } = await query(sql);
+    const hoje = new Date();
+
+    const lotes = rows.map(l => {
+      const validade = new Date(l.data_validade);
+      const diffDias = Math.ceil((validade - hoje) / (1000 * 60 * 60 * 24));
+      let situacaoValidade = "regular";
+      if (diffDias <= 0) situacaoValidade = "vencido";
+      else if (diffDias <= 30) situacaoValidade = "alerta_30d";
+      else if (diffDias <= 90) situacaoValidade = "alerta_90d";
+
+      return {
+        ...l,
+        dias_para_vencer: diffDias,
+        situacao_validade: situacaoValidade,
+        termolabil: Boolean(l.termolabil),
+        mav: Boolean(l.mav),
+        valor_total_lote: (parseFloat(l.valor_unitario_custo || 0) * parseInt(l.quantidade_atual || 0, 10)).toFixed(2)
+      };
+    });
+
+    res.json(lotes);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 4. Consulta de Lotes por Medicamento (FEFO)
+app.get("/api/farmacia/lotes/:medicamentoId", async (req, res) => {
+  try {
+    const { rows } = await query(
+      "SELECT * FROM farmacia_lotes WHERE medicamento_id = $1 AND status = 'ativo' AND quantidade_atual > 0 ORDER BY data_validade ASC",
+      [req.params.medicamentoId]
+    );
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 5. Entrada de Notas Fiscais (NF-e) com Chave de 44 Dígitos e Alimentação de Estoque
+app.post("/api/farmacia/nfe/entrada", authRecepcao, async (req, res) => {
+  try {
+    const {
+      chaveAcessoNfe,
+      numeroNota,
+      serie = "1",
+      dataEmissao = hojeISO(),
+      fornecedorNome,
+      fornecedorCnpj,
+      naturezaOperacao = "Compra de Medicamentos para Consumo Hospitalar",
+      cfop = "1.102",
+      valorTotalProdutos,
+      valorTotalNota,
+      valorIcms = 0.0,
+      valorPis = 0.0,
+      valorCofins = 0.0,
+      responsavelRecebimento,
+      observacoes = "",
+      itens = [], // [{ medicamentoId, lote, dataFabricacao, dataValidade, quantidade, valorUnitario, localizacao }]
+      xmlConteudo // String opcional contendo XML de NF-e para parsing automático
+    } = req.body;
+
+    let chaveFinal = (chaveAcessoNfe || "").replace(/\D/g, "");
+    let numNotaFinal = numeroNota;
+    let fornNomeFinal = fornecedorNome;
+    let fornCnpjFinal = (fornecedorCnpj || "").replace(/\D/g, "");
+    let totalProdFinal = parseFloat(valorTotalProdutos || 0);
+    let totalNotaFinal = parseFloat(valorTotalNota || 0);
+    let itensParaProcessar = [...itens];
+
+    // Suporte a parsing nativo se XML bruto for submetido
+    if (xmlConteudo && typeof xmlConteudo === "string") {
+      const chMatch = xmlConteudo.match(/<chNFe>(\d{44})<\/chNFe>/) || xmlConteudo.match(/Id="NFe(\d{44})"/);
+      if (chMatch) chaveFinal = chMatch[1];
+
+      const nNFMatch = xmlConteudo.match(/<nNF>(\d+)<\/nNF>/);
+      if (nNFMatch) numNotaFinal = nNFMatch[1];
+
+      const cnpjMatch = xmlConteudo.match(/<emit>[\s\S]*?<CNPJ>(\d+)<\/CNPJ>/);
+      if (cnpjMatch) fornCnpjFinal = cnpjMatch[1];
+
+      const xNomeMatch = xmlConteudo.match(/<emit>[\s\S]*?<xNome>([^<]+)<\/xNome>/);
+      if (xNomeMatch) fornNomeFinal = xNomeMatch[1];
+
+      const vProdMatch = xmlConteudo.match(/<vProd>([\d.]+)<\/vProd>/);
+      if (vProdMatch) totalProdFinal = parseFloat(vProdMatch[1]);
+
+      const vNFMatch = xmlConteudo.match(/<vNF>([\d.]+)<\/vNF>/);
+      if (vNFMatch) totalNotaFinal = parseFloat(vNFMatch[1]);
+    }
+
+    if (!chaveFinal || chaveFinal.length !== 44) {
+      return res.status(400).json({ erro: "Chave de acesso da NF-e inválida. Deve conter exatamente 44 dígitos numéricos conforme padrão SEFAZ." });
+    }
+    if (!fornNomeFinal || !fornCnpjFinal) {
+      return res.status(400).json({ erro: "Razão social e CNPJ do fornecedor são obrigatórios." });
+    }
+    if (itensParaProcessar.length === 0) {
+      return res.status(400).json({ erro: "Informe ao menos 1 item/medicamento para entrada de estoque na NF-e." });
+    }
+
+    // Verificar se chave já existe
+    const { rows: nfeExiste } = await query("SELECT id FROM farmacia_notas_fiscais WHERE chave_acesso_nfe = $1", [chaveFinal]);
+    if (nfeExiste && nfeExiste.length > 0) {
+      return res.status(409).json({ erro: "Esta NF-e (chave de 44 dígitos) já foi lançada no sistema anteriormente." });
+    }
+
+    const nfeId = `nfe-${crypto.randomUUID().slice(0, 10)}`;
+    await query(
+      `INSERT INTO farmacia_notas_fiscais (
+        id, chave_acesso_nfe, numero_nota, serie, data_emissao, data_entrada,
+        fornecedor_nome, fornecedor_cnpj, natureza_operacao, cfop,
+        valor_total_produtos, valor_total_nota, valor_icms, valor_pis, valor_cofins,
+        responsavel_recebimento, observacoes, status
+      ) VALUES ($1, $2, $3, $4, $5, now(), $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, 'conferida')`,
+      [
+        nfeId, chaveFinal, numNotaFinal || chaveFinal.substring(25, 34), serie, dataEmissao,
+        fornNomeFinal, fornCnpjFinal, naturezaOperacao, cfop,
+        totalProdFinal || totalNotaFinal, totalNotaFinal || totalProdFinal,
+        parseFloat(valorIcms || 0), parseFloat(valorPis || 0), parseFloat(valorCofins || 0),
+        responsavelRecebimento || req.usuario?.nome || "Farmacêutico Responsável", observacoes
+      ]
+    );
+
+    const lotesCriados = [];
+    for (const item of itensParaProcessar) {
+      const loteId = `lot-${crypto.randomUUID().slice(0, 10)}`;
+      const qtd = parseInt(item.quantidade, 10);
+      const vUnit = parseFloat(item.valorUnitario || item.valor_unitario_custo || 0);
+
+      // Obter saldo anterior do medicamento
+      const { rows: saldosAnt } = await query(
+        "SELECT COALESCE(SUM(quantidade_atual), 0) AS total FROM farmacia_lotes WHERE medicamento_id = $1 AND status = 'ativo'",
+        [item.medicamentoId]
+      );
+      const saldoAnt = parseInt(saldosAnt[0]?.total || 0, 10);
+      const saldoPost = saldoAnt + qtd;
+
+      await query(
+        `INSERT INTO farmacia_lotes (
+          id, medicamento_id, lote, data_fabricacao, data_validade,
+          quantidade_inicial, quantidade_atual, localizacao, valor_unitario_custo,
+          nota_fiscal_id, status
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'ativo')`,
+        [
+          loteId, item.medicamentoId, item.lote, item.dataFabricacao || null, item.dataValidade,
+          qtd, qtd, item.localizacao || "Farmácia Central", vUnit, nfeId
+        ]
+      );
+
+      // Registrar movimentação de entrada
+      await query(
+        `INSERT INTO farmacia_movimentacoes (
+          id, tipo, medicamento_id, lote_id, quantidade, saldo_anterior, saldo_posterior,
+          motivo, setor_destino, responsavel
+        ) VALUES ($1, 'ENTRADA_NFE', $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [
+          `mov-ent-${crypto.randomUUID().slice(0, 8)}`,
+          item.medicamentoId,
+          loteId,
+          qtd,
+          saldoAnt,
+          saldoPost,
+          `Entrada por NF-e nº ${numNotaFinal || chaveFinal.substring(25, 34)} - ${fornNomeFinal}`,
+          "Farmácia Central",
+          responsavelRecebimento || req.usuario?.nome || "Farmacêutico Responsável"
+        ]
+      );
+
+      lotesCriados.push({ loteId, lote: item.lote, quantidade: qtd });
+    }
+
+    emitirEvento("farmacia_estoque_atualizado", { nfeId, chaveFinal, totalLotes: lotesCriados.length });
+    registrarLog(nfeId, "ENTRADA_NFE_ESTOQUE", req.usuario?.papel || "farmacia", { chave: chaveFinal, fornecedor: fornNomeFinal, lotes: lotesCriados.length });
+
+    res.status(201).json({
+      sucesso: true,
+      nfeId,
+      chaveAcessoNfe: chaveFinal,
+      lotesCriados,
+      mensagem: "NF-e lançada com sucesso e estoque hospitalar alimentado!"
+    });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 6. Histórico de Notas Fiscais
+app.get("/api/farmacia/nfe", async (_req, res) => {
+  try {
+    const { rows } = await query("SELECT * FROM farmacia_notas_fiscais ORDER BY data_entrada DESC LIMIT 50");
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 7. Dispensação Hospitalar de Medicamentos (Lógica FEFO e Rastreabilidade Total)
+app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
+  try {
+    const {
+      medicamentoId,
+      quantidade,
+      loteId, // Opcional: se omitido, o sistema consome automaticamente via FEFO
+      pacienteNome,
+      leitoId,
+      prescricaoCodigo,
+      setorDestino = "Maternidade",
+      motivo = "Prescrição médica hospitalar",
+      responsavel
+    } = req.body;
+
+    const qtdPedida = parseInt(quantidade, 10);
+    if (!medicamentoId || !qtdPedida || qtdPedida <= 0) {
+      return res.status(400).json({ erro: "Medicamento e quantidade válida (maior que 0) são obrigatórios." });
+    }
+
+    // Buscar dados do medicamento
+    const { rows: meds } = await query("SELECT * FROM farmacia_medicamentos WHERE id = $1", [medicamentoId]);
+    if (!meds[0]) return res.status(404).json({ erro: "Medicamento não encontrado no cadastro hospitalar." });
+    const med = meds[0];
+
+    // Selecionar lotes disponíveis via FEFO
+    let lotesDisponiveis = [];
+    if (loteId) {
+      const { rows } = await query(
+        "SELECT * FROM farmacia_lotes WHERE id = $1 AND status = 'ativo' AND quantidade_atual > 0",
+        [loteId]
+      );
+      lotesDisponiveis = rows;
+    } else {
+      const { rows } = await query(
+        "SELECT * FROM farmacia_lotes WHERE medicamento_id = $1 AND status = 'ativo' AND quantidade_atual > 0 ORDER BY data_validade ASC",
+        [medicamentoId]
+      );
+      lotesDisponiveis = rows;
+    }
+
+    const saldoTotal = lotesDisponiveis.reduce((acc, l) => acc + parseInt(l.quantidade_atual, 10), 0);
+    if (saldoTotal < qtdPedida) {
+      return res.status(400).json({
+        erro: `Saldo insuficiente em estoque. Solicitado: ${qtdPedida}, Disponível: ${saldoTotal}.`
+      });
+    }
+
+    let restante = qtdPedida;
+    const dispensacoesRealizadas = [];
+    const nomeResp = responsavel || req.usuario?.nome || "Farmacêutico Responsável";
+
+    for (const l of lotesDisponiveis) {
+      if (restante <= 0) break;
+      const disponivelLote = parseInt(l.quantidade_atual, 10);
+      const aBaixar = Math.min(restante, disponivelLote);
+      const novoSaldoLote = disponivelLote - aBaixar;
+      const novoStatusLote = novoSaldoLote === 0 ? "esgotado" : "ativo";
+
+      // Atualizar saldo do lote
+      await query(
+        "UPDATE farmacia_lotes SET quantidade_atual = $1, status = $2 WHERE id = $3",
+        [novoSaldoLote, novoStatusLote, l.id]
+      );
+
+      // Registrar movimentação
+      const movId = `mov-disp-${crypto.randomUUID().slice(0, 10)}`;
+      const tipoMov = leitoId ? "DISPENSACAO_LEITO" : (pacienteNome ? "DISPENSACAO_PACIENTE" : "DISPENSACAO_SETOR");
+      await query(
+        `INSERT INTO farmacia_movimentacoes (
+          id, tipo, medicamento_id, lote_id, quantidade, saldo_anterior, saldo_posterior,
+          motivo, paciente_nome, leito_id, prescricao_codigo, setor_destino, responsavel
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
+        [
+          movId, tipoMov, medicamentoId, l.id, aBaixar, disponivelLote, novoSaldoLote,
+          motivo, pacienteNome || null, leitoId || null, prescricaoCodigo || null, setorDestino, nomeResp
+        ]
+      );
+
+      dispensacoesRealizadas.push({
+        loteId: l.id,
+        loteCodigo: l.lote,
+        validade: l.data_validade,
+        quantidadeDispensada: aBaixar,
+        saldoRestanteLote: novoSaldoLote
+      });
+
+      restante -= aBaixar;
+    }
+
+    emitirEvento("farmacia_dispensacao_realizada", { medicamentoId, nomeComercial: med.nome_comercial, quantidade: qtdPedida, pacienteNome, leitoId });
+    registrarLog(medicamentoId, "DISPENSACAO_FARMACIA", req.usuario?.papel || "farmacia", { medicamento: med.nome_comercial, quantidade: qtdPedida, paciente: pacienteNome, leito: leitoId });
+
+    res.json({
+      sucesso: true,
+      medicamento: med.nome_comercial,
+      quantidadeTotalDispensada: qtdPedida,
+      dispensacoesRealizadas,
+      pacienteNome,
+      leitoId,
+      setorDestino,
+      mensagem: "Dispensação hospitalar efetuada com rastreabilidade total (FEFO)!"
+    });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 8. Histórico de Movimentações de Estoque
+app.get("/api/farmacia/movimentacoes", async (req, res) => {
+  try {
+    const { medicamentoId, tipo, limite = 50 } = req.query;
+    let sql = `
+      SELECT mov.*, m.nome_comercial, m.principio_ativo, l.lote, l.data_validade
+      FROM farmacia_movimentacoes mov
+      JOIN farmacia_medicamentos m ON m.id = mov.medicamento_id
+      LEFT JOIN farmacia_lotes l ON l.id = mov.lote_id
+      WHERE 1=1
+    `;
+    const params = [];
+    let idx = 1;
+
+    if (medicamentoId) {
+      sql += ` AND mov.medicamento_id = $${idx}`;
+      params.push(medicamentoId);
+      idx++;
+    }
+    if (tipo) {
+      sql += ` AND mov.tipo = $${idx}`;
+      params.push(tipo);
+      idx++;
+    }
+
+    sql += ` ORDER BY mov.criado_em DESC LIMIT $${idx}`;
+    params.push(parseInt(limite, 10));
+
+    const { rows } = await query(sql, params);
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 9. Realizar Inventário Físico e Ajuste de Balanço de Estoque
+app.post("/api/farmacia/inventario", authRecepcao, async (req, res) => {
+  try {
+    const {
+      responsavel,
+      tipo = "Geral",
+      observacoes = "",
+      itens = [] // [{ loteId, medicamentoId, quantidadeFisica, justificativa }]
+    } = req.body;
+
+    if (!itens || itens.length === 0) {
+      return res.status(400).json({ erro: "Nenhum item informado para conferência de inventário." });
+    }
+
+    const inventarioId = `inv-${crypto.randomUUID().slice(0, 10)}`;
+    const dataHoje = hojeISO();
+    const nomeResp = responsavel || req.usuario?.nome || "Comissão de Inventário e Farmácia";
+
+    let totalDivergencias = 0;
+    const itensProcessados = [];
+
+    for (const item of itens) {
+      const { rows: lotes } = await query("SELECT * FROM farmacia_lotes WHERE id = $1", [item.loteId]);
+      if (!lotes[0]) continue;
+      const lote = lotes[0];
+
+      const qtdSistema = parseInt(lote.quantidade_atual, 10);
+      const qtdFisica = parseInt(item.quantidadeFisica, 10);
+      const divergencia = qtdFisica - qtdSistema;
+
+      if (divergencia !== 0) totalDivergencias++;
+
+      const itemId = `inv-item-${crypto.randomUUID().slice(0, 10)}`;
+      await query(
+        `INSERT INTO farmacia_inventario_itens (
+          id, inventario_id, medicamento_id, lote_id,
+          quantidade_sistema, quantidade_fisica, divergencia, justificativa
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          itemId, inventarioId, item.medicamentoId, item.loteId,
+          qtdSistema, qtdFisica, divergencia, item.justificativa || (divergencia === 0 ? "Contagem conforme" : "Ajuste físico de balanço")
+        ]
+      );
+
+      // Se houver divergência, efetuar ajuste oficial no saldo do lote
+      if (divergencia !== 0) {
+        const novoStatus = qtdFisica === 0 ? "esgotado" : "ativo";
+        await query("UPDATE farmacia_lotes SET quantidade_atual = $1, status = $2 WHERE id = $3", [qtdFisica, novoStatus, item.loteId]);
+
+        // Registrar movimentação de ajuste
+        await query(
+          `INSERT INTO farmacia_movimentacoes (
+            id, tipo, medicamento_id, lote_id, quantidade, saldo_anterior, saldo_posterior,
+            motivo, setor_destino, responsavel
+          ) VALUES ($1, 'AJUSTE_INVENTARIO', $2, $3, $4, $5, $6, $7, 'Almoxarifado / Farmácia', $8)`,
+          [
+            `mov-adj-${crypto.randomUUID().slice(0, 8)}`,
+            item.medicamentoId,
+            item.loteId,
+            Math.abs(divergencia),
+            qtdSistema,
+            qtdFisica,
+            `Inventário físico ${inventarioId}: ${divergencia > 0 ? 'Sobra' : 'Falta'} de ${Math.abs(divergencia)} un. Justificativa: ${item.justificativa || 'Conferência física'}`,
+            nomeResp
+          ]
+        );
+      }
+
+      itensProcessados.push({
+        loteId: item.loteId,
+        quantidadeSistema: qtdSistema,
+        quantidadeFisica: qtdFisica,
+        divergencia
+      });
+    }
+
+    await query(
+      `INSERT INTO farmacia_inventarios (
+        id, data_inventario, responsavel, tipo,
+        total_itens_contados, total_divergencias, status, observacoes
+      ) VALUES ($1, $2, $3, $4, $5, $6, 'concluido', $7)`,
+      [
+        inventarioId, dataHoje, nomeResp, tipo,
+        itens.length, totalDivergencias, observacoes
+      ]
+    );
+
+    emitirEvento("farmacia_estoque_atualizado", { inventarioId, totalDivergencias });
+    registrarLog(inventarioId, "INVENTARIO_ESTOQUE", req.usuario?.papel || "farmacia", { contados: itens.length, divergencias: totalDivergencias });
+
+    res.status(201).json({
+      sucesso: true,
+      inventarioId,
+      totalItensContados: itens.length,
+      totalDivergencias,
+      itensProcessados,
+      mensagem: "Inventário físico concluído e saldos de estoque ajustados com rastreabilidade!"
+    });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 10. Histórico de Inventários
+app.get("/api/farmacia/inventarios", async (_req, res) => {
+  try {
+    const { rows } = await query("SELECT * FROM farmacia_inventarios ORDER BY data_inventario DESC, criado_em DESC");
+    res.json(rows);
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 11. Dashboard Executivo da Farmácia Hospitalar & Curva ABC
+app.get("/api/farmacia/dashboard", async (_req, res) => {
+  try {
+    const { rows: meds } = await query("SELECT * FROM farmacia_medicamentos WHERE ativo = 1");
+    const { rows: lotes } = await query(`
+      SELECT l.*, m.nome_comercial, m.principio_ativo, m.estoque_minimo, m.ponto_pedido, m.classificacao_controle, m.termolabil, m.mav
+      FROM farmacia_lotes l
+      JOIN farmacia_medicamentos m ON m.id = l.medicamento_id
+      WHERE l.status = 'ativo' AND l.quantidade_atual > 0
+    `);
+    const { rows: ultimasMovs } = await query(`
+      SELECT mov.*, m.nome_comercial, l.lote 
+      FROM farmacia_movimentacoes mov
+      JOIN farmacia_medicamentos m ON m.id = mov.medicamento_id
+      LEFT JOIN farmacia_lotes l ON l.id = mov.lote_id
+      ORDER BY mov.criado_em DESC LIMIT 6
+    `);
+
+    const hoje = new Date();
+    let valorPatrimonio = 0;
+    let vencendo30d = 0;
+    let vencendo90d = 0;
+    let vencidos = 0;
+
+    // Consolidar estoque por medicamento
+    const estoquePorMed = {};
+    for (const l of lotes) {
+      const qtd = parseInt(l.quantidade_atual, 10);
+      const custo = parseFloat(l.valor_unitario_custo || 0);
+      const valLote = qtd * custo;
+      valorPatrimonio += valLote;
+
+      if (!estoquePorMed[l.medicamento_id]) {
+        estoquePorMed[l.medicamento_id] = {
+          id: l.medicamento_id,
+          nome: l.nome_comercial,
+          saldo: 0,
+          valorTotal: 0,
+          minimo: l.estoque_minimo,
+          pontoPedido: l.ponto_pedido
+        };
+      }
+      estoquePorMed[l.medicamento_id].saldo += qtd;
+      estoquePorMed[l.medicamento_id].valorTotal += valLote;
+
+      const dtVal = new Date(l.data_validade);
+      const diasVal = Math.ceil((dtVal - hoje) / (1000 * 60 * 60 * 24));
+      if (diasVal <= 0) vencidos++;
+      else if (diasVal <= 30) vencendo30d++;
+      else if (diasVal <= 90) vencendo90d++;
+    }
+
+    // Calcular Curva ABC baseada no valor financeiro em estoque
+    const listaValores = Object.values(estoquePorMed).sort((a, b) => b.valorTotal - a.valorTotal);
+    let acumulado = 0;
+    const curvaAbc = listaValores.map(item => {
+      acumulado += item.valorTotal;
+      const pctAcumulada = valorPatrimonio > 0 ? (acumulado / valorPatrimonio) * 100 : 0;
+      let classe = "C";
+      if (pctAcumulada <= 70) classe = "A";
+      else if (pctAcumulada <= 90) classe = "B";
+      return { ...item, classe, pctDoEstoque: valorPatrimonio > 0 ? ((item.valorTotal / valorPatrimonio) * 100).toFixed(1) : 0 };
+    });
+
+    // Rupturas e Estoque Crítico
+    const itensCriticos = Object.values(estoquePorMed).filter(m => m.saldo <= m.minimo);
+    const itensAtencao = Object.values(estoquePorMed).filter(m => m.saldo > m.minimo && m.saldo <= m.pontoPedido);
+
+    res.json({
+      totais: {
+        totalMedicamentosCadastrados: meds.length,
+        totalLotesAtivos: lotes.length,
+        totalItensFisicos: lotes.reduce((acc, l) => acc + parseInt(l.quantidade_atual, 10), 0),
+        valorTotalPatrimonio: parseFloat(valorPatrimonio.toFixed(2)),
+        itensCriticosAbaixoMinimo: itensCriticos.length,
+        itensPontoPedido: itensAtencao.length,
+        lotesVencidos: vencidos,
+        lotesVencendo30d: vencendo30d,
+        lotesVencendo90d: vencendo90d,
+        totalTermolabeis: meds.filter(m => m.termolabil).length,
+        totalMav: meds.filter(m => m.mav).length,
+        totalPortaria344: meds.filter(m => m.classificacao_controle !== "Livre").length
+      },
+      itensCriticos,
+      curvaAbc: curvaAbc.slice(0, 10),
+      ultimasMovimentacoes: ultimasMovs
+    });
+  } catch (e) {
+    res.status(500).json({ erro: e.message });
+  }
+});
+
+// 12. Legislação Fiscal, Tributária e Reforma Tributária (Diretrizes e Parâmetros)
+app.get("/api/farmacia/tributario/parametros", (_req, res) => {
+  res.json({
+    hospital: "Hospital e Maternidade Nova Olímpia (HMNO)",
+    cnes: "2392471",
+    cnpj: "01.092.345/0001-88",
+    regimeTributario: "Entidade Filantrópica Hospitalar / Isenção Constitucional (Art. 150, VI, c da CF/88)",
+    normasFederais: [
+      {
+        tributo: "PIS / COFINS (Regime Monofásico)",
+        baseLegal: "Lei Federal nº 10.147/2000, Lei nº 10.637/2002 e Lei nº 10.833/2003",
+        classificacaoListas: {
+          positiva: "CST 04 - Alíquota Zero para hospitais e revendedores (tributação concentrada na indústria/importador com crédito presumido)",
+          negativa: "CST 04 - Alíquota Zero nas etapas subsequentes à industrialização",
+          neutra: "CST 01/00 - Tributação conforme regime geral para correlatos e itens sem benefício fiscal direto"
+        }
+      },
+      {
+        tributo: "ICMS (Operações Hospitalares)",
+        baseLegal: "Convênio ICMS nº 87/02 do CONFAZ e RICMS Estadual",
+        regra: "Isenção integral do ICMS nas saídas e aquisições destinadas ao consumo em entidades hospitalares e unidades integrantes do SUS (CST 40)"
+      },
+      {
+        tributo: "Classificação NCM e CEST",
+        baseLegal: "Capítulo 30 da Tabela de Incidência do IPI (TIPI) / Receita Federal do Brasil",
+        exemplos: [
+          { ncm: "3004.90.99", cest: "13.001.00", descricao: "Outros medicamentos constituídos por produtos misturados ou não misturados, para fins terapêuticos ou profiláticos" },
+          { ncm: "3004.10.19", cest: "13.001.00", descricao: "Medicamentos contendo penicilinas ou seus derivados (Amoxicilina)" },
+          { ncm: "3004.20.99", cest: "13.002.00", descricao: "Medicamentos contendo outros antibióticos (Ceftriaxona)" },
+          { ncm: "3004.31.00", cest: "13.003.00", descricao: "Medicamentos contendo insulina" },
+          { ncm: "3002.41.90", cest: "13.002.00", descricao: "Imunoglobulinas e frações do sangue" }
+        ]
+      },
+      {
+        tributo: "Reforma Tributária (CBS / IBS / Imposto Seletivo)",
+        baseLegal: "Emenda Constitucional nº 132/2023 e Lei Complementar nº 214/2025",
+        repositorioReceita: "https://github.com/ReceitaFederal/calculadora-rtc-regime-regular",
+        diretrizes: {
+          cbsIbsMedicamentosEssenciais: "Alíquota Zero (Redução de 100% da alíquota da CBS e do IBS para medicamentos essenciais e adquiridos por entidades hospitalares)",
+          cbsIbsMedicamentosGerais: "Redução de 60% da alíquota de referência",
+          impostoSeletivo: "IS Não incidente sobre medicamentos e insumos médico-hospitalares (Art. 153, VIII da CF/88)"
+        }
+      }
+    ]
+  });
+});
+
+// =============================================================
 // 6. ADMINISTRAÇÃO TOTAL DO SISTEMA & CMS (ACESSO ADMIN)
 // =============================================================
 
@@ -957,6 +1711,7 @@ if (SERVIR_SITE === "1") {
   app.get("/admin", (_req, res) => res.sendFile(path.join(__dirname, "../site/admin.html")));
   app.get("/tv", (_req, res) => res.sendFile(path.join(__dirname, "../site/tv.html")));
   app.get("/medico", (_req, res) => res.sendFile(path.join(__dirname, "../site/medico.html")));
+  app.get("/farmacia", (_req, res) => res.sendFile(path.join(__dirname, "../site/farmacia.html")));
 }
 
 function hojeISO() {

@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>HMNO · Farmácia Hospitalar, Estoque & Almoxarifado (ERP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+  :root {
+    --bg-app: #f4f7f8;
+    --card-bg: #ffffff;
+    --texto-escuro: #16242a;
+    --cinza-sub: #5d6d73;
+    --borda-suave: #e2e8ea;
+    --verde-farma: #10b981;
+    --verde-escuro: #065f46;
+  }
+  body { background: var(--bg-app); font-family: var(--sans); color: var(--texto-escuro); margin: 0; padding-bottom: 3rem; }
+  
+  /* Topbar */
+  .topbar { background: #0c3b47; color: #fff; padding: 0.85rem 0; box-shadow: 0 4px 14px rgba(12,59,71,0.2); position: sticky; top: 0; z-index: 100; }
+  .topbar .container { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .topbar-marca { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; color: #fff; }
+  .topbar-marca svg { width: 34px; height: 34px; }
+  .topbar h1 { color: #fff; font-size: 1.25rem; font-family: var(--serif); margin: 0; }
+  .topbar-sub { font-size: 0.78rem; opacity: 0.85; display: block; font-family: var(--sans); font-weight: 600; }
+  .topbar-info { display: flex; align-items: center; gap: 0.8rem; font-size: 0.85rem; flex-wrap: wrap; }
+  .status-conexao { display: inline-flex; align-items: center; gap: 0.45rem; background: rgba(255,255,255,0.15); padding: 0.35rem 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+  .bolinha-status { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+  .bolinha-status.offline { background: #ef4444; box-shadow: none; }
+  
+  .nav-modulos { display: flex; gap: 0.4rem; }
+  .btn-nav-top { color: #fff; text-decoration: none; background: rgba(255,255,255,0.12); padding: 0.35rem 0.7rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; transition: background 0.15s; }
+  .btn-nav-top:hover { background: rgba(255,255,255,0.25); }
+  .btn-nav-top.ativo { background: var(--verde-farma); color: #fff; }
+
+  /* KPIs */
+  .grid-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.9rem; margin-top: 1.4rem; }
+  .kpi-card { background: var(--card-bg); border-radius: 16px; padding: 1.1rem; border: 1px solid var(--borda-suave); box-shadow: 0 2px 6px rgba(0,0,0,0.02); transition: transform 0.15s; position: relative; }
+  .kpi-card:hover { transform: translateY(-2px); }
+  .kpi-card small { color: var(--cinza-sub); font-size: 0.74rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.05em; display: block; margin-bottom: 0.2rem; }
+  .kpi-card b { font-family: var(--serif); font-size: 1.85rem; color: #0c3b47; line-height: 1.1; display: block; }
+  .kpi-badge { position: absolute; top: 1rem; right: 1rem; font-size: 1.3rem; }
+  .kpi-alerta { border-left: 4px solid #f97316; }
+  .kpi-critico { border-left: 4px solid #ef4444; }
+  .kpi-sucesso { border-left: 4px solid #10b981; }
+
+  /* Abas */
+  .nav-abas { display: flex; gap: 0.5rem; border-bottom: 2px solid var(--borda-suave); margin: 1.6rem 0 1.2rem; padding-bottom: 0.1rem; overflow-x: auto; }
+  .btn-aba { background: transparent; border: 0; padding: 0.7rem 1.2rem; font: 700 0.92rem var(--sans); color: var(--cinza-sub); cursor: pointer; border-radius: 10px 10px 0 0; position: relative; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .btn-aba.ativa { color: #0c3b47; background: rgba(16,185,129,0.08); font-weight: 800; }
+  .btn-aba.ativa::after { content: ""; position: absolute; bottom: -2px; left: 0; right: 0; height: 3px; background: var(--verde-farma); border-radius: 3px 3px 0 0; }
+  .badge-aba { background: #e2e8ea; font-size: 0.72rem; padding: 0.15rem 0.45rem; border-radius: 999px; font-weight: 800; }
+  .btn-aba.ativa .badge-aba { background: var(--verde-farma); color: #fff; }
+
+  /* Seções e Cards */
+  .painel-box { background: #fff; border-radius: 18px; border: 1px solid var(--borda-suave); padding: 1.4rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+  .painel-box h2 { font-size: 1.25rem; font-family: var(--serif); margin: 0 0 0.4rem; color: #0c3b47; display: flex; align-items: center; gap: 0.5rem; }
+  .painel-box p.sub { color: var(--cinza-sub); font-size: 0.88rem; margin: 0 0 1.2rem; }
+
+  /* Linhas e Grids */
+  .linha-filtros { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; margin-bottom: 1.2rem; }
+  .linha-filtros input, .linha-filtros select { font: inherit; padding: 0.6rem 0.85rem; border-radius: 10px; border: 1px solid var(--borda-suave); font-size: 0.88rem; background: #fff; }
+  .linha-filtros input[type="text"] { flex: 1; min-width: 240px; }
+
+  /* Tabelas */
+  .tabela-wrap { border-radius: 14px; border: 1px solid var(--borda-suave); overflow-x: auto; background: #fff; }
+  table.tb-farma { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: left; }
+  table.tb-farma th { background: #f8fafb; padding: 0.75rem 0.9rem; font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: var(--cinza-sub); letter-spacing: 0.05em; border-bottom: 1px solid var(--borda-suave); white-space: nowrap; }
+  table.tb-farma td { padding: 0.75rem 0.9rem; border-bottom: 1px solid var(--borda-suave); vertical-align: middle; }
+  table.tb-farma tr:hover td { background: #f8fcf9; }
+
+  /* Badges de Medicamentos e Validade */
+  .badge-tag { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.7rem; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: 6px; text-transform: uppercase; white-space: nowrap; }
+  .tag-termolabil { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+  .tag-mav { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+  .tag-portaria344 { background: #ffedd5; color: #9a3412; border: 1px solid #fed7aa; }
+  .tag-antimicrobiano { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+  .tag-livre { background: #f1f5f9; color: #475569; }
+
+  .val-regular { background: #ecfdf5; color: #047857; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 6px; }
+  .val-alerta90 { background: #fefce8; color: #854d0e; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 6px; }
+  .val-alerta30 { background: #fff7ed; color: #c2410c; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: 6px; }
+  .val-vencido { background: #fef2f2; color: #b91c1c; font-weight: 800; padding: 0.2rem 0.5rem; border-radius: 6px; }
+
+  .badge-fefo { background: #0c3b47; color: #fff; font-size: 0.68rem; font-weight: 800; padding: 0.15rem 0.4rem; border-radius: 4px; letter-spacing: 0.05em; }
+
+  /* Botões */
+  .btn-farma { background: #0c3b47; color: #fff; border: 0; padding: 0.65rem 1.2rem; border-radius: 10px; font: 700 0.88rem var(--sans); cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.15s; text-decoration: none; }
+  .btn-farma:hover { background: #082931; }
+  .btn-farma.verde { background: var(--verde-farma); color: #fff; }
+  .btn-farma.verde:hover { background: #059669; }
+  .btn-farma.outline { background: transparent; color: #0c3b47; border: 1px solid var(--borda-suave); }
+  .btn-farma.outline:hover { background: #f4f7f8; }
+  .btn-sm { padding: 0.35rem 0.7rem; font-size: 0.78rem; border-radius: 8px; }
+
+  /* Formulários */
+  .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+  .campo-form { display: flex; flex-direction: column; gap: 0.35rem; }
+  .campo-form label { font-size: 0.8rem; font-weight: 700; color: var(--texto-escuro); }
+  .campo-form input, .campo-form select, .campo-form textarea { font: inherit; padding: 0.65rem 0.85rem; border-radius: 10px; border: 1px solid var(--borda-suave); background: #fff; font-size: 0.88rem; }
+  .campo-form small { font-size: 0.72rem; color: var(--cinza-sub); }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+  .modal-overlay.aberto { display: flex; }
+  .modal-card { background: #fff; border-radius: 20px; max-width: 700px; width: 100%; max-height: 90vh; overflow-y: auto; padding: 1.8rem; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+  .modal-topo { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.2rem; border-bottom: 1px solid var(--borda-suave); padding-bottom: 0.8rem; }
+  .modal-topo h3 { margin: 0; font-family: var(--serif); font-size: 1.3rem; color: #0c3b47; }
+  .btn-fechar { background: none; border: 0; font-size: 1.4rem; cursor: pointer; color: var(--cinza-sub); }
+
+  /* Alertas Toast */
+  #toast-notif { position: fixed; bottom: 1.5rem; right: 1.5rem; background: #0c3b47; color: #fff; padding: 0.85rem 1.4rem; border-radius: 12px; font-weight: 700; font-size: 0.9rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; z-index: 2000; }
+  
+  /* Curva ABC */
+  .badge-classe-a { background: #dcfce7; color: #166534; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; }
+  .badge-classe-b { background: #fef9c3; color: #854d0e; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; }
+  .badge-classe-c { background: #f1f5f9; color: #475569; font-weight: 800; padding: 0.2rem 0.6rem; border-radius: 999px; }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="container">
+    <div class="topbar-marca">
+      <svg viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="#10b981"/>
+        <path d="M20 10v20M10 20h20" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="20" cy="20" r="14" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/>
+      </svg>
+      <div>
+        <h1>Farmácia Hospitalar & Almoxarifado</h1>
+        <span class="topbar-sub">Hospital e Maternidade Nova Olímpia · CNES 2392471</span>
+      </div>
+    </div>
+    
+    <div class="topbar-info">
+      <nav class="nav-modulos">
+        <a href="/" class="btn-nav-top">Portal</a>
+        <a href="/painel" class="btn-nav-top">Recepção</a>
+        <a href="/medico" class="btn-nav-top">Médico</a>
+        <a href="/farmacia" class="btn-nav-top ativo">Farmácia</a>
+        <a href="/admin" class="btn-nav-top">Admin</a>
+      </nav>
+      <div class="status-conexao">
+        <span class="bolinha-status" id="bolinha-sse"></span>
+        <span id="texto-sse">Tempo Real</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="container" style="max-width: 1280px; margin: 1.5rem auto; padding: 0 1rem;">
+
+  <!-- KPIs de Estoque -->
+  <div class="grid-kpis">
+    <div class="kpi-card kpi-sucesso">
+      <small>Estoque Físico</small>
+      <b id="kpi-total-itens">...</b>
+      <span class="kpi-badge">📦</span>
+      <span style="font-size:0.75rem; color:var(--cinza-sub);"><span id="kpi-total-meds">15</span> medicamentos</span>
+    </div>
+    <div class="kpi-card">
+      <small>Patrimônio em Estoque</small>
+      <b id="kpi-patrimonio">R$ ...</b>
+      <span class="kpi-badge">💰</span>
+      <span style="font-size:0.75rem; color:var(--cinza-sub);">Valor contábil médio</span>
+    </div>
+    <div class="kpi-card" id="card-ruptura">
+      <small>Ruptura / Abaixo Mín.</small>
+      <b id="kpi-criticos">0</b>
+      <span class="kpi-badge">⚠️</span>
+      <span style="font-size:0.75rem; color:var(--cinza-sub);">Itens a reabastecer</span>
+    </div>
+    <div class="kpi-card" id="card-validade">
+      <small>Alertas de Validade</small>
+      <b id="kpi-vencendo">0</b>
+      <span class="kpi-badge">⏳</span>
+      <span style="font-size:0.75rem; color:var(--cinza-sub);"><span id="kpi-vencidos-num">0</span> vencidos / <span id="kpi-venc30-num">0</span> em 30d</span>
+    </div>
+    <div class="kpi-card">
+      <small>Termolábeis (2°-8°C)</small>
+      <b id="kpi-termolabeis">3</b>
+      <span class="kpi-badge">❄️</span>
+      <span style="font-size:0.75rem; color:var(--cinza-sub);">Cadeia de frio regulada</span>
+    </div>
+    <div class="kpi-card">
+      <small>Portaria 344 & RDC 20</small>
+      <b id="kpi-controlados">5</b>
+      <span class="kpi-badge">🔒</span>
+      <span style="font-size:0.75rem; color:var(--cinza-sub);">Cofre e Psicotrópicos</span>
+    </div>
+  </div>
+
+  <!-- Abas de Navegação -->
+  <nav class="nav-abas">
+    <button class="btn-aba ativa" onclick="mudarAba('estoque')">
+      <span>📦 Posição de Estoque & Lotes (FEFO)</span>
+      <span class="badge-aba" id="badge-total-lotes">15</span>
+    </button>
+    <button class="btn-aba" onclick="mudarAba('dispensar')">
+      <span>💊 Dispensação Hospitalar</span>
+    </button>
+    <button class="btn-aba" onclick="mudarAba('nfe')">
+      <span>📥 Entrada de NF-e & XML</span>
+    </button>
+    <button class="btn-aba" onclick="mudarAba('anvisa')">
+      <span>🏛️ Base ANVISA & Tributário</span>
+    </button>
+    <button class="btn-aba" onclick="mudarAba('inventario')">
+      <span>📋 Inventário & Balanço</span>
+    </button>
+    <button class="btn-aba" onclick="mudarAba('relatorios')">
+      <span>📊 Curva ABC & Movimentações</span>
+    </button>
+  </nav>
+
+  <!-- ================= ABA 1: ESTOQUE & LOTES (FEFO) ================= -->
+  <section id="aba-estoque" class="painel-box">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <h2>Posição Geral de Estoque por Lotes (Critério FEFO)</h2>
+        <p class="sub">Controle rigoroso por lote, validade, localização física e conformidade sanitária hospitalar.</p>
+      </div>
+      <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <button class="btn-farma verde btn-sm" onclick="abrirModalDispensar()">+ Dispensar Medicamento</button>
+        <button class="btn-farma btn-sm" onclick="mudarAba('nfe')">+ Lançar NF-e de Compra</button>
+      </div>
+    </div>
+
+    <div class="linha-filtros">
+      <input type="text" id="filtro-estoque" placeholder="🔍 Buscar por medicamento, princípio ativo, lote ou local..." oninput="filtrarTabelaEstoque()">
+      <select id="filtro-validade-select" onchange="filtrarTabelaEstoque()">
+        <option value="todos">Todas as validades</option>
+        <option value="alerta_30d">Vencendo em até 30 dias</option>
+        <option value="alerta_90d">Vencendo em até 90 dias</option>
+        <option value="vencido">Já vencidos (Quarentena)</option>
+        <option value="regular">Validade regular (> 90 dias)</option>
+      </select>
+      <select id="filtro-especial-select" onchange="filtrarTabelaEstoque()">
+        <option value="todos">Todos os tipos</option>
+        <option value="termolabil">❄️ Termolábeis (2° a 8°C)</option>
+        <option value="mav">⚠️ Medicamentos Alta Vigilância (MAV)</option>
+        <option value="portaria344">🔒 Portaria 344/98 (Controlados)</option>
+      </select>
+    </div>
+
+    <div class="tabela-wrap">
+      <table class="tb-farma" id="tabela-estoque">
+        <thead>
+          <tr>
+            <th>Medicamento / Princípio Ativo</th>
+            <th>Lote & Validade (FEFO)</th>
+            <th>Dias Restantes</th>
+            <th>Localização Física</th>
+            <th>Classificação</th>
+            <th style="text-align:right;">Qtd. Saldo</th>
+            <th style="text-align:right;">Custo Unit.</th>
+            <th style="text-align:right;">Subtotal</th>
+            <th style="text-align:center;">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-tabela-estoque">
+          <tr><td colspan="9" style="text-align:center; padding:2rem;">Carregando posição de estoque...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= ABA 2: DISPENSAÇÃO HOSPITALAR ================= -->
+  <section id="aba-dispensar" class="painel-box" style="display:none;">
+    <h2>Dispensação Hospitalar com Rastreabilidade Total</h2>
+    <p class="sub">Dispensação para pacientes internados, leitos (Maternidade, Berçário, Observação) e centros cirúrgicos com dedução automática FEFO.</p>
+
+    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:1.5rem; align-items:start;">
+      <!-- Formulário de Dispensação -->
+      <form id="form-dispensacao" onsubmit="executarDispensacao(event)" style="background:#fcfdfd; padding:1.2rem; border-radius:14px; border:1px solid var(--borda-suave);">
+        <h3 style="margin-top:0; font-size:1.05rem; color:#0c3b47;">Nova Saída de Farmácia</h3>
+
+        <div class="campo-form" style="margin-bottom:0.8rem;">
+          <label>Medicamento a Dispensar *</label>
+          <select id="disp-medicamento" required onchange="carregarLotesDispensacao()">
+            <option value="">Selecione o medicamento...</option>
+          </select>
+          <small id="disp-saldo-hint" style="color:var(--verde-farma); font-weight:700;">Selecione para ver o saldo em estoque</small>
+        </div>
+
+        <div class="grid-form" style="margin-bottom:0.8rem;">
+          <div class="campo-form">
+            <label>Quantidade a Dispensar *</label>
+            <input type="number" id="disp-qtd" min="1" required placeholder="Ex: 2">
+          </div>
+          <div class="campo-form">
+            <label>Seleção de Lote</label>
+            <select id="disp-lote">
+              <option value="">Automático: Primeiro a Vencer (FEFO)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-form" style="margin-bottom:0.8rem;">
+          <div class="campo-form">
+            <label>Destino / Setor Hospitalar *</label>
+            <select id="disp-setor" required onchange="aoMudarSetorDispensacao()">
+              <option value="Maternidade">Maternidade</option>
+              <option value="Berçário">Berçário / Cuidados RN</option>
+              <option value="Centro Cirúrgico">Centro Cirúrgico / Obstétrico</option>
+              <option value="Pronto Atendimento">Pronto Atendimento (PA)</option>
+              <option value="Observação">Observação Clínica</option>
+              <option value="Clínica Geral">Clínica Geral</option>
+            </select>
+          </div>
+          <div class="campo-form">
+            <label>Leito Hospitalar (Opcional)</label>
+            <select id="disp-leito">
+              <option value="">Selecione o leito...</option>
+              <option value="101">Leito 101 (Maternidade Individual)</option>
+              <option value="102">Leito 102 (Maternidade - Mariana Alencar)</option>
+              <option value="103">Leito 103 (Suíte Parto Humanizado)</option>
+              <option value="Berço B-01">Berço B-01 (Enzo Gabriel)</option>
+              <option value="Incubadora 01">Incubadora 01 (Berçário)</option>
+              <option value="Leito OBS-1">Leito OBS-1 (Observação)</option>
+              <option value="Leito OBS-2">Leito OBS-2 (Observação)</option>
+              <option value="201-A">Leito 201-A (Clínica)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-form" style="margin-bottom:0.8rem;">
+          <div class="campo-form">
+            <label>Nome do Paciente</label>
+            <input type="text" id="disp-paciente" placeholder="Ex: Mariana Alencar Ribeiro">
+          </div>
+          <div class="campo-form">
+            <label>Código da Receita / Prescrição</label>
+            <input type="text" id="disp-prescricao" placeholder="Ex: HMNO-REC-2026-9182">
+          </div>
+        </div>
+
+        <div class="campo-form" style="margin-bottom:1rem;">
+          <label>Motivo Clínico / Justificativa</label>
+          <input type="text" id="disp-motivo" placeholder="Ex: Indução de trabalho de parto humanizado">
+        </div>
+
+        <div class="campo-form" style="margin-bottom:1.2rem;">
+          <label>Farmacêutico / Responsável pela Baixa</label>
+          <input type="text" id="disp-responsavel" value="Farm. Dra. Camila Valente - CRF/SP 48.912" required>
+        </div>
+
+        <button type="submit" class="btn-farma verde" style="width:100%; justify-content:center;">Confirmar e Baixar Estoque (FEFO)</button>
+      </form>
+
+      <!-- Últimas Dispensações -->
+      <div>
+        <h3 style="margin-top:0; font-size:1.05rem; color:#0c3b47;">Últimas Dispensações Realizadas</h3>
+        <div class="tabela-wrap">
+          <table class="tb-farma">
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Medicamento</th>
+                <th>Lote</th>
+                <th>Qtd</th>
+                <th>Destino / Paciente</th>
+              </tr>
+            </thead>
+            <tbody id="corpo-ultimas-dispensacoes">
+              <tr><td colspan="5" style="text-align:center; padding:1.5rem;">Carregando histórico recente...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ABA 3: ENTRADA DE NOTAS FISCAIS (NF-E) ================= -->
+  <section id="aba-nfe" class="painel-box" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <h2>Entrada de Mercadorias e Notas Fiscais Eletrônicas (NF-e)</h2>
+        <p class="sub">Alimentação oficial do estoque com chave de acesso de 44 dígitos, CFOP, dados fiscais e criação de lotes.</p>
+      </div>
+      <button class="btn-farma btn-sm outline" onclick="document.getElementById('box-xml').scrollIntoView({behavior:'smooth'})">📋 Colar XML de NF-e</button>
+    </div>
+
+    <!-- Formulário de NF-e -->
+    <form id="form-nfe" onsubmit="salvarNfe(event)" style="background:#fcfdfd; padding:1.4rem; border-radius:16px; border:1px solid var(--borda-suave); margin-bottom:1.5rem;">
+      <h3 style="margin-top:0; font-size:1.1rem; color:#0c3b47;">1. Dados da Nota Fiscal do Fornecedor</h3>
+
+      <div class="campo-form" style="margin-bottom:1rem;">
+        <label>Chave de Acesso da NF-e (44 dígitos numéricos) *</label>
+        <input type="text" id="nfe-chave" maxlength="44" required placeholder="Ex: 35261212345678000190550010000458921098765432" style="font-family:monospace; letter-spacing:0.05em; font-size:1rem;" oninput="validarChaveNfeInput()">
+        <small id="chave-status-hint">Padrão Receita Federal / SEFAZ (44 dígitos)</small>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:1rem;">
+        <div class="campo-form">
+          <label>Número da Nota *</label>
+          <input type="text" id="nfe-numero" required placeholder="Ex: 45892">
+        </div>
+        <div class="campo-form">
+          <label>Série</label>
+          <input type="text" id="nfe-serie" value="1">
+        </div>
+        <div class="campo-form">
+          <label>Data de Emissão *</label>
+          <input type="date" id="nfe-data" required>
+        </div>
+        <div class="campo-form">
+          <label>CFOP de Entrada</label>
+          <input type="text" id="nfe-cfop" value="1.102" title="1.102 - Compra para consumo hospitalar">
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:1rem;">
+        <div class="campo-form" style="grid-column: span 2;">
+          <label>Razão Social do Fornecedor *</label>
+          <input type="text" id="nfe-forn-nome" required placeholder="Ex: MedSul Distribuidora Hospitalar e Farmacêutica Ltda">
+        </div>
+        <div class="campo-form">
+          <label>CNPJ do Fornecedor *</label>
+          <input type="text" id="nfe-forn-cnpj" required placeholder="12.345.678/0001-90">
+        </div>
+        <div class="campo-form">
+          <label>Valor Total da Nota (R$) *</label>
+          <input type="number" step="0.01" id="nfe-valor-total" required placeholder="Ex: 14850.00">
+        </div>
+      </div>
+
+      <div style="background:#f1f5f9; padding:0.9rem; border-radius:10px; margin-bottom:1rem; font-size:0.82rem; color:#334155;">
+        <b>Enquadramento Tributário Aplicável:</b> PIS/COFINS Monofásico Alíquota Zero (Lei 10.147/2000 - CST 04) · Isenção de ICMS Hospitalar/SUS (Convênio ICMS 87/02 - CST 40) · Reforma Tributária CBS/IBS LC 214/2025.
+      </div>
+
+      <!-- Itens e Lotes da NF-e -->
+      <h3 style="font-size:1.1rem; color:#0c3b47; margin:1.5rem 0 0.5rem;">2. Lotes e Medicamentos Recebidos</h3>
+      <p class="sub">Cada item criará um lote ativo com data de fabricação, validade e rastreabilidade total.</p>
+
+      <div id="container-itens-nfe" style="display:flex; flex-direction:column; gap:0.8rem; margin-bottom:1rem;">
+        <!-- Itens inseridos dinamicamente -->
+      </div>
+
+      <button type="button" class="btn-farma outline btn-sm" onclick="adicionarLinhaItemNfe()" style="margin-bottom:1.2rem;">+ Adicionar Medicamento à Nota</button>
+
+      <!-- Importação Direta via XML -->
+      <div id="box-xml" style="border-top:1px dashed var(--borda-suave); padding-top:1rem; margin-top:1rem;">
+        <label style="font-size:0.82rem; font-weight:700; color:#0c3b47; display:block; margin-bottom:0.3rem;">Ou Cole o Conteúdo do XML da NF-e para Autopreenchimento:</label>
+        <textarea id="xml-conteudo" rows="3" placeholder="Cole aqui as tags &lt;nfeProc&gt; ou &lt;infNFe&gt; da SEFAZ para preenchimento automático de chave, emitente e valores..." style="width:100%; font-family:monospace; font-size:0.75rem; padding:0.5rem; border:1px solid var(--borda-suave); border-radius:8px;"></textarea>
+        <button type="button" class="btn-farma btn-sm" onclick="processarXmlColado()" style="margin-top:0.4rem;">Processar XML Colado</button>
+      </div>
+
+      <div style="margin-top:1.5rem; display:flex; justify-content:flex-end; gap:0.8rem;">
+        <button type="submit" class="btn-farma verde" style="padding:0.8rem 1.6rem; font-size:0.95rem;">Salvar NF-e e Alimentar Estoque</button>
+      </div>
+    </form>
+
+    <!-- Histórico de NF-es Lançadas -->
+    <h3 style="font-size:1.1rem; color:#0c3b47; margin-bottom:0.8rem;">Histórico de Notas Fiscais Registradas</h3>
+    <div class="tabela-wrap">
+      <table class="tb-farma">
+        <thead>
+          <tr>
+            <th>Data Entrada</th>
+            <th>NF-e Nº / Série</th>
+            <th>Chave de Acesso (44 dígitos)</th>
+            <th>Fornecedor</th>
+            <th>CNPJ</th>
+            <th style="text-align:right;">Valor Total</th>
+            <th>Responsável</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-tabela-nfes">
+          <tr><td colspan="8" style="text-align:center; padding:1.5rem;">Carregando notas fiscais...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= ABA 4: BASE ANVISA & TRIBUTÁRIO ================= -->
+  <section id="aba-anvisa" class="painel-box" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <h2>Base de Medicamentos Homologados ANVISA & Parâmetros Fiscais</h2>
+        <p class="sub">Cadastro completo com registro ANVISA (13 dígitos), EAN-13, NCM, CEST, Lista PIS/COFINS e Reforma Tributária (LC 214/2025).</p>
+      </div>
+      <button class="btn-farma verde btn-sm" onclick="abrirModalNovoMedicamento()">+ Cadastrar Medicamento</button>
+    </div>
+
+    <!-- Banner Tributário -->
+    <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; padding:1rem; margin-bottom:1.2rem; display:flex; gap:1rem; align-items:center;">
+      <div style="font-size:2rem;">🏛️</div>
+      <div style="font-size:0.85rem; color:#14532d;">
+        <b>Conformidade Tributária Integrada:</b> Todos os itens seguem a legislação tributária brasileira para consumo hospitalar: 
+        <strong>PIS/COFINS Monofásico (Lei 10.147/2000)</strong>, <strong>Isenção de ICMS (Convênio ICMS 87/02 do CONFAZ)</strong> e parametrização da 
+        <strong>Reforma Tributária (CBS/IBS - LC 214/2025)</strong>, em consonância com as diretrizes e repositórios oficiais da Receita Federal do Brasil.
+      </div>
+    </div>
+
+    <div class="linha-filtros">
+      <input type="text" id="filtro-anvisa" placeholder="🔍 Buscar por nome comercial, princípio ativo, registro ANVISA ou EAN..." oninput="filtrarTabelaAnvisa()">
+      <select id="filtro-anvisa-controle" onchange="filtrarTabelaAnvisa()">
+        <option value="">Todas as classificações de controle</option>
+        <option value="Livre">Livre Dispensação</option>
+        <option value="A1 - Entorpecentes">A1 - Entorpecentes (Portaria 344/98)</option>
+        <option value="B1 - Psicotrópicos">B1 - Psicotrópicos (Portaria 344/98)</option>
+        <option value="C1 - Outras Substâncias Sujeitas a Controle Especial">C1 - Controle Especial</option>
+        <option value="Antimicrobiano">Antimicrobianos (RDC 20/2011)</option>
+      </select>
+    </div>
+
+    <div class="tabela-wrap">
+      <table class="tb-farma" id="tabela-anvisa">
+        <thead>
+          <tr>
+            <th>Registro ANVISA</th>
+            <th>EAN-13</th>
+            <th>Princípio Ativo & Apresentação</th>
+            <th>Nome Comercial / Lab</th>
+            <th>Classificação / MAV</th>
+            <th>NCM / CEST</th>
+            <th>PIS/COFINS (Lei 10.147)</th>
+            <th>ICMS (Conv. 87/02)</th>
+            <th>Reforma CBS/IBS</th>
+            <th style="text-align:right;">Estoque Atual</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-tabela-anvisa">
+          <tr><td colspan="10" style="text-align:center; padding:1.5rem;">Carregando base ANVISA...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= ABA 5: INVENTÁRIO & BALANÇO ================= -->
+  <section id="aba-inventario" class="painel-box" style="display:none;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:1rem; margin-bottom:1rem;">
+      <div>
+        <h2>Inventário Físico Periódico & Balanço de Almoxarifado</h2>
+        <p class="sub">Contagem física, confronto lógico vs. físico, apuração de sobras/faltas e ajuste patrimonial justificado.</p>
+      </div>
+      <button class="btn-farma verde btn-sm" onclick="salvarInventarioFisico()">Salvar Balanço & Ajustar Estoque</button>
+    </div>
+
+    <div class="grid-form" style="margin-bottom:1.2rem; background:#f8fafb; padding:1rem; border-radius:12px; border:1px solid var(--borda-suave);">
+      <div class="campo-form">
+        <label>Responsável pelo Inventário *</label>
+        <input type="text" id="inv-responsavel" value="Farm. Dra. Camila Valente / Comissão de Inventário" required>
+      </div>
+      <div class="campo-form">
+        <label>Tipo de Inventário</label>
+        <select id="inv-tipo">
+          <option value="Geral">Inventário Geral do Hospital</option>
+          <option value="Maternidade">Inventário da Maternidade e Berçário</option>
+          <option value="Termolábeis">Inventário de Termolábeis (Geladeira)</option>
+          <option value="Controlados">Inventário de Psicotrópicos (Portaria 344/98)</option>
+        </select>
+      </div>
+      <div class="campo-form" style="grid-column: span 2;">
+        <label>Observações do Balanço</label>
+        <input type="text" id="inv-obs" placeholder="Ex: Contagem de encerramento do exercício de 2026. Todos os lacres verificados.">
+      </div>
+    </div>
+
+    <div class="tabela-wrap">
+      <table class="tb-farma">
+        <thead>
+          <tr>
+            <th>Medicamento</th>
+            <th>Lote</th>
+            <th>Validade</th>
+            <th>Localização</th>
+            <th style="text-align:right;">Qtd. Sistema</th>
+            <th style="width:130px; text-align:right;">Contagem Física</th>
+            <th style="text-align:center;">Divergência</th>
+            <th>Justificativa / Motivo</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-tabela-inventario">
+          <tr><td colspan="8" style="text-align:center; padding:1.5rem;">Carregando itens para contagem...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Histórico de Inventários Anteriores -->
+    <h3 style="font-size:1.1rem; color:#0c3b47; margin:1.8rem 0 0.8rem;">Histórico de Balanços Concluídos</h3>
+    <div class="tabela-wrap">
+      <table class="tb-farma">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Data</th>
+            <th>Responsável</th>
+            <th>Tipo</th>
+            <th>Itens Contados</th>
+            <th>Divergências</th>
+            <th>Status</th>
+            <th>Observações</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-historico-inventarios">
+          <tr><td colspan="8" style="text-align:center; padding:1rem;">Nenhum inventário registrado ainda.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ================= ABA 6: CURVA ABC & MOVIMENTAÇÕES ================= -->
+  <section id="aba-relatorios" class="painel-box" style="display:none;">
+    <h2>Curva ABC de Estoque & Trilha de Auditoria</h2>
+    <p class="sub">Análise gerencial por valor financeiro e registro cronológico de todas as operações de entrada e saída.</p>
+
+    <!-- Curva ABC -->
+    <h3 style="font-size:1.05rem; color:#0c3b47; margin-bottom:0.6rem;">Classificação Curva ABC (Valor em Estoque)</h3>
+    <div class="tabela-wrap" style="margin-bottom:1.8rem;">
+      <table class="tb-farma">
+        <thead>
+          <tr>
+            <th>Classe ABC</th>
+            <th>Medicamento</th>
+            <th style="text-align:right;">Saldo Físico</th>
+            <th style="text-align:right;">Valor Total em Estoque</th>
+            <th style="text-align:right;">% do Patrimônio</th>
+            <th>Nível de Atenção Gerencial</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-curva-abc">
+          <tr><td colspan="6" style="text-align:center; padding:1rem;">Carregando Curva ABC...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Trilha de Auditoria -->
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:0.8rem;">
+      <h3 style="font-size:1.05rem; color:#0c3b47; margin:0;">Trilha de Auditoria de Movimentações</h3>
+      <div style="display:flex; gap:0.5rem;">
+        <select id="filtro-tipo-mov" onchange="carregarMovimentacoes()" style="padding:0.4rem 0.7rem; border-radius:8px; border:1px solid var(--borda-suave); font-size:0.8rem;">
+          <option value="">Todas as movimentações</option>
+          <option value="ENTRADA_NFE">Entradas por NF-e</option>
+          <option value="DISPENSACAO_LEITO">Dispensações para Leito</option>
+          <option value="DISPENSACAO_PACIENTE">Dispensações para Paciente</option>
+          <option value="AJUSTE_INVENTARIO">Ajustes de Inventário</option>
+        </select>
+        <button class="btn-farma btn-sm outline" onclick="exportarRelatorioMovCsv()">📥 Exportar CSV</button>
+      </div>
+    </div>
+    <div class="tabela-wrap">
+      <table class="tb-farma">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Tipo</th>
+            <th>Medicamento</th>
+            <th>Lote</th>
+            <th style="text-align:right;">Qtd</th>
+            <th style="text-align:right;">Saldo Anterior</th>
+            <th style="text-align:right;">Saldo Final</th>
+            <th>Destino / Paciente</th>
+            <th>Responsável</th>
+            <th>Motivo</th>
+          </tr>
+        </thead>
+        <tbody id="corpo-movimentacoes">
+          <tr><td colspan="10" style="text-align:center; padding:1.5rem;">Carregando histórico de movimentações...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal: Dispensação Rápida de Lote -->
+<div id="modal-dispensar-rapido" class="modal-overlay">
+  <div class="modal-card">
+    <div class="modal-topo">
+      <h3 id="modal-disp-titulo">Dispensar Medicamento</h3>
+      <button class="btn-fechar" onclick="fecharModalDispensar()">&times;</button>
+    </div>
+    <form id="form-disp-rapido" onsubmit="executarDispensacaoRapida(event)">
+      <input type="hidden" id="rapido-med-id">
+      <input type="hidden" id="rapido-lote-id">
+      
+      <div style="background:#f8fafb; padding:0.9rem; border-radius:10px; margin-bottom:1rem; font-size:0.88rem;">
+        <div><strong>Medicamento:</strong> <span id="rapido-med-nome">...</span></div>
+        <div><strong>Lote:</strong> <span id="rapido-lote-codigo">...</span> · <strong>Validade:</strong> <span id="rapido-lote-val">...</span></div>
+        <div><strong>Saldo Disponível:</strong> <span id="rapido-saldo-disponivel" style="color:var(--verde-farma); font-weight:800;">...</span></div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>Quantidade a Baixar *</label>
+          <input type="number" id="rapido-qtd" min="1" required>
+        </div>
+        <div class="campo-form">
+          <label>Destino / Leito *</label>
+          <select id="rapido-destino" required>
+            <option value="Maternidade">Maternidade (Geral)</option>
+            <option value="Leito 101">Leito 101 - Maternidade</option>
+            <option value="Leito 102">Leito 102 - Mariana Alencar</option>
+            <option value="Leito 103">Leito 103 - Suíte Parto</option>
+            <option value="Berço B-01">Berço B-01 - Enzo Gabriel</option>
+            <option value="Incubadora 01">Incubadora 01 - Berçário</option>
+            <option value="Centro Cirúrgico">Centro Cirúrgico / Parto</option>
+            <option value="Pronto Atendimento">Pronto Atendimento</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>Nome do Paciente</label>
+          <input type="text" id="rapido-paciente" placeholder="Ex: Mariana Alencar Ribeiro">
+        </div>
+        <div class="campo-form">
+          <label>Prescrição Médica</label>
+          <input type="text" id="rapido-prescricao" placeholder="Ex: REC-MAT-2026-089">
+        </div>
+      </div>
+
+      <div class="campo-form" style="margin-bottom:1.2rem;">
+        <label>Motivo da Dispensação</label>
+        <input type="text" id="rapido-motivo" value="Administração hospitalar imediata">
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" class="btn-farma outline btn-sm" onclick="fecharModalDispensar()">Cancelar</button>
+        <button type="submit" class="btn-farma verde btn-sm">Confirmar Dispensação</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Cadastro de Novo Medicamento ANVISA -->
+<div id="modal-novo-medicamento" class="modal-overlay">
+  <div class="modal-card" style="max-width:800px;">
+    <div class="modal-topo">
+      <h3>Cadastrar Medicamento Homologado ANVISA</h3>
+      <button class="btn-fechar" onclick="fecharModalNovoMedicamento()">&times;</button>
+    </div>
+    <form id="form-novo-med" onsubmit="salvarNovoMedicamento(event)">
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>Registro ANVISA (13 dígitos) *</label>
+          <input type="text" id="novo-registro" maxlength="13" required placeholder="Ex: 1004300760012">
+        </div>
+        <div class="campo-form">
+          <label>Código de Barras EAN-13</label>
+          <input type="text" id="novo-ean" maxlength="13" placeholder="Ex: 7896004702113">
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>Princípio Ativo *</label>
+          <input type="text" id="novo-principio" required placeholder="Ex: Ocitocina Sintética">
+        </div>
+        <div class="campo-form">
+          <label>Nome Comercial *</label>
+          <input type="text" id="novo-nome" required placeholder="Ex: Ocitocina Eurofarma 5 UI/mL">
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>Apresentação *</label>
+          <input type="text" id="novo-apresentacao" required placeholder="Ex: Solução Injetável ampola 1mL (Cx c/ 50)">
+        </div>
+        <div class="campo-form">
+          <label>Laboratório Fabricante *</label>
+          <input type="text" id="novo-laboratorio" required placeholder="Ex: Eurofarma Laboratórios S.A.">
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>Classificação Portaria 344/98 *</label>
+          <select id="novo-controle">
+            <option value="Livre">Livre Dispensação</option>
+            <option value="A1 - Entorpecentes">A1 - Entorpecentes</option>
+            <option value="B1 - Psicotrópicos">B1 - Psicotrópicos</option>
+            <option value="C1 - Outras Substâncias Sujeitas a Controle Especial">C1 - Controle Especial</option>
+            <option value="Antimicrobiano">Antimicrobiano (RDC 20/2011)</option>
+          </select>
+        </div>
+        <div class="campo-form">
+          <label>Via de Administração</label>
+          <input type="text" id="novo-via" value="IV / IM">
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>NCM (TIPI Cap. 30) *</label>
+          <input type="text" id="novo-ncm" value="3004.90.99" required>
+        </div>
+        <div class="campo-form">
+          <label>CEST</label>
+          <input type="text" id="novo-cest" value="13.001.00">
+        </div>
+        <div class="campo-form">
+          <label>Lista PIS/COFINS (Lei 10.147)</label>
+          <select id="novo-lista-trib">
+            <option value="Positiva">Positiva (CST 04 - Alíquota Zero)</option>
+            <option value="Negativa">Negativa (CST 04 - Alíquota Zero)</option>
+            <option value="Neutra">Neutra</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:0.8rem;">
+        <div class="campo-form">
+          <label>Termolábil (2° a 8°C)?</label>
+          <select id="novo-termolabil">
+            <option value="0">Não (Temperatura ambiente)</option>
+            <option value="1">Sim (Refrigeração contínua)</option>
+          </select>
+        </div>
+        <div class="campo-form">
+          <label>Medicamento Alta Vigilância (MAV)?</label>
+          <select id="novo-mav">
+            <option value="0">Não</option>
+            <option value="1">Sim (Alta Vigilância)</option>
+          </select>
+        </div>
+        <div class="campo-form">
+          <label>Reforma Tributária (CBS/IBS LC 214)</label>
+          <select id="novo-reforma">
+            <option value="Aliquota Zero">Alíquota Zero (Essencial/Hospital)</option>
+            <option value="Reducao 60%">Redução de 60%</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-form" style="margin-bottom:1.2rem;">
+        <div class="campo-form">
+          <label>Estoque Mínimo</label>
+          <input type="number" id="novo-est-min" value="20">
+        </div>
+        <div class="campo-form">
+          <label>Ponto de Pedido</label>
+          <input type="number" id="novo-est-ponto" value="40">
+        </div>
+        <div class="campo-form">
+          <label>Preço Custo Médio (R$)</label>
+          <input type="number" step="0.01" id="novo-preco-custo" value="5.00">
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+        <button type="button" class="btn-farma outline btn-sm" onclick="fecharModalNovoMedicamento()">Cancelar</button>
+        <button type="submit" class="btn-farma verde btn-sm">Salvar no Catálogo ANVISA</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast-notif"></div>
+
+<script>
+  let listaMedicamentos = [];
+  let listaEstoque = [];
+  let listaNfes = [];
+  let listaInventarios = [];
+
+  // Inicialização
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("nfe-data").value = new Date().toISOString().slice(0, 10);
+    carregarDashboard();
+    carregarEstoque();
+    carregarMedicamentos();
+    carregarNfes();
+    carregarMovimentacoes();
+    conectarEventosSse();
+  });
+
+  // Conexão SSE em Tempo Real
+  function conectarEventosSse() {
+    try {
+      const ev = new EventSource("/api/eventos");
+      ev.addEventListener("conectado", () => {
+        document.getElementById("bolinha-sse").classList.remove("offline");
+        document.getElementById("texto-sse").innerText = "Tempo Real";
+      });
+      ev.addEventListener("farmacia_estoque_atualizado", () => {
+        carregarDashboard();
+        carregarEstoque();
+        mostrarToast("📦 Estoque hospitalar atualizado via SSE!");
+      });
+      ev.addEventListener("farmacia_dispensacao_realizada", (e) => {
+        carregarDashboard();
+        carregarEstoque();
+        carregarMovimentacoes();
+        mostrarToast("💊 Dispensação registrada em tempo real!");
+      });
+      ev.onerror = () => {
+        document.getElementById("bolinha-sse").classList.add("offline");
+        document.getElementById("texto-sse").innerText = "Reconectando...";
+      };
+    } catch (_) {}
+  }
+
+  // Troca de Abas
+  function mudarAba(aba) {
+    document.querySelectorAll(".btn-aba").forEach(b => b.classList.remove("ativa"));
+    document.querySelectorAll("section[id^='aba-']").forEach(s => s.style.display = "none");
+
+    const btn = Array.from(document.querySelectorAll(".btn-aba")).find(b => b.getAttribute("onclick")?.includes(aba));
+    if (btn) btn.classList.add("ativa");
+
+    const sec = document.getElementById("aba-" + aba);
+    if (sec) sec.style.display = "block";
+
+    if (aba === "inventario") carregarTabelaInventario();
+    if (aba === "anvisa") carregarMedicamentos();
+    if (aba === "relatorios") { carregarDashboard(); carregarMovimentacoes(); }
+  }
+
+  // 1. Carregar Dashboard
+  async function carregarDashboard() {
+    try {
+      const res = await fetch("/api/farmacia/dashboard");
+      const d = await res.json();
+      const t = d.totais;
+
+      document.getElementById("kpi-total-itens").innerText = t.totalItensFisicos.toLocaleString("pt-BR");
+      document.getElementById("kpi-total-meds").innerText = t.totalMedicamentosCadastrados;
+      document.getElementById("kpi-patrimonio").innerText = "R$ " + t.valorTotalPatrimonio.toLocaleString("pt-BR", { minimumFractionDigits: 2 });
+      document.getElementById("kpi-criticos").innerText = t.itensCriticosAbaixoMinimo;
+      document.getElementById("kpi-vencendo").innerText = t.lotesVencidos + t.lotesVencendo30d;
+      document.getElementById("kpi-vencidos-num").innerText = t.lotesVencidos;
+      document.getElementById("kpi-venc30-num").innerText = t.lotesVencendo30d;
+      document.getElementById("kpi-termolabeis").innerText = t.totalTermolabeis;
+      document.getElementById("kpi-controlados").innerText = t.totalPortaria344;
+      document.getElementById("badge-total-lotes").innerText = t.totalLotesAtivos;
+
+      // Alertas Visuais
+      const cardRup = document.getElementById("card-ruptura");
+      if (t.itensCriticosAbaixoMinimo > 0) cardRup.className = "kpi-card kpi-critico";
+      else cardRup.className = "kpi-card";
+
+      const cardVal = document.getElementById("card-validade");
+      if (t.lotesVencidos > 0) cardVal.className = "kpi-card kpi-critico";
+      else if (t.lotesVencendo30d > 0) cardVal.className = "kpi-card kpi-alerta";
+      else cardVal.className = "kpi-card";
+
+      // Renderizar Curva ABC
+      renderizarCurvaAbc(d.curvaAbc || []);
+    } catch (e) {
+      console.warn("Erro ao carregar dashboard:", e);
+    }
+  }
+
+  // 2. Carregar Estoque e Lotes (FEFO)
+  async function carregarEstoque() {
+    try {
+      const res = await fetch("/api/farmacia/estoque");
+      listaEstoque = await res.json();
+      renderizarTabelaEstoque(listaEstoque);
+    } catch (e) {
+      console.warn("Erro ao carregar estoque:", e);
+    }
+  }
+
+  function renderizarTabelaEstoque(lotes) {
+    const tbody = document.getElementById("corpo-tabela-estoque");
+    if (!lotes || lotes.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:2rem; color:var(--cinza-sub);">Nenhum lote com estoque encontrado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = lotes.map(l => {
+      let badgeVal = `<span class="val-regular">${formatarData(l.data_validade)}</span>`;
+      if (l.situacao_validade === "vencido") badgeVal = `<span class="val-vencido">⚠️ Vencido (${formatarData(l.data_validade)})</span>`;
+      else if (l.situacao_validade === "alerta_30d") badgeVal = `<span class="val-alerta30">⏰ Vence em ${l.dias_para_vencer}d (${formatarData(l.data_validade)})</span>`;
+      else if (l.situacao_validade === "alerta_90d") badgeVal = `<span class="val-alerta90">⏳ Vence em ${l.dias_para_vencer}d</span>`;
+
+      let tags = "";
+      if (l.termolabil) tags += `<span class="badge-tag tag-termolabil" title="Armazenamento obrigatório em geladeira 2°C a 8°C">❄️ 2°-8°C</span> `;
+      if (l.mav) tags += `<span class="badge-tag tag-mav" title="Medicamento de Alta Vigilância">⚠️ MAV</span> `;
+      if (l.classificacao_controle !== "Livre") {
+        tags += `<span class="badge-tag tag-portaria344" title="${l.classificacao_controle}">🔒 ${l.classificacao_controle.slice(0, 14)}</span> `;
+      }
+
+      return `
+        <tr>
+          <td>
+            <strong>${escapeHtml(l.nome_comercial)}</strong>
+            <div style="font-size:0.75rem; color:var(--cinza-sub);">${escapeHtml(l.principio_ativo)} · ${escapeHtml(l.apresentacao)}</div>
+            <div style="font-size:0.7rem; color:#0c3b47;">Lab: ${escapeHtml(l.laboratorio)}</div>
+          </td>
+          <td>
+            <span class="badge-fefo">FEFO</span> <strong style="font-family:monospace;">${escapeHtml(l.lote)}</strong>
+            <div style="margin-top:0.2rem;">${badgeVal}</div>
+          </td>
+          <td style="font-weight:700; color:${l.dias_para_vencer <= 30 ? '#ef4444' : '#0c3b47'};">
+            ${l.dias_para_vencer > 0 ? l.dias_para_vencer + ' dias' : '<span style="color:#ef4444;">VENCIDO</span>'}
+          </td>
+          <td><span style="font-size:0.8rem; background:#f1f5f9; padding:0.2rem 0.5rem; border-radius:6px;">📍 ${escapeHtml(l.localizacao || 'Farmácia Central')}</span></td>
+          <td>${tags || '<span class="badge-tag tag-livre">Livre</span>'}</td>
+          <td style="text-align:right; font-size:1.05rem; font-weight:800; color:#0c3b47;">${l.quantidade_atual}</td>
+          <td style="text-align:right;">R$ ${parseFloat(l.valor_unitario_custo || 0).toFixed(2)}</td>
+          <td style="text-align:right; font-weight:700;">R$ ${l.valor_total_lote}</td>
+          <td style="text-align:center;">
+            <button class="btn-farma verde btn-sm" onclick="abrirModalDispensarLote('${l.medicamento_id}', '${l.id}', '${escapeJs(l.nome_comercial)}', '${escapeJs(l.lote)}', '${l.data_validade}', ${l.quantidade_atual})">Dispensar</button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function filtrarTabelaEstoque() {
+    const q = document.getElementById("filtro-estoque").value.toLowerCase();
+    const stVal = document.getElementById("filtro-validade-select").value;
+    const stEsp = document.getElementById("filtro-especial-select").value;
+
+    const filtrados = listaEstoque.filter(l => {
+      const matchTexto = (l.nome_comercial || "").toLowerCase().includes(q) ||
+                         (l.principio_ativo || "").toLowerCase().includes(q) ||
+                         (l.lote || "").toLowerCase().includes(q) ||
+                         (l.localizacao || "").toLowerCase().includes(q);
+
+      let matchVal = true;
+      if (stVal !== "todos") matchVal = l.situacao_validade === stVal;
+
+      let matchEsp = true;
+      if (stEsp === "termolabil") matchEsp = l.termolabil;
+      else if (stEsp === "mav") matchEsp = l.mav;
+      else if (stEsp === "portaria344") matchEsp = l.classificacao_controle !== "Livre";
+
+      return matchTexto && matchVal && matchEsp;
+    });
+
+    renderizarTabelaEstoque(filtrados);
+  }
+
+  // 3. Base ANVISA & Catálogo
+  async function carregarMedicamentos() {
+    try {
+      const res = await fetch("/api/farmacia/medicamentos");
+      listaMedicamentos = await res.json();
+      renderizarTabelaAnvisa(listaMedicamentos);
+      popularSelectMedicamentosDispensacao();
+    } catch (e) {
+      console.warn("Erro ao carregar medicamentos:", e);
+    }
+  }
+
+  function renderizarTabelaAnvisa(meds) {
+    const tbody = document.getElementById("corpo-tabela-anvisa");
+    if (!meds || meds.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:1.5rem;">Nenhum medicamento encontrado.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = meds.map(m => {
+      let stEstoque = `<span style="color:#047857; font-weight:800;">${m.saldo_estoque} un</span>`;
+      if (m.saldo_estoque <= m.estoque_minimo) {
+        stEstoque = `<span style="color:#ef4444; font-weight:800;" title="Abaixo do estoque mínimo (${m.estoque_minimo})">⚠️ ${m.saldo_estoque} un</span>`;
+      }
+
+      return `
+        <tr>
+          <td><strong style="font-family:monospace; color:#0c3b47;">${m.registro_anvisa || 'Homologando'}</strong></td>
+          <td style="font-family:monospace; font-size:0.75rem;">${m.codigo_barras_ean || '-'}</td>
+          <td>
+            <strong>${escapeHtml(m.principio_ativo)}</strong>
+            <div style="font-size:0.75rem; color:var(--cinza-sub);">${escapeHtml(m.apresentacao)}</div>
+          </td>
+          <td>
+            <strong>${escapeHtml(m.nome_comercial)}</strong>
+            <div style="font-size:0.72rem; color:var(--cinza-sub);">${escapeHtml(m.laboratorio)}</div>
+          </td>
+          <td>
+            <span class="badge-tag ${m.classificacao_controle === 'Livre' ? 'tag-livre' : 'tag-portaria344'}">${m.classificacao_controle}</span>
+            ${m.mav ? '<span class="badge-tag tag-mav">MAV</span>' : ''}
+            ${m.termolabil ? '<span class="badge-tag tag-termolabil">❄️ 2-8°C</span>' : ''}
+          </td>
+          <td>
+            <strong style="font-family:monospace;">${m.ncm}</strong>
+            <div style="font-size:0.72rem; color:var(--cinza-sub);">CEST: ${m.cest}</div>
+          </td>
+          <td><span style="font-size:0.75rem; font-weight:700; color:#047857;">${m.lista_tributaria}</span> (CST ${m.cst_pis_cofins})</td>
+          <td><span style="font-size:0.75rem; font-weight:700; color:#0c3b47;">Isento</span> (Conv. 87/02)</td>
+          <td><span style="font-size:0.75rem; font-weight:700; color:#0369a1;">${m.reforma_tributaria_cbs_ibs}</span></td>
+          <td style="text-align:right; font-size:1rem;">${stEstoque}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function filtrarTabelaAnvisa() {
+    const q = document.getElementById("filtro-anvisa").value.toLowerCase();
+    const ctrl = document.getElementById("filtro-anvisa-controle").value;
+
+    const filtrados = listaMedicamentos.filter(m => {
+      const matchTexto = (m.nome_comercial || "").toLowerCase().includes(q) ||
+                         (m.principio_ativo || "").toLowerCase().includes(q) ||
+                         (m.registro_anvisa || "").includes(q) ||
+                         (m.codigo_barras_ean || "").includes(q);
+      const matchCtrl = !ctrl || m.classificacao_controle === ctrl;
+      return matchTexto && matchCtrl;
+    });
+
+    renderizarTabelaAnvisa(filtrados);
+  }
+
+  function popularSelectMedicamentosDispensacao() {
+    const sel = document.getElementById("disp-medicamento");
+    if (!sel) return;
+    sel.innerHTML = `<option value="">Selecione o medicamento...</option>` +
+      listaMedicamentos.map(m => `
+        <option value="${m.id}" data-saldo="${m.saldo_estoque}">
+          ${m.nome_comercial} (${m.principio_ativo}) — Saldo: ${m.saldo_estoque} un
+        </option>
+      `).join("");
+  }
+
+  // 4. Dispensação
+  async function carregarLotesDispensacao() {
+    const medId = document.getElementById("disp-medicamento").value;
+    const loteSel = document.getElementById("disp-lote");
+    const hint = document.getElementById("disp-saldo-hint");
+
+    if (!medId) {
+      loteSel.innerHTML = `<option value="">Automático: Primeiro a Vencer (FEFO)</option>`;
+      hint.innerText = "Selecione para ver o saldo em estoque";
+      return;
+    }
+
+    const med = listaMedicamentos.find(m => m.id === medId);
+    if (med) {
+      hint.innerText = `Saldo Total Disponível: ${med.saldo_estoque} unidades.`;
+      hint.style.color = med.saldo_estoque > 0 ? "var(--verde-farma)" : "#ef4444";
+    }
+
+    try {
+      const res = await fetch(`/api/farmacia/lotes/${medId}`);
+      const lotes = await res.json();
+      loteSel.innerHTML = `<option value="">Automático: Primeiro a Vencer (FEFO - Recomendado)</option>` +
+        lotes.map(l => `
+          <option value="${l.id}">
+            Lote: ${l.lote} · Vence: ${formatarData(l.data_validade)} · Saldo: ${l.quantidade_atual} un (${l.localizacao})
+          </option>
+        `).join("");
+    } catch (_) {}
+  }
+
+  async function executarDispensacao(ev) {
+    ev.preventDefault();
+    const medicamentoId = document.getElementById("disp-medicamento").value;
+    const quantidade = parseInt(document.getElementById("disp-qtd").value, 10);
+    const loteId = document.getElementById("disp-lote").value || null;
+    const setorDestino = document.getElementById("disp-setor").value;
+    const leitoId = document.getElementById("disp-leito").value || null;
+    const pacienteNome = document.getElementById("disp-paciente").value;
+    const prescricaoCodigo = document.getElementById("disp-prescricao").value;
+    const motivo = document.getElementById("disp-motivo").value;
+    const responsavel = document.getElementById("disp-responsavel").value;
+
+    try {
+      const res = await fetch("/api/farmacia/dispensar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        body: JSON.stringify({
+          medicamentoId, quantidade, loteId, setorDestino, leitoId,
+          pacienteNome, prescricaoCodigo, motivo, responsavel
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.erro || "Falha na dispensação.");
+
+      mostrarToast(`✅ Dispensado com sucesso: ${quantidade} un de ${data.medicamento}!`);
+      document.getElementById("form-dispensacao").reset();
+      carregarDashboard();
+      carregarEstoque();
+      carregarMedicamentos();
+      carregarMovimentacoes();
+    } catch (err) {
+      alert("Erro na dispensação: " + err.message);
+    }
+  }
+
+  // Modal Dispensação Rápida
+  function abrirModalDispensarLote(medId, loteId, medNome, loteCod, validade, saldo) {
+    document.getElementById("rapido-med-id").value = medId;
+    document.getElementById("rapido-lote-id").value = loteId;
+    document.getElementById("rapido-med-nome").innerText = medNome;
+    document.getElementById("rapido-lote-codigo").innerText = loteCod;
+    document.getElementById("rapido-lote-val").innerText = formatarData(validade);
+    document.getElementById("rapido-saldo-disponivel").innerText = saldo + " unidades";
+    document.getElementById("rapido-qtd").max = saldo;
+    document.getElementById("rapido-qtd").value = "1";
+    document.getElementById("modal-dispensar-rapido").classList.add("aberto");
+  }
+
+  function fecharModalDispensar() {
+    document.getElementById("modal-dispensar-rapido").classList.remove("aberto");
+  }
+
+  async function executarDispensacaoRapida(ev) {
+    ev.preventDefault();
+    const medicamentoId = document.getElementById("rapido-med-id").value;
+    const loteId = document.getElementById("rapido-lote-id").value;
+    const quantidade = parseInt(document.getElementById("rapido-qtd").value, 10);
+    const destino = document.getElementById("rapido-destino").value;
+    const pacienteNome = document.getElementById("rapido-paciente").value;
+    const prescricaoCodigo = document.getElementById("rapido-prescricao").value;
+    const motivo = document.getElementById("rapido-motivo").value;
+
+    try {
+      const res = await fetch("/api/farmacia/dispensar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        body: JSON.stringify({
+          medicamentoId, loteId, quantidade,
+          setorDestino: destino,
+          leitoId: destino.startsWith("Leito") ? destino.replace("Leito ", "") : null,
+          pacienteNome, prescricaoCodigo, motivo
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.erro || "Falha na dispensação.");
+
+      fecharModalDispensar();
+      mostrarToast(`✅ Dispensação rápida concluída com sucesso!`);
+      carregarDashboard();
+      carregarEstoque();
+      carregarMedicamentos();
+      carregarMovimentacoes();
+    } catch (err) {
+      alert("Erro: " + err.message);
+    }
+  }
+
+  // 5. NF-e
+  let contadorLinhasNfe = 0;
+  function adicionarLinhaItemNfe(dados = {}) {
+    contadorLinhasNfe++;
+    const container = document.getElementById("container-itens-nfe");
+    const div = document.createElement("div");
+    div.id = `item-nfe-${contadorLinhasNfe}`;
+    div.style.cssText = "background:#fff; border:1px solid var(--borda-suave); padding:1rem; border-radius:12px;";
+
+    const hoje = new Date();
+    const dataValPadrao = new Date(hoje.setFullYear(hoje.getFullYear() + 2)).toISOString().slice(0, 10);
+
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">
+        <strong style="color:#0c3b47; font-size:0.9rem;">Item #${contadorLinhasNfe} da NF-e</strong>
+        <button type="button" class="btn-fechar" style="font-size:1.1rem;" onclick="removerLinhaItemNfe(${contadorLinhasNfe})">&times;</button>
+      </div>
+      <div class="grid-form" style="margin-bottom:0.6rem;">
+        <div class="campo-form" style="grid-column: span 2;">
+          <label>Medicamento Correspondente *</label>
+          <select class="item-nfe-med" required>
+            <option value="">Selecione...</option>
+            ${listaMedicamentos.map(m => `<option value="${m.id}" ${dados.medId === m.id ? 'selected' : ''}>${m.nome_comercial} (${m.principio_ativo})</option>`).join("")}
+          </select>
+        </div>
+        <div class="campo-form">
+          <label>Número do Lote *</label>
+          <input type="text" class="item-nfe-lote" value="${dados.lote || ''}" required placeholder="Ex: LOT26-B90">
+        </div>
+      </div>
+      <div class="grid-form">
+        <div class="campo-form">
+          <label>Data Fabricação</label>
+          <input type="date" class="item-nfe-fab" value="${dados.fab || new Date().toISOString().slice(0, 10)}">
+        </div>
+        <div class="campo-form">
+          <label>Data Validade *</label>
+          <input type="date" class="item-nfe-val" value="${dados.val || dataValPadrao}" required>
+        </div>
+        <div class="campo-form">
+          <label>Quantidade Recebida *</label>
+          <input type="number" class="item-nfe-qtd" min="1" value="${dados.qtd || 100}" required>
+        </div>
+        <div class="campo-form">
+          <label>Valor Unit. Custo (R$)</label>
+          <input type="number" step="0.01" class="item-nfe-custo" value="${dados.custo || 5.00}" required>
+        </div>
+        <div class="campo-form">
+          <label>Local de Guarda</label>
+          <input type="text" class="item-nfe-loc" value="${dados.loc || 'Farmácia Central'}">
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  }
+
+  function removerLinhaItemNfe(idx) {
+    const el = document.getElementById(`item-nfe-${idx}`);
+    if (el) el.remove();
+  }
+
+  function validarChaveNfeInput() {
+    const inp = document.getElementById("nfe-chave");
+    const v = inp.value.replace(/\D/g, "");
+    inp.value = v;
+    const hint = document.getElementById("chave-status-hint");
+    if (v.length === 44) {
+      hint.innerText = "✓ Chave de 44 dígitos completa (Padrão SEFAZ)";
+      hint.style.color = "var(--verde-farma)";
+      // Autocompletar número da nota
+      document.getElementById("nfe-numero").value = parseInt(v.substring(25, 34), 10);
+    } else {
+      hint.innerText = `Chave de acesso: ${v.length}/44 dígitos numéricos`;
+      hint.style.color = "var(--cinza-sub)";
+    }
+  }
+
+  function processarXmlColado() {
+    const txt = document.getElementById("xml-conteudo").value;
+    if (!txt) return alert("Cole o XML da NF-e no campo acima.");
+
+    const chMatch = txt.match(/<chNFe>(\d{44})<\/chNFe>/) || txt.match(/Id="NFe(\d{44})"/);
+    if (chMatch) {
+      document.getElementById("nfe-chave").value = chMatch[1];
+      validarChaveNfeInput();
+    }
+    const nNFMatch = txt.match(/<nNF>(\d+)<\/nNF>/);
+    if (nNFMatch) document.getElementById("nfe-numero").value = nNFMatch[1];
+
+    const xNomeMatch = txt.match(/<emit>[\s\S]*?<xNome>([^<]+)<\/xNome>/);
+    if (xNomeMatch) document.getElementById("nfe-forn-nome").value = xNomeMatch[1];
+
+    const cnpjMatch = txt.match(/<emit>[\s\S]*?<CNPJ>(\d+)<\/CNPJ>/);
+    if (cnpjMatch) {
+      const c = cnpjMatch[1];
+      document.getElementById("nfe-forn-cnpj").value = c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/, "$1.$2.$3/$4-$5");
+    }
+
+    const vNFMatch = txt.match(/<vNF>([\d.]+)<\/vNF>/);
+    if (vNFMatch) document.getElementById("nfe-valor-total").value = vNFMatch[1];
+
+    mostrarToast("📋 Dados da NF-e extraídos do XML com sucesso!");
+  }
+
+  async function salvarNfe(ev) {
+    ev.preventDefault();
+    const chaveAcessoNfe = document.getElementById("nfe-chave").value.replace(/\D/g, "");
+    const numeroNota = document.getElementById("nfe-numero").value;
+    const serie = document.getElementById("nfe-serie").value;
+    const dataEmissao = document.getElementById("nfe-data").value;
+    const cfop = document.getElementById("nfe-cfop").value;
+    const fornecedorNome = document.getElementById("nfe-forn-nome").value;
+    const fornecedorCnpj = document.getElementById("nfe-forn-cnpj").value;
+    const valorTotalNota = parseFloat(document.getElementById("nfe-valor-total").value);
+
+    // Itens
+    const containersItens = document.querySelectorAll("#container-itens-nfe > div");
+    if (containersItens.length === 0) {
+      return alert("Adicione ao menos um medicamento/lote para dar entrada no estoque!");
+    }
+
+    const itens = [];
+    containersItens.forEach(c => {
+      itens.push({
+        medicamentoId: c.querySelector(".item-nfe-med").value,
+        lote: c.querySelector(".item-nfe-lote").value,
+        dataFabricacao: c.querySelector(".item-nfe-fab").value,
+        dataValidade: c.querySelector(".item-nfe-val").value,
+        quantidade: parseInt(c.querySelector(".item-nfe-qtd").value, 10),
+        valorUnitario: parseFloat(c.querySelector(".item-nfe-custo").value),
+        localizacao: c.querySelector(".item-nfe-loc").value
+      });
+    });
+
+    try {
+      const res = await fetch("/api/farmacia/nfe/entrada", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        body: JSON.stringify({
+          chaveAcessoNfe, numeroNota, serie, dataEmissao, cfop,
+          fornecedorNome, fornecedorCnpj, valorTotalProdutos: valorTotalNota, valorTotalNota,
+          itens
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.erro || "Falha ao salvar NF-e.");
+
+      mostrarToast("📥 NF-e lançada com sucesso e estoque abastecido!");
+      document.getElementById("form-nfe").reset();
+      document.getElementById("container-itens-nfe").innerHTML = "";
+      carregarDashboard();
+      carregarEstoque();
+      carregarMedicamentos();
+      carregarNfes();
+      mudarAba("estoque");
+    } catch (err) {
+      alert("Erro ao lançar NF-e: " + err.message);
+    }
+  }
+
+  async function carregarNfes() {
+    try {
+      const res = await fetch("/api/farmacia/nfe");
+      listaNfes = await res.json();
+      const tbody = document.getElementById("corpo-tabela-nfes");
+      if (!listaNfes || listaNfes.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem;">Nenhuma NF-e registrada.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = listaNfes.map(n => `
+        <tr>
+          <td>${formatarDataHora(n.data_entrada)}</td>
+          <td><strong>NF-e ${escapeHtml(n.numero_nota)}</strong> (Série ${n.serie})</td>
+          <td style="font-family:monospace; font-size:0.75rem;" title="${n.chave_acesso_nfe}">
+            ${n.chave_acesso_nfe.slice(0, 6)}...${n.chave_acesso_nfe.slice(-6)}
+          </td>
+          <td><strong>${escapeHtml(n.fornecedor_nome)}</strong></td>
+          <td style="font-family:monospace; font-size:0.78rem;">${n.fornecedor_cnpj}</td>
+          <td style="text-align:right; font-weight:800; color:#0c3b47;">R$ ${parseFloat(n.valor_total_nota).toFixed(2)}</td>
+          <td style="font-size:0.75rem;">${escapeHtml(n.responsavel_recebimento)}</td>
+          <td><span class="badge-tag tag-livre">Conferida</span></td>
+        </tr>
+      `).join("");
+    } catch (_) {}
+  }
+
+  // 6. Inventário Físico
+  function carregarTabelaInventario() {
+    const tbody = document.getElementById("corpo-tabela-inventario");
+    if (listaEstoque.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1.5rem;">Nenhum item em estoque para contagem.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = listaEstoque.map(l => `
+      <tr id="inv-row-${l.id}" data-lote-id="${l.id}" data-med-id="${l.medicamento_id}">
+        <td><strong>${escapeHtml(l.nome_comercial)}</strong></td>
+        <td style="font-family:monospace;">${escapeHtml(l.lote)}</td>
+        <td>${formatarData(l.data_validade)}</td>
+        <td><small>${escapeHtml(l.localizacao || 'Farmácia Central')}</small></td>
+        <td style="text-align:right; font-weight:700;" class="qtd-sis">${l.quantidade_atual}</td>
+        <td style="text-align:right;">
+          <input type="number" min="0" class="input-qtd-fisica" value="${l.quantidade_atual}" style="width:90px; text-align:right; padding:0.35rem; font-weight:800;" oninput="recalcularDivergencia('${l.id}')">
+        </td>
+        <td style="text-align:center;" id="div-badge-${l.id}">
+          <span style="color:#047857; font-weight:800;">✓ 0 (Conforme)</span>
+        </td>
+        <td>
+          <input type="text" class="input-justificativa" placeholder="Justificativa da diferença..." style="width:100%; font-size:0.8rem; padding:0.35rem;">
+        </td>
+      </tr>
+    `).join("");
+
+    carregarHistoricoInventarios();
+  }
+
+  function recalcularDivergencia(loteId) {
+    const row = document.getElementById(`inv-row-${loteId}`);
+    if (!row) return;
+    const qtdSis = parseInt(row.querySelector(".qtd-sis").innerText, 10);
+    const qtdFis = parseInt(row.querySelector(".input-qtd-fisica").value || 0, 10);
+    const diff = qtdFis - qtdSis;
+    const badge = document.getElementById(`div-badge-${loteId}`);
+
+    if (diff === 0) {
+      badge.innerHTML = `<span style="color:#047857; font-weight:800;">✓ 0 (Conforme)</span>`;
+    } else if (diff > 0) {
+      badge.innerHTML = `<span style="color:#2563eb; font-weight:800;">+${diff} (Sobra)</span>`;
+    } else {
+      badge.innerHTML = `<span style="color:#ef4444; font-weight:800;">${diff} (Falta)</span>`;
+    }
+  }
+
+  async function salvarInventarioFisico() {
+    const responsavel = document.getElementById("inv-responsavel").value;
+    const tipo = document.getElementById("inv-tipo").value;
+    const observacoes = document.getElementById("inv-obs").value;
+
+    const rows = document.querySelectorAll("#corpo-tabela-inventario tr");
+    const itens = [];
+    rows.forEach(r => {
+      const loteId = r.getAttribute("data-lote-id");
+      const medicamentoId = r.getAttribute("data-med-id");
+      if (!loteId) return;
+      const quantidadeFisica = parseInt(r.querySelector(".input-qtd-fisica").value || 0, 10);
+      const justificativa = r.querySelector(".input-justificativa").value;
+      itens.push({ loteId, medicamentoId, quantidadeFisica, justificativa });
+    });
+
+    if (itens.length === 0) return alert("Nenhum item para processar inventário.");
+
+    if (!confirm(`Confirma o fechamento do inventário e ajuste oficial dos saldos de ${itens.length} lotes?`)) return;
+
+    try {
+      const res = await fetch("/api/farmacia/inventario", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        body: JSON.stringify({ responsavel, tipo, observacoes, itens })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.erro || "Falha ao registrar inventário.");
+
+      mostrarToast(`📋 Inventário concluído! ${data.totalDivergencias} divergências ajustadas.`);
+      carregarDashboard();
+      carregarEstoque();
+      carregarTabelaInventario();
+    } catch (err) {
+      alert("Erro no inventário: " + err.message);
+    }
+  }
+
+  async function carregarHistoricoInventarios() {
+    try {
+      const res = await fetch("/api/farmacia/inventarios");
+      const lista = await res.json();
+      const tbody = document.getElementById("corpo-historico-inventarios");
+      if (!lista || lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:1rem;">Nenhum inventário registrado ainda.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = lista.map(inv => `
+        <tr>
+          <td style="font-family:monospace; font-weight:700;">${inv.id}</td>
+          <td>${formatarData(inv.data_inventario)}</td>
+          <td>${escapeHtml(inv.responsavel)}</td>
+          <td>${inv.tipo}</td>
+          <td style="text-align:right;">${inv.total_itens_contados}</td>
+          <td style="text-align:right; font-weight:700; color:${inv.total_divergencias > 0 ? '#ef4444' : '#047857'};">${inv.total_divergencias}</td>
+          <td><span class="badge-tag tag-livre">Concluído</span></td>
+          <td><small>${escapeHtml(inv.observacoes || '-')}</small></td>
+        </tr>
+      `).join("");
+    } catch (_) {}
+  }
+
+  // 7. Curva ABC e Movimentações
+  function renderizarCurvaAbc(curva) {
+    const tbody = document.getElementById("corpo-curva-abc");
+    if (!tbody) return;
+    if (!curva || curva.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:1rem;">Sem dados de estoque.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = curva.map(c => `
+      <tr>
+        <td><span class="badge-classe-${c.classe.toLowerCase()}">Classe ${c.classe}</span></td>
+        <td><strong>${escapeHtml(c.nome)}</strong></td>
+        <td style="text-align:right;">${c.saldo} un</td>
+        <td style="text-align:right; font-weight:800; color:#0c3b47;">R$ ${c.valorTotal.toFixed(2)}</td>
+        <td style="text-align:right; font-weight:700;">${c.pctDoEstoque}%</td>
+        <td><small>${c.classe === 'A' ? 'Prioridade Máxima (Alto Valor)' : (c.classe === 'B' ? 'Controle Médio' : 'Giro Regular')}</small></td>
+      </tr>
+    `).join("");
+  }
+
+  async function carregarMovimentacoes() {
+    try {
+      const tipo = document.getElementById("filtro-tipo-mov")?.value || "";
+      let url = "/api/farmacia/movimentacoes?limite=40";
+      if (tipo) url += `&tipo=${tipo}`;
+
+      const res = await fetch(url);
+      const movs = await res.json();
+      const tbody = document.getElementById("corpo-movimentacoes");
+      const tbodyUltimas = document.getElementById("corpo-ultimas-dispensacoes");
+
+      if (tbody) {
+        if (!movs || movs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:1.5rem;">Nenhuma movimentação registrada.</td></tr>`;
+        } else {
+          tbody.innerHTML = movs.map(m => `
+            <tr>
+              <td><small>${formatarDataHora(m.criado_em)}</small></td>
+              <td><span class="badge-tag ${m.tipo.startsWith('ENTRADA') ? 'tag-livre' : 'tag-portaria344'}">${m.tipo.replace('_', ' ')}</span></td>
+              <td><strong>${escapeHtml(m.nome_comercial)}</strong></td>
+              <td style="font-family:monospace;"><small>${escapeHtml(m.lote || '-')}</small></td>
+              <td style="text-align:right; font-weight:800; color:${m.tipo.startsWith('ENTRADA') ? '#047857' : '#ef4444'};">
+                ${m.tipo.startsWith('ENTRADA') ? '+' : '-'}${m.quantidade}
+              </td>
+              <td style="text-align:right;">${m.saldo_anterior}</td>
+              <td style="text-align:right; font-weight:700;">${m.saldo_posterior}</td>
+              <td>${escapeHtml(m.paciente_nome || m.leito_id || m.setor_destino || '-')}</td>
+              <td><small>${escapeHtml(m.responsavel)}</small></td>
+              <td><small>${escapeHtml(m.motivo || '-')}</small></td>
+            </tr>
+          `).join("");
+        }
+      }
+
+      if (tbodyUltimas) {
+        const dispensacoes = movs.filter(m => m.tipo.startsWith("DISPENSACAO"));
+        if (dispensacoes.length === 0) {
+          tbodyUltimas.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:1rem;">Nenhuma dispensação recente.</td></tr>`;
+        } else {
+          tbodyUltimas.innerHTML = dispensacoes.slice(0, 5).map(m => `
+            <tr>
+              <td><small>${formatarDataHora(m.criado_em).slice(11, 16)}</small></td>
+              <td><strong>${escapeHtml(m.nome_comercial)}</strong></td>
+              <td style="font-family:monospace;"><small>${escapeHtml(m.lote || '-')}</small></td>
+              <td style="font-weight:800; color:#ef4444;">-${m.quantidade}</td>
+              <td><small>${escapeHtml(m.paciente_nome || ('Leito ' + m.leito_id) || m.setor_destino)}</small></td>
+            </tr>
+          `).join("");
+        }
+      }
+    } catch (_) {}
+  }
+
+  function exportarRelatorioMovCsv() {
+    window.open("/api/painel/exportar-csv", "_blank");
+  }
+
+  // Modal Novo Medicamento ANVISA
+  function abrirModalNovoMedicamento() {
+    document.getElementById("modal-novo-medicamento").classList.add("aberto");
+  }
+  function fecharModalNovoMedicamento() {
+    document.getElementById("modal-novo-medicamento").classList.remove("aberto");
+  }
+  async function salvarNovoMedicamento(ev) {
+    ev.preventDefault();
+    const dados = {
+      registroAnvisa: document.getElementById("novo-registro").value,
+      codigoBarrasEan: document.getElementById("novo-ean").value,
+      principioAtivo: document.getElementById("novo-principio").value,
+      nomeComercial: document.getElementById("novo-nome").value,
+      apresentacao: document.getElementById("novo-apresentacao").value,
+      laboratorio: document.getElementById("novo-laboratorio").value,
+      classificacaoControle: document.getElementById("novo-controle").value,
+      viaAdministracao: document.getElementById("novo-via").value,
+      ncm: document.getElementById("novo-ncm").value,
+      cest: document.getElementById("novo-cest").value,
+      listaTributaria: document.getElementById("novo-lista-trib").value,
+      termolabil: parseInt(document.getElementById("novo-termolabil").value, 10),
+      mav: parseInt(document.getElementById("novo-mav").value, 10),
+      reformaTributariaCbsIbs: document.getElementById("novo-reforma").value,
+      estoqueMinimo: parseInt(document.getElementById("novo-est-min").value, 10),
+      pontoPedido: parseInt(document.getElementById("novo-est-ponto").value, 10),
+      precoCustoMedio: parseFloat(document.getElementById("novo-preco-custo").value)
+    };
+
+    try {
+      const res = await fetch("/api/farmacia/medicamentos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        body: JSON.stringify(dados)
+      });
+      const ret = await res.json();
+      if (!res.ok) throw new Error(ret.erro || "Falha ao cadastrar.");
+
+      fecharModalNovoMedicamento();
+      mostrarToast(`🏛️ Medicamento cadastrado com sucesso!`);
+      carregarMedicamentos();
+      carregarDashboard();
+    } catch (e) {
+      alert("Erro ao cadastrar: " + e.message);
+    }
+  }
+
+  // Utilitários de Formatação
+  function formatarData(iso) {
+    if (!iso) return "-";
+    const p = iso.split("T")[0].split("-");
+    if (p.length !== 3) return iso;
+    return `${p[2]}/${p[1]}/${p[0]}`;
+  }
+  function formatarDataHora(iso) {
+    if (!iso) return "-";
+    const d = new Date(iso);
+    return d.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  function escapeHtml(s) {
+    if (!s) return "";
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function escapeJs(s) {
+    if (!s) return "";
+    return String(s).replace(/'/g, "\\'").replace(/"/g, '\\"');
+  }
+  function mostrarToast(msg) {
+    const t = document.getElementById("toast-notif");
+    t.innerText = msg;
+    t.style.display = "block";
+    setTimeout(() => { t.style.display = "none"; }, 3500);
+  }
+  function aoMudarSetorDispensacao() {
+    const setor = document.getElementById("disp-setor").value;
+    const leitoSel = document.getElementById("disp-leito");
+    if (setor === "Maternidade") leitoSel.value = "102";
+    else if (setor === "Berçário") leitoSel.value = "Berço B-01";
+    else leitoSel.value = "";
+  }
+</script>
+
+</body>
+</html>
