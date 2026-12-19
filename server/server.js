@@ -342,6 +342,9 @@ app.post("/api/auth/login", async (req, res) => {
     return res.json({ sucesso: true, token: PAINEL_TOKEN, papel: "recepcao", nome: "Recepção HMNO" });
   }
   // Verifica se é médico cadastrado
+  if (!usuario || !senha) {
+    return res.status(401).json({ erro: "Usuário ou senha inválidos." });
+  }
   const { rows } = await query("SELECT * FROM usuarios WHERE usuario = $1 AND senha = $2 AND ativo = 1", [usuario, senha]);
   if (rows[0]) {
     return res.json({ sucesso: true, token: PAINEL_TOKEN, papel: rows[0].papel, nome: rows[0].nome, id: rows[0].id });

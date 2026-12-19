@@ -944,13 +944,14 @@ export async function query(sql, params = []) {
       .replace(/JSONB/gi, "TEXT")
       .replace(/TIMESTAMPTZ/gi, "TEXT");
 
+    const safeParams = (params || []).map(p => p === undefined ? null : p);
     const stmt = sqliteDb.prepare(sqliteSql);
     try {
       if (sqliteSql.trim().toUpperCase().startsWith("SELECT") || sqliteSql.includes("RETURNING")) {
-        const rows = stmt.all(...params);
+        const rows = stmt.all(...safeParams);
         return { rows: rows || [], rowCount: rows ? rows.length : 0 };
       } else {
-        const info = stmt.run(...params);
+        const info = stmt.run(...safeParams);
         return { rows: [], rowCount: info.changes };
       }
     } catch (err) {
