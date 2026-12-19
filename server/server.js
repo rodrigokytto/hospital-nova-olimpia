@@ -11,7 +11,7 @@ import vm from "node:vm";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { initDatabase, query, getDatabaseStatus } from "./db.js";
+import { initDatabase, query, getDatabaseStatus, registrarEventoCft } from "./db.js";
 import { validarSegurancaPrescricao, identificarMedicamentos } from "./clinica.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -537,6 +537,185 @@ app.post("/api/medico/evoluir/:id", authRecepcao, async (req, res) => {
 
 
 // =============================================================
+// 5.0 COMISSÃO DE FARMÁCIA E TERAPÊUTICA (CFT) — PAINEL DE AUDITORIA
+// =============================================================
+
+// Listar eventos de auditoria clínica com filtros
+app.get("/api/cft/eventos", authRecepcao, async (req, res) => {
+  try {
+    const { status, parecer, tipoRisco, origem, busca, limite = 100 } = req.query;
+    let sql = "SELECT * FROM cft_auditoria_eventos WHERE 1=1";
+    const params = [];
+    let pIdx = 1;
+
+    if (status) {
+      sql += ` AND status_evento = $${pIdx++}`;
+      params.push(status);
+    }
+    if (parecer) {
+      sql += ` AND parecer_cft = $${pIdx++}`;
+      params.push(parecer);
+    }
+    if (tipoRisco) {
+      sql += ` AND tipo_risco = $${pIdx++}`;
+      params.push(tipoRisco);
+    }
+    if (origem) {
+      sql += ` AND origem = $${pIdx++}`;
+      params.push(origem);
+    }
+    if (busca) {
+      const term = `%${busca.toLowerCase()}%`;
+      sql += ` AND (LOWER(paciente_nome) LIKE $${pIdx} OR LOWER(profissional_nome) LIKE $${pIdx + 1} OR LOWER(COALESCE(medicamento_nome, '')) LIKE $${pIdx + 2} OR LOWER(COALESCE(conteudo_prescricao, '')) LIKE $${pIdx + 3})`;
+      params.push(term, term, term, term);
+      pIdx += 4;
+    }
+
+    sql += ` ORDER BY criado_em DESC LIMIT $${pIdx}`;
+    params.push(parseInt(limite, 10));
+
+    const { rows } = await query(sql, params);
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Métricas e KPIs executivos da CFT
+app.get("/api/cft/metricas", authRecepcao, async (req, res) => {
+  try {
+    const { rows: todos } = await query("SELECT * FROM cft_auditoria_eventos ORDER BY criado_em DESC");
+
+    const totalEventos = todos.length;
+    const totalBloqueados = todos.filter(e => e.status_evento === "BLOQUEADO").length;
+    const totalLiberadosJustificados = todos.filter(e => e.status_evento === "LIBERADO_COM_JUSTIFICATIVA").length;
+    const totalPendentes = todos.filter(e => e.parecer_cft === "PENDENTE" || !e.parecer_cft).length;
+    const totalHomologados = todos.filter(e => e.parecer_cft === "HOMOLOGADO_CFT").length;
+    const totalRessalvas = todos.filter(e => e.parecer_cft === "RESSALVA_EDUCATIVA").length;
+    const totalRejeitados = todos.filter(e => e.parecer_cft === "REJEITADO_CFT").length;
+
+    const taxaBloqueioEfetivo = totalEventos > 0 ? Math.round((totalBloqueados / totalEventos) * 100) : 0;
+
+    const porTipoRisco = {
+      ALERGIA: todos.filter(e => e.tipo_risco === "ALERGIA").length,
+      INTERACAO: todos.filter(e => e.tipo_risco === "INTERACAO").length,
+      MISTO: todos.filter(e => e.tipo_risco === "MISTO").length
+    };
+
+    const porOrigem = {
+      PRESCRICAO_MEDICA: todos.filter(e => e.origem === "PRESCRICAO_MEDICA").length,
+      DISPENSACAO_FARMACIA: todos.filter(e => e.origem === "DISPENSACAO_FARMACIA").length
+    };
+
+    const profCount = {};
+    for (const e of todos) {
+      const chave = `${e.profissional_nome} (${e.profissional_registro || e.profissional_tipo})`;
+      profCount[chave] = (profCount[chave] || 0) + 1;
+    }
+    const rankingProfissionais = Object.entries(profCount)
+      .map(([nome, total]) => ({ nome, total }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 5);
+
+    res.json({
+      totalEventos,
+      totalBloqueados,
+      totalLiberadosJustificados,
+      totalPendentes,
+      totalHomologados,
+      totalRessalvas,
+      totalRejeitados,
+      taxaBloqueioEfetivo,
+      porTipoRisco,
+      porOrigem,
+      rankingProfissionais,
+      ultimosEventos: todos.slice(0, 10)
+    });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Registrar parecer formal da CFT sobre um evento de segurança
+app.patch("/api/cft/eventos/:id/parecer", authRecepcao, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { parecerCft, parecerRelator, parecerObservacoes } = req.body;
+
+    const opcoesValidas = ["PENDENTE", "HOMOLOGADO_CFT", "RESSALVA_EDUCATIVA", "REJEITADO_CFT"];
+    if (!opcoesValidas.includes(parecerCft)) {
+      return res.status(400).json({ erro: `Parecer inválido. Opções válidas: ${opcoesValidas.join(", ")}` });
+    }
+
+    const agora = new Date().toISOString().replace("T", " ").slice(0, 19);
+
+    const { rows } = await query(
+      `UPDATE cft_auditoria_eventos 
+       SET parecer_cft = $1, parecer_relator = $2, parecer_observacoes = $3, parecer_data = $4
+       WHERE id = $5 RETURNING *`,
+      [parecerCft, parecerRelator || req.usuario?.nome || "Comissão CFT HMNO", parecerObservacoes || "", agora, id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ erro: "Evento de auditoria CFT não encontrado." });
+    }
+
+    registrarLog(id, "DELIBERACAO_CFT", "cft", { parecerCft, parecerRelator });
+    res.json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Exportar relatório de auditoria da CFT em formato CSV oficial
+app.get("/api/cft/exportar-csv", authRecepcao, async (req, res) => {
+  try {
+    const { rows } = await query("SELECT * FROM cft_auditoria_eventos ORDER BY criado_em DESC");
+
+    const cabecalho = [
+      "ID Evento", "Data/Hora", "Origem", "Status do Evento", "Paciente", "Documento",
+      "Leito", "Profissional", "Registro", "Fármaco", "Tipo de Risco", "Gravidade",
+      "Justificativa Registrada", "Parecer CFT", "Relator CFT", "Data Parecer", "Observações CFT"
+    ];
+
+    const escapeCsv = (val) => {
+      if (val === null || val === undefined) return "";
+      const str = String(val).replace(/"/g, '""').replace(/\r?\n/g, " ");
+      return `"${str}"`;
+    };
+
+    let csv = "\uFEFF" + cabecalho.join(";") + "\n";
+    for (const r of rows) {
+      csv += [
+        escapeCsv(r.id),
+        escapeCsv(r.criado_em),
+        escapeCsv(r.origem),
+        escapeCsv(r.status_evento),
+        escapeCsv(r.paciente_nome),
+        escapeCsv(r.paciente_documento),
+        escapeCsv(r.leito_id),
+        escapeCsv(r.profissional_nome),
+        escapeCsv(r.profissional_registro),
+        escapeCsv(r.medicamento_nome || r.conteudo_prescricao),
+        escapeCsv(r.tipo_risco),
+        escapeCsv(r.gravidade),
+        escapeCsv(r.justificativa_registrada),
+        escapeCsv(r.parecer_cft),
+        escapeCsv(r.parecer_relator),
+        escapeCsv(r.parecer_data),
+        escapeCsv(r.parecer_observacoes)
+      ].join(";") + "\n";
+    }
+
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="HMNO_CFT_Auditoria_Prescricoes_2026.csv"');
+    res.send(csv);
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// =============================================================
 // 5.1 DOCUMENTOS CLÍNICOS (RECEITAS DIGITAIS & ATESTADOS)
 // =============================================================
 
@@ -669,6 +848,22 @@ app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
 
       // Se houver contraindicação grave e não tiver justificativa médica fundamentada, bloqueia a emissão!
       if (validacaoClinica.temContraindicacaoGrave && !justificativaMedica) {
+        const tipoRisco = validacaoClinica.alertas.some(a => a.tipo === "ALERGIA") ? (validacaoClinica.alertas.some(a => a.tipo === "INTERACAO") ? "MISTO" : "ALERGIA") : "INTERACAO";
+        await registrarEventoCft({
+          origem: "PRESCRICAO_MEDICA",
+          status_evento: "BLOQUEADO",
+          paciente_nome: pacienteNome,
+          paciente_documento: pacienteDocumento || "",
+          profissional_tipo: "MEDICO",
+          profissional_nome: medicoNome || "Dr. Médico HMNO",
+          profissional_registro: crm,
+          conteudo_prescricao: conteudo,
+          tipo_risco: tipoRisco,
+          gravidade: "GRAVE",
+          alertas_json: JSON.stringify(validacaoClinica.alertas),
+          justificativa_registrada: null
+        });
+
         return res.status(400).json({
           erro: "Emissão BLOQUEADA por Contraindicação Clínica Grave de Segurança do Paciente (Alergia Severa ou Interação Medicamentosa Crítica). Para prosseguir, é obrigatório preencher a Justificativa Médica fundamentada para a Comissão de Farmácia e Terapêutica (CFT).",
           bloqueioSeguranca: true,
@@ -699,6 +894,25 @@ app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
     );
 
     const doc = rows[0];
+    if (validacaoClinica && (validacaoClinica.temContraindicacaoGrave || validacaoClinica.totalAlertas > 0 || justificativaMedica)) {
+      const tipoRisco = validacaoClinica.alertas.some(a => a.tipo === "ALERGIA") ? (validacaoClinica.alertas.some(a => a.tipo === "INTERACAO") ? "MISTO" : "ALERGIA") : "INTERACAO";
+      await registrarEventoCft({
+        origem: "PRESCRICAO_MEDICA",
+        status_evento: "LIBERADO_COM_JUSTIFICATIVA",
+        paciente_nome: pacienteNome,
+        paciente_documento: pacienteDocumento || "",
+        profissional_tipo: "MEDICO",
+        profissional_nome: medicoNome || "Dr. Médico HMNO",
+        profissional_registro: crm,
+        documento_id: doc.id,
+        codigo_validacao: codigoValidacao,
+        conteudo_prescricao: conteudo,
+        tipo_risco: tipoRisco,
+        gravidade: validacaoClinica.temContraindicacaoGrave ? "GRAVE" : "MODERADA",
+        alertas_json: JSON.stringify(validacaoClinica.alertas),
+        justificativa_registrada: justificativaMedica
+      });
+    }
     registrarLog(agendamentoId, "EMISSAO_DOCUMENTO", "medico", { tipo, codigoValidacao, temAlertas: !!alertasSeguranca });
     res.status(201).json({
       ...doc,
@@ -1244,6 +1458,23 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
 
     if (validacaoClinica.temContraindicacaoGrave && !justificativaFarmaceutica) {
       const primeiroAlerta = validacaoClinica.alertas[0] || {};
+      const tipoRisco = validacaoClinica.alertas.some(a => a.tipo === "ALERGIA") ? (validacaoClinica.alertas.some(a => a.tipo === "INTERACAO") ? "MISTO" : "ALERGIA") : "INTERACAO";
+      await registrarEventoCft({
+        origem: "DISPENSACAO_FARMACIA",
+        status_evento: "BLOQUEADO",
+        paciente_nome: pacienteNome || (leitoId ? `Paciente Leito ${leitoId}` : "Paciente Hospitalar"),
+        leito_id: leitoId || null,
+        profissional_tipo: "FARMACEUTICO",
+        profissional_nome: responsavel || req.usuario?.nome || "Farmacêutico Responsável",
+        profissional_registro: "CRF-MT",
+        medicamento_id: medicamentoId,
+        medicamento_nome: med.nome_comercial,
+        tipo_risco: tipoRisco,
+        gravidade: "GRAVE",
+        alertas_json: JSON.stringify(validacaoClinica.alertas),
+        justificativa_registrada: null
+      });
+
       return res.status(400).json({
         erro: `Dispensação BLOQUEADA por Risco de Segurança Clínica: ${primeiroAlerta.titulo || 'Contraindicação Grave'}. ${primeiroAlerta.mensagem || ''}. Para liberar a dispensação, registre a Justificativa Farmacêutica formal.`,
         bloqueioSeguranca: true,
@@ -1321,6 +1552,25 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
     }
 
     emitirEvento("farmacia_dispensacao_realizada", { medicamentoId, nomeComercial: med.nome_comercial, quantidade: qtdPedida, pacienteNome, leitoId });
+    if (validacaoClinica && (validacaoClinica.temContraindicacaoGrave || validacaoClinica.totalAlertas > 0 || justificativaFarmaceutica)) {
+      const tipoRisco = validacaoClinica.alertas.some(a => a.tipo === "ALERGIA") ? (validacaoClinica.alertas.some(a => a.tipo === "INTERACAO") ? "MISTO" : "ALERGIA") : "INTERACAO";
+      await registrarEventoCft({
+        origem: "DISPENSACAO_FARMACIA",
+        status_evento: "LIBERADO_COM_JUSTIFICATIVA",
+        paciente_nome: pacienteNome || (leitoId ? `Paciente Leito ${leitoId}` : "Paciente Hospitalar"),
+        leito_id: leitoId || null,
+        profissional_tipo: "FARMACEUTICO",
+        profissional_nome: nomeResp,
+        profissional_registro: "CRF-MT",
+        medicamento_id: medicamentoId,
+        medicamento_nome: med.nome_comercial,
+        tipo_risco: tipoRisco,
+        gravidade: validacaoClinica.temContraindicacaoGrave ? "GRAVE" : "MODERADA",
+        alertas_json: JSON.stringify(validacaoClinica.alertas),
+        justificativa_registrada: justificativaFarmaceutica
+      });
+    }
+
     registrarLog(medicamentoId, "DISPENSACAO_FARMACIA", req.usuario?.papel || "farmacia", { medicamento: med.nome_comercial, quantidade: qtdPedida, paciente: pacienteNome, leito: leitoId });
 
     res.json({
@@ -1862,6 +2112,7 @@ if (SERVIR_SITE === "1") {
   app.get("/tv", (_req, res) => res.sendFile(path.join(__dirname, "../site/tv.html")));
   app.get("/medico", (_req, res) => res.sendFile(path.join(__dirname, "../site/medico.html")));
   app.get("/farmacia", (_req, res) => res.sendFile(path.join(__dirname, "../site/farmacia.html")));
+  app.get("/cft", (_req, res) => res.sendFile(path.join(__dirname, "../site/cft.html")));
 }
 
 function hojeISO() {

@@ -23,6 +23,10 @@ async function runTests() {
   await query("DELETE FROM comunicados WHERE id = 'teste-com'");
   await query("DELETE FROM bloqueios_agenda WHERE id = 'teste-bloq'");
   await query("DELETE FROM documentos_clinicos WHERE paciente_nome LIKE '%Teste Unitario%'");
+  await query("DELETE FROM farmacia_lotes WHERE lote LIKE '%TESTE%'");
+  await query("DELETE FROM farmacia_notas_fiscais WHERE chave_acesso_nfe = '35261299999999000199550010000999991098765432'");
+  await query("DELETE FROM farmacia_medicamentos WHERE id = 'med-teste-un'");
+  await query("DELETE FROM farmacia_movimentacoes WHERE responsavel LIKE '%Teste%'");
 
   // 1. Healthz
   console.log("1. Testando GET /healthz...");
@@ -749,6 +753,82 @@ async function runTests() {
   assert.strictEqual(dDispOk.sucesso, true);
   console.log("   ✓ Bloqueio de segurança e dispensação fundamentada na Farmácia Hospitalar 100% validados!");
 
+  // =============================================================
+  // PAINEL DE AUDITORIA DA COMISSÃO DE FARMÁCIA E TERAPÊUTICA (CFT) (TESTES 41 A 45)
+  // =============================================================
+
+  // 41. Métricas e KPIs Executivos da CFT
+  console.log("41. Testando GET /api/cft/metricas (KPIs da Comissão de Farmácia e Terapêutica)...");
+  const rCftMetricas = await fetch(`${BASE_URL}/api/cft/metricas`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rCftMetricas.status, 200, "Métricas da CFT devem retornar 200");
+  const dCftMetricas = await rCftMetricas.json();
+  assert.ok(dCftMetricas.totalEventos >= 5, "Deve conter ao menos os eventos de auditoria registrados");
+  assert.ok(dCftMetricas.totalBloqueados >= 1, "Deve conter bloqueios de segurança registrados");
+  assert.ok(dCftMetricas.totalLiberadosJustificados >= 1, "Deve conter liberações justificadas");
+  assert.ok(typeof dCftMetricas.taxaBloqueioEfetivo === "number", "Taxa de retenção deve ser numérica");
+  assert.ok(dCftMetricas.porTipoRisco.ALERGIA >= 1, "Deve contabilizar riscos de alergia");
+  assert.ok(Array.isArray(dCftMetricas.rankingProfissionais), "Deve fornecer ranking de profissionais");
+  console.log("   ✓ Métricas executivas da CFT e taxa de retenção validadas com sucesso!");
+
+  // 42. Consulta de Eventos de Auditoria com Filtros Avançados
+  console.log("42. Testando GET /api/cft/eventos com filtros de status e tipo de risco...");
+  const rCftEventos = await fetch(`${BASE_URL}/api/cft/eventos?status=BLOQUEADO&tipoRisco=ALERGIA`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rCftEventos.status, 200);
+  const dCftEventos = await rCftEventos.json();
+  assert.ok(Array.isArray(dCftEventos), "Deve retornar array de eventos");
+  assert.ok(dCftEventos.length >= 1, "Deve encontrar eventos bloqueados por alergia");
+  assert.ok(dCftEventos.every(e => e.status_evento === "BLOQUEADO"), "Todos os eventos retornados devem ser BLOQUEADO");
+  console.log("   ✓ Consulta com filtros e busca de auditoria CFT homologada!");
+
+  // 43. Validação da Captura Automática de Bloqueios e Overrides nos Módulos Clínicos
+  console.log("43. Verificando captura automática de eventos de bloqueio e override na CFT...");
+  const rCftMariana = await fetch(`${BASE_URL}/api/cft/eventos?busca=Mariana`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rCftMariana.status, 200);
+  const dCftMariana = await rCftMariana.json();
+  assert.ok(dCftMariana.length >= 2, "Eventos de Mariana Alencar devem estar gravados na auditoria CFT");
+  const eventoJustificado = dCftMariana.find(e => e.status_evento === "LIBERADO_COM_JUSTIFICATIVA");
+  assert.ok(eventoJustificado, "Deve conter evento liberado sob justificativa médica");
+  assert.ok(eventoJustificado.justificativa_registrada.length > 5, "Justificativa deve estar registrada textualmente");
+  console.log("   ✓ Captura automática de eventos de segurança clínica em tempo real validada!");
+
+  // 44. Deliberação Colegiada da CFT: Emissão de Parecer e Homologação
+  console.log("44. Testando PATCH /api/cft/eventos/:id/parecer (Deliberação da CFT)...");
+  const eventoParaAvaliar = dCftMariana[0];
+  const rParecer = await fetch(`${BASE_URL}/api/cft/eventos/${eventoParaAvaliar.id}/parecer`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      parecerCft: "HOMOLOGADO_CFT",
+      parecerRelator: "Dr. Carlos Silva da Cruz (Presidente CFT / CRM-MT 4812)",
+      parecerObservacoes: "Conduta deliberada e homologada em ata de segurança do paciente conforme diretrizes vigentes."
+    })
+  });
+  assert.strictEqual(rParecer.status, 200, "Atualização de parecer CFT deve retornar 200");
+  const dParecer = await rParecer.json();
+  assert.strictEqual(dParecer.parecer_cft, "HOMOLOGADO_CFT");
+  assert.strictEqual(dParecer.parecer_relator, "Dr. Carlos Silva da Cruz (Presidente CFT / CRM-MT 4812)");
+  assert.ok(dParecer.parecer_data, "Data do parecer deve ser registrada");
+  console.log("   ✓ Deliberação colegiada da CFT e emissão de parecer formal 100% validadas!");
+
+  // 45. Exportação Oficial de Relatório de Auditoria da CFT em Formato CSV
+  console.log("45. Testando GET /api/cft/exportar-csv (Relatório Oficial da Comissão)...");
+  const rCftCsv = await fetch(`${BASE_URL}/api/cft/exportar-csv`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rCftCsv.status, 200, "Exportação CSV da CFT deve retornar 200");
+  assert.ok(rCftCsv.headers.get("content-type").includes("text/csv"), "Content-Type deve ser text/csv");
+  const csvCftTexto = await rCftCsv.text();
+  assert.ok(csvCftTexto.includes("ID Evento"), "CSV deve conter cabeçalho oficial");
+  assert.ok(csvCftTexto.includes("Justificativa Registrada"), "CSV deve conter coluna de justificativa");
+  assert.ok(csvCftTexto.includes("Parecer CFT"), "CSV deve conter coluna de parecer CFT");
+  console.log("   ✓ Exportação CSV oficial da CFT para ata de comitê homologada!");
+
   // Limpeza final dos dados de teste da Farmácia
   await query("DELETE FROM farmacia_movimentacoes WHERE responsavel LIKE '%Teste%'");
   await query("DELETE FROM farmacia_inventario_itens WHERE inventario_id = $1", [dInv.inventarioId]);
@@ -764,7 +844,7 @@ async function runTests() {
   console.log("   ✓ Limpeza pós-teste concluída.");
 
   console.log("\n=======================================================");
-  console.log("🎉 TODOS OS 40 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
+  console.log("🎉 TODOS OS 45 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
   console.log("   ZERO ERROS · SISTEMA 100% HOMOLOGADO PARA O PRD");
   console.log("=======================================================");
 }

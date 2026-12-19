@@ -33,6 +33,7 @@ export async function initDatabase(databaseUrl) {
       await migrarPg();
       await seedFarmacia();
       await seedAlergiasEInteracoes();
+      await seedCft();
       return { driver: "pg" };
     } catch (err) {
       console.warn("⚠️ Falha ao conectar ao PostgreSQL (" + err.message + "). Ativando SQLite persistente local.");
@@ -53,6 +54,7 @@ export async function initDatabase(databaseUrl) {
   await migrarSqlite();
   await seedFarmacia();
   await seedAlergiasEInteracoes();
+  await seedCft();
   return { driver: "sqlite", path: dbFile };
 }
 
@@ -374,6 +376,36 @@ async function migrarPg() {
       conduta_recomendada TEXT NOT NULL,
       ativo BOOLEAN DEFAULT true
     );
+
+    -- 19. Auditoria da Comissão de Farmácia e Terapêutica (CFT)
+    CREATE TABLE IF NOT EXISTS cft_auditoria_eventos (
+      id TEXT PRIMARY KEY,
+      origem TEXT NOT NULL, -- 'PRESCRICAO_MEDICA' | 'DISPENSACAO_FARMACIA'
+      status_evento TEXT NOT NULL, -- 'BLOQUEADO' | 'LIBERADO_COM_JUSTIFICATIVA'
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      leito_id TEXT,
+      profissional_tipo TEXT NOT NULL, -- 'MEDICO' | 'FARMACEUTICO'
+      profissional_nome TEXT NOT NULL,
+      profissional_registro TEXT,
+      documento_id TEXT,
+      codigo_validacao TEXT,
+      conteudo_prescricao TEXT,
+      medicamento_id TEXT,
+      medicamento_nome TEXT,
+      tipo_risco TEXT NOT NULL, -- 'ALERGIA' | 'INTERACAO' | 'MISTO'
+      gravidade TEXT NOT NULL, -- 'GRAVE' | 'MODERADA' | 'LEVE'
+      alertas_json TEXT NOT NULL,
+      justificativa_registrada TEXT,
+      parecer_cft TEXT DEFAULT 'PENDENTE', -- 'PENDENTE' | 'HOMOLOGADO_CFT' | 'RESSALVA_EDUCATIVA' | 'REJEITADO_CFT'
+      parecer_relator TEXT,
+      parecer_data TIMESTAMPTZ,
+      parecer_observacoes TEXT,
+      criado_em TIMESTAMPTZ DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS idx_cft_status ON cft_auditoria_eventos (status_evento);
+    CREATE INDEX IF NOT EXISTS idx_cft_parecer ON cft_auditoria_eventos (parecer_cft);
+    CREATE INDEX IF NOT EXISTS idx_cft_data ON cft_auditoria_eventos (criado_em DESC);
 
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora)
@@ -717,6 +749,36 @@ async function migrarSqlite() {
       conduta_recomendada TEXT NOT NULL,
       ativo INTEGER DEFAULT 1
     );
+
+    -- 19. Auditoria da Comissão de Farmácia e Terapêutica (CFT) (SQLite)
+    CREATE TABLE IF NOT EXISTS cft_auditoria_eventos (
+      id TEXT PRIMARY KEY,
+      origem TEXT NOT NULL,
+      status_evento TEXT NOT NULL,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      leito_id TEXT,
+      profissional_tipo TEXT NOT NULL,
+      profissional_nome TEXT NOT NULL,
+      profissional_registro TEXT,
+      documento_id TEXT,
+      codigo_validacao TEXT,
+      conteudo_prescricao TEXT,
+      medicamento_id TEXT,
+      medicamento_nome TEXT,
+      tipo_risco TEXT NOT NULL,
+      gravidade TEXT NOT NULL,
+      alertas_json TEXT NOT NULL,
+      justificativa_registrada TEXT,
+      parecer_cft TEXT DEFAULT 'PENDENTE',
+      parecer_relator TEXT,
+      parecer_data TEXT,
+      parecer_observacoes TEXT,
+      criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_cft_status ON cft_auditoria_eventos (status_evento);
+    CREATE INDEX IF NOT EXISTS idx_cft_parecer ON cft_auditoria_eventos (parecer_cft);
+    CREATE INDEX IF NOT EXISTS idx_cft_data ON cft_auditoria_eventos (criado_em DESC);
 
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora)
@@ -1431,5 +1493,234 @@ export async function seedAlergiasEInteracoes() {
     }
   } catch (err) {
     console.warn("⚠️ Aviso seed alergias/interações:", err.message);
+  }
+}
+
+export async function registrarEventoCft({
+  origem,
+  status_evento,
+  paciente_nome,
+  paciente_documento = "",
+  leito_id = null,
+  profissional_tipo,
+  profissional_nome,
+  profissional_registro = "",
+  documento_id = null,
+  codigo_validacao = null,
+  conteudo_prescricao = null,
+  medicamento_id = null,
+  medicamento_nome = null,
+  tipo_risco = "INTERACAO",
+  gravidade = "GRAVE",
+  alertas_json = "[]",
+  justificativa_registrada = null,
+  parecer_cft = "PENDENTE",
+  parecer_relator = null,
+  parecer_observacoes = null
+}) {
+  const id = "cft-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  try {
+    await query(
+      `INSERT INTO cft_auditoria_eventos (
+        id, origem, status_evento, paciente_nome, paciente_documento, leito_id,
+        profissional_tipo, profissional_nome, profissional_registro, documento_id,
+        codigo_validacao, conteudo_prescricao, medicamento_id, medicamento_nome,
+        tipo_risco, gravidade, alertas_json, justificativa_registrada, parecer_cft,
+        parecer_relator, parecer_observacoes
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21)`,
+      [
+        id, origem, status_evento, paciente_nome, paciente_documento, leito_id,
+        profissional_tipo, profissional_nome, profissional_registro, documento_id,
+        codigo_validacao, conteudo_prescricao, medicamento_id, medicamento_nome,
+        tipo_risco, gravidade, alertas_json, justificativa_registrada, parecer_cft,
+        parecer_relator, parecer_observacoes
+      ]
+    );
+    return id;
+  } catch (err) {
+    console.error("Erro ao registrar evento CFT:", err.message);
+    return null;
+  }
+}
+
+export async function seedCft() {
+  try {
+    const res = await query("SELECT COUNT(*) as c FROM cft_auditoria_eventos");
+    const count = parseInt(res.rows[0].c || res.rows[0].count || 0, 10);
+    if (count > 0) return;
+
+    console.log("⚖️ Povoando histórico de eventos de auditoria da CFT...");
+    const eventos = [
+      {
+        id: "cft-evt-001",
+        origem: "PRESCRICAO_MEDICA",
+        status_evento: "BLOQUEADO",
+        paciente_nome: "Mariana Alencar Ribeiro",
+        paciente_documento: "428.193.850-22",
+        leito_id: null,
+        profissional_tipo: "MEDICO",
+        profissional_nome: "Dr. Roberto Santos",
+        profissional_registro: "CRM-MT 6219",
+        documento_id: null,
+        codigo_validacao: null,
+        conteudo_prescricao: "1. Amoxicilina + Clavulanato 500mg 1 comp VO 8/8h por 7 dias",
+        medicamento_id: "med-amoxicilina-clav",
+        medicamento_nome: "Amoxicilina + Clavulanato de Potássio 500mg/125mg",
+        tipo_risco: "ALERGIA",
+        gravidade: "GRAVE",
+        alertas_json: JSON.stringify([{
+          tipo: "ALERGIA",
+          gravidade: "GRAVE",
+          substancia: "Penicilina / Beta-lactâmicos",
+          titulo: "CONTRAINDICAÇÃO GRAVE: Alergia a Penicilinas",
+          mensagem: "Paciente com histórico de anafilaxia a penicilinas. Risco iminente de choque anafilático."
+        }]),
+        justificativa_registrada: null,
+        parecer_cft: "RESSALVA_EDUCATIVA",
+        parecer_relator: "Dra. Fernanda Lins - CRF-MT 2184 (Secretária Executiva CFT)",
+        parecer_data: "2026-12-19 10:15",
+        parecer_observacoes: "Bloqueio automático eficaz na prescrição ambulatorial. Prescritor notificado e orientado para substituição por Claritromicina 500mg VO."
+      },
+      {
+        id: "cft-evt-002",
+        origem: "PRESCRICAO_MEDICA",
+        status_evento: "LIBERADO_COM_JUSTIFICATIVA",
+        paciente_nome: "Mariana Alencar Ribeiro",
+        paciente_documento: "428.193.850-22",
+        leito_id: "102",
+        profissional_tipo: "MEDICO",
+        profissional_nome: "Dr. Carlos Silva da Cruz",
+        profissional_registro: "CRM-MT 4812",
+        documento_id: "doc-cft-test-01",
+        codigo_validacao: "HMNO-2026-CFT1",
+        conteudo_prescricao: "1. Amoxicilina + Clavulanato 500mg VO de 8/8h (Protocolo de Dessensibilização Assistida)",
+        medicamento_id: "med-amoxicilina-clav",
+        medicamento_nome: "Amoxicilina + Clavulanato 500mg/125mg",
+        tipo_risco: "ALERGIA",
+        gravidade: "GRAVE",
+        alertas_json: JSON.stringify([{
+          tipo: "ALERGIA",
+          gravidade: "GRAVE",
+          substancia: "Penicilina",
+          titulo: "CONTRAINDICAÇÃO GRAVE: Alergia a Penicilinas",
+          mensagem: "Liberado sob justificativa médica assistida."
+        }]),
+        justificativa_registrada: "Paciente submetida a protocolo institucional de dessensibilização rápida sob vigilância intensiva na semi-UTI, sem opção de segunda linha para germe multirresistente.",
+        parecer_cft: "HOMOLOGADO_CFT",
+        parecer_relator: "Dr. Carlos Silva da Cruz - CRM-MT 4812 (Presidente CFT)",
+        parecer_data: "2026-12-19 11:30",
+        parecer_observacoes: "Homologado conforme Diretriz CFT/HMNO nº 12/2025. Monitorização de sinais vitais e retaguarda de adrenalina cumpridas integralmente."
+      },
+      {
+        id: "cft-evt-003",
+        origem: "DISPENSACAO_FARMACIA",
+        status_evento: "BLOQUEADO",
+        paciente_nome: "Mariana Alencar Ribeiro",
+        paciente_documento: "428.193.850-22",
+        leito_id: "102",
+        profissional_tipo: "FARMACEUTICO",
+        profissional_nome: "Farm. Lucas Silveira",
+        profissional_registro: "CRF-MT 3419",
+        documento_id: null,
+        codigo_validacao: null,
+        conteudo_prescricao: null,
+        medicamento_id: "med-dipirona-500mg",
+        medicamento_nome: "Dipirona Sódica 500mg/mL Ampola 2mL",
+        tipo_risco: "ALERGIA",
+        gravidade: "MODERADA",
+        alertas_json: JSON.stringify([{
+          tipo: "ALERGIA",
+          gravidade: "MODERADA",
+          substancia: "Dipirona / Pirazolonas",
+          titulo: "ALERTA CLÍNICO: Alergia a Dipirona",
+          mensagem: "Paciente com histórico de urticária moderada e prurido facial."
+        }]),
+        justificativa_registrada: null,
+        parecer_cft: "PENDENTE",
+        parecer_relator: null,
+        parecer_data: null,
+        parecer_observacoes: null
+      },
+      {
+        id: "cft-evt-004",
+        origem: "PRESCRICAO_MEDICA",
+        status_evento: "BLOQUEADO",
+        paciente_nome: "José Valério de Souza",
+        paciente_documento: "581.209.340-99",
+        leito_id: "204",
+        profissional_tipo: "MEDICO",
+        profissional_nome: "Dr. Roberto Santos",
+        profissional_registro: "CRM-MT 6219",
+        documento_id: null,
+        codigo_validacao: null,
+        conteudo_prescricao: "1. Ceftriaxona 1g IV de 12/12h\n2. Ringer Lactato 500mL IV em infusão contínua em Y",
+        medicamento_id: "med-ceftriaxona-1g",
+        medicamento_nome: "Ceftriaxona Dissódica 1g Pó Liofilizado",
+        tipo_risco: "INTERACAO",
+        gravidade: "GRAVE",
+        alertas_json: JSON.stringify([{
+          tipo: "INTERACAO",
+          gravidade: "GRAVE",
+          titulo: "INTERAÇÃO MEDICAMENTOSA GRAVE: Ceftriaxona + Sais de Cálcio / Ringer Lactato",
+          mensagem: "Precipitação de ceftriaxona-cálcio com risco fatal de microêmbolos em leito vascular pulmonar e renal."
+        }]),
+        justificativa_registrada: null,
+        parecer_cft: "HOMOLOGADO_CFT",
+        parecer_relator: "Dra. Fernanda Lins - CRF-MT 2184",
+        parecer_data: "2026-12-19 12:00",
+        parecer_observacoes: "Intervenção farmacêutica aceita imediatamente pelo prescritor. Diluente alterado para SF 0,9%."
+      },
+      {
+        id: "cft-evt-005",
+        origem: "DISPENSACAO_FARMACIA",
+        status_evento: "LIBERADO_COM_JUSTIFICATIVA",
+        paciente_nome: "Ana Clara Mendes",
+        paciente_documento: "602.814.772-10",
+        leito_id: "UTI-02",
+        profissional_tipo: "FARMACEUTICO",
+        profissional_nome: "Dra. Fernanda Lins",
+        profissional_registro: "CRF-MT 2184",
+        documento_id: null,
+        codigo_validacao: null,
+        conteudo_prescricao: null,
+        medicamento_id: "med-fentanila-50mcg",
+        medicamento_nome: "Citrato de Fentanila 50mcg/mL Ampola 10mL",
+        tipo_risco: "INTERACAO",
+        gravidade: "GRAVE",
+        alertas_json: JSON.stringify([{
+          tipo: "INTERACAO",
+          gravidade: "GRAVE",
+          titulo: "INTERAÇÃO MEDICAMENTOSA GRAVE: Fentanila + Midazolam",
+          mensagem: "Sinergismo depressor respiratório severo."
+        }]),
+        justificativa_registrada: "Paciente em pós-operatório imediato de laparotomia sob intubação orotraqueal e ventilação mecânica na UTI-02. Sinergismo monitorizado e indicado para sedoanalgesia profunda.",
+        parecer_cft: "HOMOLOGADO_CFT",
+        parecer_relator: "Dr. Carlos Silva da Cruz - CRM-MT 4812",
+        parecer_data: "2026-12-19 12:45",
+        parecer_observacoes: "Homologado. Quadro de sedoanalgesia intensiva em paciente sob IOT."
+      }
+    ];
+
+    for (const e of eventos) {
+      await query(
+        `INSERT INTO cft_auditoria_eventos (
+          id, origem, status_evento, paciente_nome, paciente_documento, leito_id,
+          profissional_tipo, profissional_nome, profissional_registro, documento_id,
+          codigo_validacao, conteudo_prescricao, medicamento_id, medicamento_nome,
+          tipo_risco, gravidade, alertas_json, justificativa_registrada, parecer_cft,
+          parecer_relator, parecer_data, parecer_observacoes
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22)`,
+        [
+          e.id, e.origem, e.status_evento, e.paciente_nome, e.paciente_documento, e.leito_id,
+          e.profissional_tipo, e.profissional_nome, e.profissional_registro, e.documento_id,
+          e.codigo_validacao, e.conteudo_prescricao, e.medicamento_id, e.medicamento_nome,
+          e.tipo_risco, e.gravidade, e.alertas_json, e.justificativa_registrada, e.parecer_cft,
+          e.parecer_relator, e.parecer_data, e.parecer_observacoes
+        ]
+      );
+    }
+    console.log("✅ Histórico de auditoria da CFT povoado com sucesso!");
+  } catch (err) {
+    console.warn("⚠️ Aviso seed CFT:", err.message);
   }
 }

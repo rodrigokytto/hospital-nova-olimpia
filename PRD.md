@@ -1,5 +1,5 @@
 # Documento de Requisitos de Produto (PRD)
-## Plataforma Integrada de Gestão Hospitalar, Atendimento, Farmácia ERP e Segurança Clínica (DDI & Alergias)
+## Plataforma Integrada de Gestão Hospitalar, Atendimento, Farmácia ERP, Segurança Clínica e Auditoria CFT
 ### Hospital e Maternidade Nova Olímpia (HMNO)
 
 ---
@@ -8,8 +8,8 @@
 
 | Campo | Descrição |
 |---|---|
-| **Nome do Produto** | HMNO Digital & Gestão Hospitalar — Plataforma Integrada de Atendimento, CMS, Prontuário, Farmácia ERP e Segurança Clínica |
-| **Versão** | 2.7.0-PRD (Clinical Safety & Enterprise Release) |
+| **Nome do Produto** | HMNO Digital & Gestão Hospitalar — Plataforma Integrada de Atendimento, CMS, Prontuário, Farmácia ERP, Segurança Clínica e Auditoria CFT |
+| **Versão** | 2.8.0-PRD (Clinical Governance, CFT & Patient Safety Release) |
 | **Instituição** | Hospital e Maternidade de Nova Olímpia Ltda |
 | **CNES / CNPJ** | CNES: **2472716** · CNPJ: **00.873.794/0001-06** |
 | **Localização** | Rua Minas Gerais, 831 – Jardim Shangri-lá, Nova Olímpia – MT |
@@ -17,7 +17,7 @@
 | **Domínio Oficial de Produção** | `hospitalnovaolimpia.kytto.com.br` |
 | **Ambiente de Hospedagem** | Google Cloud Platform (GCP) — Cloud Run (Containers Gerenciados) |
 | **Gestão de DNS** | Registro.br (zona de DNS do domínio raiz `kytto.com.br`) |
-| **Status de Homologação** | **Aprovado em 40 de 40 testes automatizados (100% de sucesso · Zero Erros)** |
+| **Status de Homologação** | **Aprovado em 45 de 45 testes automatizados (100% de sucesso · Zero Erros)** |
 
 ---
 
@@ -33,6 +33,7 @@ O Hospital e Maternidade Nova Olímpia atua há mais de 40 anos como centro de r
 * Gestão descentralizada do site, sem autonomia da diretoria para alterar informações de médicos, convênios e comunicados.
 * Controle fragmentado de estoque hospitalar e risco de perdas de medicamentos de alta vigilância.
 * Riscos clínicos severos por falta de validação em tempo real de alergias do paciente e interações medicamentosas (DDI) na prescrição médica e na dispensação farmacêutica.
+* Ausência de governança clínica estruturada para monitorar prescrições com contraindicação que foram bloqueadas ou liberadas sob justificativa médica/farmacêutica.
 
 ### 2.2. A Solução Unificada
 A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema coeso:
@@ -43,7 +44,8 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 5. **Módulo do Consultório Médico com Segurança Clínica (`/medico.html`):** Visualização da fila do dia pelo profissional, acionador de chamada na TV, prontuário com evolução, emissão de receituários/atestados digitais com validação pública e **motor de validação em tempo real de alergias e interações medicamentosas (DDI)** com bloqueio de segurança e chancela CFT.
 6. **Administração Central & CMS (`/admin.html`):** Gestão total de especialidades, corpo clínico, convênios, comunicados, ouvidoria, banco de talentos (RH), bloqueios de agenda e trilha de auditoria.
 7. **Farmácia Hospitalar, Estoque & Almoxarifado ERP (`/farmacia.html`):** Gestão de medicamentos homologados pela ANVISA, controle de lotes com critério FEFO, entrada de NF-e (chave 44 dígitos/XML), dispensação hospitalar com **bloqueio automático de segurança contra alergias e DDI no leito**, inventário físico periódico, parametrização tributária completa (PIS/COFINS Lei 10.147, ICMS Convênio 87/02, Reforma Tributária LC 214/2025) e simulador de compatibilidade farmacológica.
-8. **Robô Conversacional de WhatsApp:** Autoatendimento via Evolution API para agendamento direto pelo chat.
+8. **Painel Executivo de Auditoria da Comissão de Farmácia e Terapêutica — CFT (`/cft.html`):** Governança clínica contínua para monitoramento de prescrições e dispensações sumariamente bloqueadas, análise de overrides justificados por médicos e farmacêuticos, deliberação colegiada e homologação em ata de pareceres oficiais e exportação de relatórios para acreditação hospitalar (ONA / JCI).
+9. **Robô Conversacional de WhatsApp:** Autoatendimento via Evolution API para agendamento direto pelo chat.
 
 ---
 
@@ -61,13 +63,13 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 * **Necessidade:** Controlar o fluxo do balcão, confirmar guias e organizar a espera.
 * **Jornada:** Acessa o `/painel.html`, ouve o alerta sonoro em novos pedidos, confirma agendamentos e marca quando o paciente chega na recepção.
 
-### Persona 4: Dr. Carlos Silva da Cruz — Médico Atendente
-* **Necessidade:** Atender pacientes com pontualidade, prescrever com segurança clínica máxima e acionar chamadas sem gritar no corredor.
-* **Jornada:** Acessa `/medico.html` no consultório, clica em "Chamar Paciente na TV", atende o paciente, visualiza alertas imediatos de alergia (ex.: anafilaxia a penicilinas) e interações graves durante a digitação da receita, preenche a justificativa clínica quando clinicamente indicado e emite documento assinado digitalmente com QR Code.
+### Persona 4: Dr. Carlos Silva da Cruz — Médico Atendente & Presidente da CFT
+* **Necessidade:** Atender pacientes com pontualidade, prescrever com segurança clínica máxima, justificar exceções assistenciais fundamentadas e auditar a prática médica hospitalar.
+* **Jornada:** Acessa `/medico.html` no consultório, é alertado visualmente se houver risco de anafilaxia ou DDI, registra a justificativa quando indispensável e, nas reuniões da CFT, acessa `/cft.html` para avaliar e homologar os eventos registrados no hospital.
 
-### Persona 5: Dra. Fernanda — Farmacêutica Hospitalar / RT Farmácia
-* **Necessidade:** Rastreabilidade estrita do estoque FEFO, conferência de prescrições hospitalares e barreira ativa contra erros de medicação.
-* **Jornada:** Acessa `/farmacia.html`, confere pedidos de dispensação, é alertada instantaneamente se um medicamento solicitado colidir com alergia registrada do paciente ou infusão ativa no leito (ex.: Ceftriaxona + Ringer Lactato), bloqueia a saída ou exige parecer justificado da CFT (Comissão de Farmácia e Terapêutica).
+### Persona 5: Dra. Fernanda — Farmacêutica Hospitalar / RT Farmácia & Secretária da CFT
+* **Necessidade:** Rastreabilidade estrita do estoque FEFO, barreira ativa contra erros de medicação na dispensação e secretariar as atas da CFT.
+* **Jornada:** Acessa `/farmacia.html`, efetua dispensações com validação automática, confere alertas de infusões incompatíveis no leito e emite relatórios analíticos de segurança no painel `/cft.html`.
 
 ### Persona 6: Roberto — Gerente Administrativo e de RH
 * **Necessidade:** Manter o site atualizado, bloquear dias de feriado e analisar candidaturas e manifestações de ouvidoria.
@@ -94,9 +96,10 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
   · index.html (CMS Público)    · /api/agendamentos          · PostgreSQL (GCP)
   · app.html (PWA Paciente)     · /api/painel & /api/tv      · SQLite Local (Fallback)
   · painel.html (Recepção)      · /api/medico (Consultório)  · Migrações Automáticas
-  · tv.html (TV Sala Espera)    · /api/clinica/* (DDI/Alerg) · Trilha de Auditoria
+  · tv.html (TV Sala Espera)    · /api/clinica/* (DDI/Alerg) · Trilha de Auditoria LGPD
   · medico.html (Prontuário)    · /api/farmacia/* (ERP/FEFO) · Base ANVISA Integrada
-  · farmacia.html (Farmácia)    · /api/admin/* (CMS Total)   · Diretrizes Clínicas DDI
+  · farmacia.html (Farmácia)    · /api/cft/* (Auditoria CFT) · Diretrizes Clínicas DDI
+  · cft.html (Painel da CFT)    · /api/admin/* (CMS Total)   · Eventos de Segurança CFT
   · admin.html (Gestão Geral)   · SSE (/api/eventos)
 ```
 
@@ -117,9 +120,9 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 * **Evolução Clínica & Prontuário:** Anotações médicas protegidas por token e trilha de auditoria.
 * **Emissão de Receituários & Atestados:** Geração de documentos com código único de validação e verificação pública.
 * **Motor Clínico de Segurança (DDI & Alergias):**
-  - **Banner de Alergias do Paciente:** Exibição destacada no topo da tela clínica (ex: Alergia grave a Penicilinas / Dipirona).
-  - **Validação em Tempo Real com Debounce:** Durante a digitação ou inserção de medicamentos, o sistema extrai fármacos e consulta a base de conhecimento e histórico de leito em milissegundos.
-  - **Detecção de Sensibilidade Cruzada:** Mapeamento inteligente de classes terapêuticas (ex.: prescrever Amoxicilina para alérgico a Penicilina aciona contraindicação severa imediata; Cefalosporinas acionam alerta moderado de sensibilidade cruzada).
+  - **Banner de Alergias do Paciente:** Exibição destacada no topo da tela clínica.
+  - **Validação em Tempo Real com Debounce:** Conforme o médico digita, o motor extrai substâncias e checa contraindicações.
+  - **Detecção de Sensibilidade Cruzada:** Mapeamento de penicilinas, cefalosporinas, dipirona, AINEs e sulfas.
   - **Bloqueio Mandatório:** Tentativa de emitir prescrição com contraindicação grave sem justificativa médica retorna erro HTTP 400 e trava o envio.
   - **Selo de Segurança CFT:** Quando o médico fornece justificativa técnica fundamentada, o documento é emitido com tarja oficial de liberação pela CFT.
 
@@ -133,12 +136,22 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 * **Entrada de NF-e & Estoque:** Chave de acesso de 44 dígitos validada, CNPJ do fornecedor, CFOP 1.102/5.102, e criação de lotes ativos com dados de fabricação, validade e local físico.
 * **Dispensação Hospitalar FEFO com Bloqueio de Segurança:**
   - Baixa com rastreabilidade total por paciente, leito ou prescrição pelo lote de vencimento mais próximo (First Expire, First Out).
-  - **Barreira Clínica Ativa:** A dispensação checa alergias cadastradas do paciente e medicações já ativas no leito. Se houver colisão (ex: dispensar Dipirona para paciente alérgico), a dispensação é sumariamente rejeitada pelo backend com HTTP 400, exigindo justificativa farmacêutica registrada para fins de auditoria.
+  - **Barreira Clínica Ativa:** A dispensação checa alergias cadastradas do paciente e medicações já ativas no leito. Se houver colisão (ex: dispensar Dipirona para paciente alérgico), a dispensação é rejeitada pelo backend com HTTP 400, exigindo justificativa farmacêutica registrada.
 * **Aba Alergias & Interações (DDI):** Painel executivo com catálogo de diretrizes de interações, gerenciador de alergias de pacientes com gravidade/sintomas e simulador interativo de compatibilidade farmacológica.
-* **Inventário Físico & Balanço:** Confronto lógico vs. contagem física, cálculo automático de divergências (sobras/faltas) e ajuste justificado.
-* **Curva ABC & KPIs:** Indicadores em tempo real do patrimônio estocado, alertas de validade (30d/90d) e classificação ABC.
 
-### 5.4. Painel Administrativo Geral & CMS (`site/admin.html`)
+### 5.4. Painel Executivo da Comissão de Farmácia e Terapêutica — CFT (`site/cft.html`)
+* **Monitoramento Contínuo de Barreiras Clínicas:** Rastreamento unificado de todas as tentativas de prescrição médica e dispensação farmacêutica que dispararam alertas graves no sistema hospitalar.
+* **Auditoria de Prescrições Bloqueadas:** Visão detalhada de eventos onde o médico ou a enfermagem foram impedidos de prosseguir devido a risco iminente de choque anafilático, intoxicação ou interação fatal.
+* **Auditoria de Overrides Justificados:** Inspeção formal de todas as liberações condicionadas a justificativa médica (ex.: dessensibilização rápida em UTI) ou farmacêutica (ex.: contato telefônico prévio com prescritor).
+* **Deliberação Colegiada & Emissão de Parecer da CFT:**
+  - `HOMOLOGADO_CFT`: Conduta assistencial e justificativa clínica aceitas formalmente pelo comitê.
+  - `RESSALVA_EDUCATIVA`: Conduta aceita com emissão de notificação formal de recomendação e boas práticas ao prescritor.
+  - `REJEITADO_CFT`: Conduta considerada inadequada com acionamento imediato da Diretoria Clínica / RT.
+  - `PENDENTE`: Caso em avaliação aguardando dados complementares ou reunião ordinária.
+* **Indicadores e Taxa de Retenção de Risco:** Painel com cálculo em tempo real da taxa de retenção (% de bloqueios efetivos), distribuição de riscos (Alergias vs DDI), ranking de profissionais envolvidos e contadores de pareceres.
+* **Exportação Oficial e Ata de Reunião:** Emissão instantânea de planilha CSV para auditoria externa e formatação elegante para impressão de Ata Oficial da CFT com campos para assinatura da equipe multidisciplinar.
+
+### 5.5. Painel Administrativo Geral & CMS (`site/admin.html`)
 * **CMS de Informações:** Edição em tempo real de Razão Social, CNES, telefones, WhatsApp de plantão, e-mails e banner de aviso de emergência.
 * **Corpo Clínico:** Cadastro e alteração de médicos, CRM, especialidades e dias de atendimento.
 * **Convênios:** Gestão de planos de saúde credenciados e regras de atendimento.
@@ -193,12 +206,13 @@ A persistência opera de forma híbrida e resiliente, utilizando PostgreSQL gere
 | `farmacia_inventario_itens` | Contagem física, confronto com sistema, apuração de divergências e justificativas |
 | `pacientes_alergias` | Registro de hipersensibilidades medicamentosas com substância, gravidade, sintomas e histórico |
 | `farmacia_interacoes` | Base de conhecimento e diretrizes clínicas de interações medicamentosas (DDI) |
+| `cft_auditoria_eventos` | Registro oficial de intervenções da CFT, prescrições e dispensações bloqueadas, justificativas e deliberações em ata |
 
 ---
 
 ## 8. Homologação e Resultados dos Testes Automatizados
 
-O sistema foi submetido a uma suíte corporativa de 40 testes automatizados de ponta a ponta (`server/test.js`), cobrindo 100% dos fluxos operacionais, clínicos, gerenciais, de farmácia e segurança clínica:
+O sistema foi submetido a uma suíte corporativa de **45 testes automatizados de ponta a ponta** (`server/test.js`), cobrindo 100% dos fluxos operacionais, clínicos, gerenciais, de farmácia e governança da CFT:
 
 1. `GET /healthz`: Verificação de saúde e conectividade do banco de dados (Status 200).
 2. `GET /api/config/public`: Carga dinâmica das configurações públicas do CMS (Status 200).
@@ -240,8 +254,13 @@ O sistema foi submetido a uma suíte corporativa de 40 testes automatizados de p
 38. `POST /api/clinica/validar-prescricao`: Detecção de interação grave DDI Ceftriaxona + Ringer Lactato com risco de precipitação microcristalina (Status 200).
 39. `POST /api/medico/documentos`: Bloqueio mandatório (HTTP 400) sem justificativa e emissão homologada com parecer clínico CFT (Status 400/201).
 40. `POST /api/farmacia/dispensar`: Bloqueio mandatório (HTTP 400) na dispensação por alergia e liberação justificada farmacêutica (Status 400/200).
+41. `GET /api/cft/metricas`: KPIs executivos da Comissão de Farmácia e Terapêutica, taxa de retenção de risco e ranking (Status 200).
+42. `GET /api/cft/eventos`: Consulta e filtragem avançada de eventos de auditoria clínica por status e tipo de risco (Status 200).
+43. Auditoria Automática de Prescrição & Dispensação: Verificação de captura contínua e fidedigna de bloqueios e overrides no histórico da CFT (Status 200).
+44. `PATCH /api/cft/eventos/:id/parecer`: Deliberação colegiada da CFT com emissão de parecer formal, relator e recomendações (Status 200).
+45. `GET /api/cft/exportar-csv`: Exportação oficial de relatório de auditoria da CFT em formato CSV para ata e acreditação hospitalar (Status 200).
 
-**Resultado: 40 de 40 testes aprovados com 100% de sucesso. ZERO ERROS.**
+**Resultado: 45 de 45 testes aprovados com 100% de sucesso. ZERO ERROS.**
 
 ---
 

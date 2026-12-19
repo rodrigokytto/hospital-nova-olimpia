@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auditoria CFT — Comissão de Farmácia e Terapêutica · HMNO</title>
+  <meta name="description" content="Painel Executivo de Auditoria da Comissão de Farmácia e Terapêutica (CFT) do Hospital e Maternidade Nova Olímpia. Monitoramento de prescrições bloqueadas e justificativas clínicas.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --azul-escuro: #0a2540;
+      --azul-header: #0f172a;
+      --verde-cft: #059669;
+      --verde-claro: #10b981;
+      --verde-bg: #ecfdf5;
+      --vermelho-alerta: #dc2626;
+      --vermelho-bg: #fef2f2;
+      --ambar-alerta: #d97706;
+      --ambar-bg: #fffbeb;
+      --azul-info: #0284c7;
+      --azul-info-bg: #f0f9ff;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --borda: #e2e8f0;
+      --borda-forte: #cbd5e1;
+      --texto: #1e293b;
+      --cinza-sub: #64748b;
+      --sans: 'Nunito Sans', system-ui, -apple-system, sans-serif;
+      --serif: 'Fraunces', Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--texto);
+      line-height: 1.5;
+      padding-bottom: 3rem;
+    }
+
+    /* Topbar */
+    header.topbar {
+      background: var(--azul-header);
+      color: #fff;
+      padding: 0.9rem 1.4rem;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .topbar-wrap {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      text-decoration: none;
+      color: #fff;
+    }
+    .logo-badge {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #fff;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      box-shadow: 0 2px 8px rgba(16,185,129,0.35);
+    }
+    .logo-texto h1 {
+      font-family: var(--serif);
+      font-size: 1.15rem;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .logo-texto span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      display: block;
+      font-weight: 700;
+    }
+
+    .nav-modulos {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .btn-nav-top {
+      color: #cbd5e1;
+      text-decoration: none;
+      background: rgba(255,255,255,0.08);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .btn-nav-top:hover {
+      background: rgba(255,255,255,0.18);
+      color: #fff;
+    }
+    .btn-nav-top.ativo {
+      background: var(--verde-cft);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(5,150,105,0.3);
+    }
+
+    .topbar-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255,255,255,0.1);
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 1.6rem auto;
+      padding: 0 1.2rem;
+    }
+
+    /* Hero Executivo */
+    .hero-cft {
+      background: linear-gradient(135deg, #0a2540 0%, #0f172a 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 1.8rem 2rem;
+      box-shadow: 0 10px 25px -5px rgba(15,23,42,0.15);
+      margin-bottom: 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.2rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-cft::after {
+      content: "CFT";
+      position: absolute;
+      right: -10px;
+      bottom: -30px;
+      font-family: var(--serif);
+      font-size: 9rem;
+      font-weight: 800;
+      color: rgba(255,255,255,0.03);
+      pointer-events: none;
+    }
+    .hero-info h2 {
+      font-family: var(--serif);
+      font-size: 1.65rem;
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .hero-info p {
+      color: #94a3b8;
+      font-size: 0.92rem;
+      max-width: 780px;
+    }
+    .hero-badge-oficial {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(16,185,129,0.2);
+      border: 1px solid rgba(16,185,129,0.35);
+      color: #6ee7b7;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.5rem;
+    }
+    .hero-acoes {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      z-index: 1;
+    }
+    .btn-acao {
+      border: 0;
+      cursor: pointer;
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-acao-primario {
+      background: #059669;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(5,150,105,0.3);
+    }
+    .btn-acao-primario:hover { background: #047857; }
+    .btn-acao-secundario {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+    }
+    .btn-acao-secundario:hover { background: rgba(255,255,255,0.22); }
+
+    /* KPIs Grid */
+    .grid-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1.1rem;
+      margin-bottom: 1.8rem;
+    }
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.25rem;
+      border: 1px solid var(--borda);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+    }
+    .kpi-label {
+      color: var(--cinza-sub);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+    .kpi-valor {
+      font-family: var(--serif);
+      font-size: 2.1rem;
+      color: var(--azul-escuro);
+      line-height: 1.1;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--cinza-sub);
+      display: block;
+    }
+    .kpi-icone {
+      position: absolute;
+      top: 1.1rem;
+      right: 1.1rem;
+      font-size: 1.4rem;
+      opacity: 0.85;
+    }
+    .kpi-card.borda-vermelha { border-left: 4px solid var(--vermelho-alerta); }
+    .kpi-card.borda-ambar { border-left: 4px solid var(--ambar-alerta); }
+    .kpi-card.borda-verde { border-left: 4px solid var(--verde-cft); }
+    .kpi-card.borda-azul { border-left: 4px solid var(--azul-info); }
+
+    /* Seções e Cards */
+    .box-painel {
+      background: var(--card-bg);
+      border-radius: 18px;
+      border: 1px solid var(--borda);
+      padding: 1.5rem;
+      margin-bottom: 1.8rem;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.025);
+    }
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--borda);
+    }
+    .box-header h3 {
+      font-family: var(--serif);
+      font-size: 1.25rem;
+      color: var(--azul-escuro);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .box-header p {
+      color: var(--cinza-sub);
+      font-size: 0.86rem;
+      margin-top: 0.15rem;
+    }
+
+    /* Linha de Filtros */
+    .filtros-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.8rem;
+      align-items: center;
+      margin-bottom: 1.2rem;
+      background: #f1f5f9;
+      padding: 1rem;
+      border-radius: 14px;
+      border: 1px solid var(--borda);
+    }
+    .filtros-grid input, .filtros-grid select {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--borda-forte);
+      background: #fff;
+      color: var(--texto);
+      width: 100%;
+    }
+    .filtros-grid input:focus, .filtros-grid select:focus {
+      outline: none;
+      border-color: var(--verde-cft);
+      box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+    }
+
+    /* Tabela */
+    .tabela-wrapper {
+      border-radius: 14px;
+      border: 1px solid var(--borda);
+      overflow-x: auto;
+      background: #fff;
+    }
+    table.tb-cft {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+    table.tb-cft th {
+      background: #f8fafc;
+      padding: 0.85rem 1rem;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--cinza-sub);
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--borda);
+      white-space: nowrap;
+    }
+    table.tb-cft td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--borda);
+      vertical-align: middle;
+    }
+    table.tb-cft tr:hover td {
+      background: #f8fafc;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+    .badge-bloqueado {
+      background: var(--vermelho-bg);
+      color: var(--vermelho-alerta);
+      border: 1px solid #fecaca;
+    }
+    .badge-liberado {
+      background: var(--ambar-bg);
+      color: #b45309;
+      border: 1px solid #fde68a;
+    }
+    .badge-homologado {
+      background: var(--verde-bg);
+      color: var(--verde-cft);
+      border: 1px solid #a7f3d0;
+    }
+    .badge-ressalva {
+      background: var(--azul-info-bg);
+      color: var(--azul-info);
+      border: 1px solid #bae6fd;
+    }
+    .badge-pendente {
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .badge-rejeitado {
+      background: #450a0a;
+      color: #fecaca;
+      border: 1px solid #7f1d1d;
+    }
+
+    .badge-origem-med {
+      background: #e0e7ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+    }
+    .badge-origem-far {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Justificativa Box */
+    .justificativa-box {
+      background: #f8fafc;
+      border-left: 3px solid #cbd5e1;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      color: #334155;
+      border-radius: 0 6px 6px 0;
+      max-width: 320px;
+      white-space: normal;
+      word-break: break-word;
+    }
+    .justificativa-box.tem-texto {
+      border-left-color: var(--ambar-alerta);
+      background: #fffbeb;
+      color: #92400e;
+      font-style: italic;
+    }
+
+    /* Botão de Ação na Tabela */
+    .btn-avaliar {
+      background: #0f172a;
+      color: #fff;
+      border: 0;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background 0.15s;
+    }
+    .btn-avaliar:hover {
+      background: #1e293b;
+    }
+
+    /* Modal de Deliberação CFT */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(15,23,42,0.65);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-overlay.aberto {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+      border: 1px solid var(--borda);
+      padding: 1.8rem;
+      position: relative;
+    }
+    .modal-fechar {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.2rem;
+      background: #f1f5f9;
+      border: 0;
+      font-size: 1.2rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cinza-sub);
+    }
+    .modal-fechar:hover { background: #e2e8f0; color: var(--texto); }
+
+    .modal-titulo {
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      color: var(--azul-escuro);
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .modal-sub {
+      font-size: 0.85rem;
+      color: var(--cinza-sub);
+      margin-bottom: 1.2rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid var(--borda);
+    }
+
+    .detalhe-caso {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 1rem;
+      border: 1px solid var(--borda);
+      margin-bottom: 1.2rem;
+      font-size: 0.86rem;
+    }
+    .detalhe-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .detalhe-grid strong { color: var(--cinza-sub); font-size: 0.74rem; text-transform: uppercase; display: block; }
+
+    .form-grupo {
+      margin-bottom: 1.1rem;
+    }
+    .form-grupo label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--azul-escuro);
+      margin-bottom: 0.35rem;
+    }
+    .form-grupo select, .form-grupo input, .form-grupo textarea {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      padding: 0.65rem 0.85rem;
+      border-radius: 10px;
+      border: 1px solid var(--borda-forte);
+      background: #fff;
+    }
+    .form-grupo textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+    .form-grupo select:focus, .form-grupo input:focus, .form-grupo textarea:focus {
+      outline: none;
+      border-color: var(--verde-cft);
+      box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
+    }
+
+    /* Impressão / Ata Oficial */
+    @media print {
+      header.topbar, .hero-acoes, .filtros-grid, .modal-overlay, .btn-avaliar, .btn-nav-top {
+        display: none !important;
+      }
+      body { background: #fff; padding: 0; color: #000; font-size: 10pt; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .hero-cft { background: none; color: #000; box-shadow: none; border: 1px solid #000; padding: 1rem; }
+      .hero-cft h2 { color: #000; }
+      .hero-cft p { color: #333; }
+      .kpi-card { border: 1px solid #ccc; box-shadow: none; }
+      table.tb-cft { border: 1px solid #000; }
+      table.tb-cft th, table.tb-cft td { border: 1px solid #ddd; padding: 0.4rem; font-size: 8.5pt; }
+      .box-painel { border: 0; box-shadow: none; padding: 0; margin-bottom: 1.5rem; }
+      .print-rodape-ata {
+        display: block !important;
+        margin-top: 3rem;
+        page-break-inside: avoid;
+      }
+    }
+    .print-rodape-ata { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- Header Topbar -->
+<header class="topbar">
+  <div class="topbar-wrap">
+    <a href="/cft" class="logo-box">
+      <div class="logo-badge">⚖️</div>
+      <div class="logo-texto">
+        <h1>Hospital e Maternidade Nova Olímpia</h1>
+        <span>Comissão de Farmácia e Terapêutica (CFT)</span>
+      </div>
+    </a>
+
+    <nav class="nav-modulos">
+      <a href="/" class="btn-nav-top">Portal</a>
+      <a href="/painel" class="btn-nav-top">Recepção</a>
+      <a href="/medico" class="btn-nav-top">Médico</a>
+      <a href="/farmacia" class="btn-nav-top">Farmácia</a>
+      <a href="/cft" class="btn-nav-top ativo">Auditoria CFT</a>
+      <a href="/admin" class="btn-nav-top">Admin</a>
+    </nav>
+
+    <div class="topbar-status">
+      <span class="status-dot"></span>
+      <span id="label-conexao">CFT Conectada</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Hero Executivo da CFT -->
+  <section class="hero-cft">
+    <div class="hero-info">
+      <div class="hero-badge-oficial">Portaria Institucional CFT/HMNO nº 04/2026 · Segurança do Paciente</div>
+      <h2>Painel de Auditoria Farmacoterapêutica & Overrides</h2>
+      <p>
+        Monitoramento oficial de barreiras de segurança clínica: rastreamento de prescrições e dispensações sumariamente bloqueadas, justificativas técnicas registradas e deliberações de homologação pela Comissão de Farmácia e Terapêutica.
+      </p>
+    </div>
+    <div class="hero-acoes">
+      <button class="btn-acao btn-acao-primario" onclick="exportarCsvCft()">
+        <span>📥</span> Exportar CSV Oficial
+      </button>
+      <button class="btn-acao btn-acao-secundario" onclick="window.print()">
+        <span>🖨️</span> Imprimir Ata da CFT
+      </button>
+      <button class="btn-acao btn-acao-secundario" onclick="carregarDadosCft()">
+        <span>🔄</span> Atualizar
+      </button>
+    </div>
+  </section>
+
+  <!-- KPIs de Desempenho e Segurança Clínica -->
+  <section class="grid-kpis">
+    <div class="kpi-card borda-azul">
+      <span class="kpi-icone">📊</span>
+      <span class="kpi-label">Eventos Auditados</span>
+      <b class="kpi-valor" id="kpi-total-eventos">0</b>
+      <span class="kpi-sub">Total de intervenções registradas</span>
+    </div>
+
+    <div class="kpi-card borda-vermelha">
+      <span class="kpi-icone">⛔</span>
+      <span class="kpi-label">Bloqueios Efetivos</span>
+      <b class="kpi-valor" id="kpi-total-bloqueados" style="color:var(--vermelho-alerta);">0</b>
+      <span class="kpi-sub">Barrados sem emissão (<span id="kpi-taxa-retencao">0</span>% retenção)</span>
+    </div>
+
+    <div class="kpi-card borda-ambar">
+      <span class="kpi-icone">⚠️</span>
+      <span class="kpi-label">Overrides Justificados</span>
+      <b class="kpi-valor" id="kpi-total-justificados" style="color:var(--ambar-alerta);">0</b>
+      <span class="kpi-sub">Liberados sob parecer do profissional</span>
+    </div>
+
+    <div class="kpi-card borda-verde">
+      <span class="kpi-icone">⚖️</span>
+      <span class="kpi-label">Homologados pela CFT</span>
+      <b class="kpi-valor" id="kpi-total-homologados" style="color:var(--verde-cft);">0</b>
+      <span class="kpi-sub">Conduta validada pelo comitê</span>
+    </div>
+
+    <div class="kpi-card">
+      <span class="kpi-icone">⏳</span>
+      <span class="kpi-label">Pendentes de Parecer</span>
+      <b class="kpi-valor" id="kpi-total-pendentes" style="color:#64748b;">0</b>
+      <span class="kpi-sub">Aguardando análise da comissão</span>
+    </div>
+  </section>
+
+  <!-- Tabela de Auditoria com Filtros Dinâmicos -->
+  <section class="box-painel">
+    <div class="box-header">
+      <div>
+        <h3>📋 Registro Cronológico de Eventos de Segurança Farmacológica</h3>
+        <p>Acompanhe detalhadamente cada prescrição ou dispensação que disparou alerta de alergia ou interação grave.</p>
+      </div>
+      <div>
+        <span style="font-size:0.82rem; color:var(--cinza-sub); font-weight:700;">
+          Exibindo <span id="contador-tabela">0</span> registros
+        </span>
+      </div>
+    </div>
+
+    <!-- Barra de Filtros -->
+    <div class="filtros-grid">
+      <input type="text" id="filtro-busca" placeholder="🔍 Buscar por paciente, medicamento ou profissional..." oninput="filtrarEventosLocal()">
+      
+      <select id="filtro-status" onchange="carregarDadosCft()">
+        <option value="">Status: Todos</option>
+        <option value="BLOQUEADO">⛔ Apenas Bloqueados</option>
+        <option value="LIBERADO_COM_JUSTIFICATIVA">⚠️ Apenas Liberados c/ Justificativa</option>
+      </select>
+
+      <select id="filtro-origem" onchange="carregarDadosCft()">
+        <option value="">Origem: Todas</option>
+        <option value="PRESCRICAO_MEDICA">🩺 Prescrição Médica</option>
+        <option value="DISPENSACAO_FARMACIA">💊 Dispensação Farmácia</option>
+      </select>
+
+      <select id="filtro-risco" onchange="carregarDadosCft()">
+        <option value="">Risco: Todos</option>
+        <option value="ALERGIA">🧬 Alergia / Sensibilidade</option>
+        <option value="INTERACAO">⚡ Interação Medicamentosa (DDI)</option>
+        <option value="MISTO">🧬⚡ Misto (Alergia + DDI)</option>
+      </select>
+
+      <select id="filtro-parecer" onchange="carregarDadosCft()">
+        <option value="">Parecer CFT: Todos</option>
+        <option value="PENDENTE">⏳ Pendente de Parecer</option>
+        <option value="HOMOLOGADO_CFT">✅ Homologado pela CFT</option>
+        <option value="RESSALVA_EDUCATIVA">📘 Ressalva Educativa</option>
+        <option value="REJEITADO_CFT">❌ Rejeitado pela CFT</option>
+      </select>
+    </div>
+
+    <!-- Tabela Responsiva -->
+    <div class="tabela-wrapper">
+      <table class="tb-cft" id="tabela-cft">
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Origem</th>
+            <th>Paciente & Leito</th>
+            <th>Profissional</th>
+            <th>Fármaco / Alerta Detectado</th>
+            <th>Status do Evento</th>
+            <th>Justificativa Apresentada</th>
+            <th>Parecer CFT</th>
+            <th style="text-align:center;">Ação</th>
+          </tr>
+        </thead>
+        <tbody id="tbody-eventos">
+          <tr>
+            <td colspan="9" style="text-align:center; padding:2rem; color:var(--cinza-sub);">
+              Carregando eventos de auditoria da CFT...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Resumo da Reunião da CFT para Impressão de Ata -->
+  <section class="print-rodape-ata">
+    <div style="border-top: 2px solid #000; padding-top: 1.5rem; margin-top: 2rem;">
+      <h4 style="font-family:var(--serif); margin-bottom: 0.5rem;">TERMO DE DELIBERAÇÃO E ENCERRAMENTO DA ATA — CFT/HMNO</h4>
+      <p style="font-size: 8.5pt; color: #444; line-height: 1.4; margin-bottom: 2rem;">
+        Aos registros supra, a Comissão de Farmácia e Terapêutica do Hospital e Maternidade Nova Olímpia avaliou a conformidade das prescrições e dispensações hospitalares bloqueadas ou liberadas por justificativa clínica, conforme diretrizes da ANVISA, RDC nº 20/2011, Portaria SVS/MS nº 344/98 e protocolos de segurança do paciente. As ressalvas educativas foram notificadas aos profissionais responsáveis.
+      </p>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 2rem; text-align: center; font-size: 8pt; margin-top: 3rem;">
+        <div>
+          <div style="border-top: 1px solid #000; padding-top: 0.3rem;">
+            <b>Dr. Carlos Silva da Cruz</b><br>
+            CRM-MT 4812 · Presidente da CFT
+          </div>
+        </div>
+        <div>
+          <div style="border-top: 1px solid #000; padding-top: 0.3rem;">
+            <b>Dra. Fernanda Lins</b><br>
+            CRF-MT 2184 · Farmacêutica RT / Secretária CFT
+          </div>
+        </div>
+        <div>
+          <div style="border-top: 1px solid #000; padding-top: 0.3rem;">
+            <b>Enfª. Coordenação Assistencial</b><br>
+            COREN-MT · Núcleo de Segurança do Paciente
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal de Deliberação e Parecer da CFT -->
+<div class="modal-overlay" id="modal-parecer">
+  <div class="modal-card">
+    <button class="modal-fechar" onclick="fecharModalParecer()">✕</button>
+    
+    <div class="modal-titulo">
+      <span>⚖️</span>
+      <span>Deliberação da Comissão de Farmácia e Terapêutica</span>
+    </div>
+    <p class="modal-sub">Avaliação colegiada de override clínico ou prescrição bloqueada.</p>
+
+    <!-- Detalhes do Caso Selecionado -->
+    <div class="detalhe-caso">
+      <div class="detalhe-grid">
+        <div>
+          <strong>Identificador do Evento</strong>
+          <span id="m-id">-</span>
+        </div>
+        <div>
+          <strong>Data / Hora do Evento</strong>
+          <span id="m-data">-</span>
+        </div>
+        <div>
+          <strong>Paciente</strong>
+          <span id="m-paciente" style="font-weight:700;">-</span>
+        </div>
+        <div>
+          <strong>Profissional Responsável</strong>
+          <span id="m-profissional">-</span>
+        </div>
+      </div>
+
+      <div style="margin-top:0.4rem;">
+        <strong style="color:var(--cinza-sub); font-size:0.74rem; text-transform:uppercase;">Alerta Clínico / Contraindicação Disparada</strong>
+        <div id="m-alerta" style="margin-top:0.2rem; font-weight:700; color:var(--vermelho-alerta);">-</div>
+      </div>
+
+      <div style="margin-top:0.6rem;">
+        <strong style="color:var(--cinza-sub); font-size:0.74rem; text-transform:uppercase;">Justificativa Registrada pelo Prescritor/Farmacêutico</strong>
+        <div id="m-justificativa" style="margin-top:0.2rem; background:#fff; padding:0.5rem; border-radius:6px; border:1px solid var(--borda); font-style:italic;">-</div>
+      </div>
+    </div>
+
+    <!-- Formulário de Parecer Oficial -->
+    <form id="form-parecer" onsubmit="salvarParecerCft(event)">
+      <input type="hidden" id="form-evento-id">
+
+      <div class="form-grupo">
+        <label for="form-parecer-select">Parecer Colegiado da CFT *</label>
+        <select id="form-parecer-select" required>
+          <option value="HOMOLOGADO_CFT">✅ Homologado (Conduta e justificativa aceitas clinicamente pela CFT)</option>
+          <option value="RESSALVA_EDUCATIVA">📘 Ressalva Educativa (Aceito com notificação formal de recomendação ao prescritor)</option>
+          <option value="REJEITADO_CFT">❌ Rejeitado pela CFT (Conduta inadequada — Notificação à Diretoria Clínica / RT)</option>
+          <option value="PENDENTE">⏳ Manter em Análise Pendente (Aguardando reunião ou dados adicionais)</option>
+        </select>
+      </div>
+
+      <div class="form-grupo">
+        <label for="form-relator">Membro Relator da CFT *</label>
+        <input type="text" id="form-relator" required placeholder="Ex: Dr. Carlos Silva (CRM-MT 4812) ou Dra. Fernanda Lins (CRF-MT 2184)" value="Comissão CFT HMNO">
+      </div>
+
+      <div class="form-grupo">
+        <label for="form-observacoes">Parecer Técnico e Recomendações da Comissão</label>
+        <textarea id="form-observacoes" placeholder="Registre a fundamentação farmacoterapêutica, conduta acordada ou orientações institucionais..."></textarea>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.6rem; margin-top:1.2rem;">
+        <button type="button" class="btn-acao btn-acao-secundario" style="color:#0f172a; border:1px solid var(--borda);" onclick="fecharModalParecer()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-acao btn-acao-primario" id="btn-salvar-parecer">
+          💾 Gravar Parecer Oficial da CFT
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  let eventosMemoria = [];
+
+  // Obter token de autenticação
+  function obterToken() {
+    return localStorage.getItem("token_hmno") || "hmno-segredo-recepcao-2026";
+  }
+
+  // Carregar dados e KPIs da CFT
+  async function carregarDadosCft() {
+    try {
+      const token = obterToken();
+      const status = document.getElementById("filtro-status").value;
+      const origem = document.getElementById("filtro-origem").value;
+      const tipoRisco = document.getElementById("filtro-risco").value;
+      const parecer = document.getElementById("filtro-parecer").value;
+
+      let url = `/api/cft/eventos?limite=150`;
+      if (status) url += `&status=${encodeURIComponent(status)}`;
+      if (origem) url += `&origem=${encodeURIComponent(origem)}`;
+      if (tipoRisco) url += `&tipoRisco=${encodeURIComponent(tipoRisco)}`;
+      if (parecer) url += `&parecer=${encodeURIComponent(parecer)}`;
+
+      // Paraleliza busca de métricas e lista de eventos
+      const [rMetricas, rEventos] = await Promise.all([
+        fetch("/api/cft/metricas", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+
+      if (rMetricas.ok) {
+        const m = await rMetricas.json();
+        document.getElementById("kpi-total-eventos").textContent = m.totalEventos || 0;
+        document.getElementById("kpi-total-bloqueados").textContent = m.totalBloqueados || 0;
+        document.getElementById("kpi-total-justificados").textContent = m.totalLiberadosJustificados || 0;
+        document.getElementById("kpi-total-homologados").textContent = m.totalHomologados || 0;
+        document.getElementById("kpi-total-pendentes").textContent = m.totalPendentes || 0;
+        document.getElementById("kpi-taxa-retencao").textContent = m.taxaBloqueioEfetivo || 0;
+      }
+
+      if (rEventos.ok) {
+        eventosMemoria = await rEventos.json();
+        filtrarEventosLocal();
+      }
+    } catch (err) {
+      console.error("Erro ao carregar dados CFT:", err);
+    }
+  }
+
+  // Filtragem local por busca de texto
+  function filtrarEventosLocal() {
+    const termo = (document.getElementById("filtro-busca").value || "").toLowerCase().trim();
+    const filtrados = eventosMemoria.filter(e => {
+      if (!termo) return true;
+      return (
+        (e.paciente_nome && e.paciente_nome.toLowerCase().includes(termo)) ||
+        (e.profissional_nome && e.profissional_nome.toLowerCase().includes(termo)) ||
+        (e.medicamento_nome && e.medicamento_nome.toLowerCase().includes(termo)) ||
+        (e.conteudo_prescricao && e.conteudo_prescricao.toLowerCase().includes(termo)) ||
+        (e.justificativa_registrada && e.justificativa_registrada.toLowerCase().includes(termo))
+      );
+    });
+
+    renderizarTabela(filtrados);
+  }
+
+  // Renderizar linhas da tabela
+  function renderizarTabela(eventos) {
+    const tbody = document.getElementById("tbody-eventos");
+    document.getElementById("contador-tabela").textContent = eventos.length;
+
+    if (!eventos || eventos.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="9" style="text-align:center; padding:2.5rem; color:var(--cinza-sub);">
+            Nenhum evento de segurança farmacológica encontrado para os filtros selecionados.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = eventos.map(e => {
+      // Formatação de data
+      const dataHora = e.criado_em ? new Date(e.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "-";
+
+      // Badge Origem
+      const badgeOrigem = e.origem === "PRESCRICAO_MEDICA" 
+        ? `<span class="badge badge-origem-med">🩺 Prescrição</span>`
+        : `<span class="badge badge-origem-far">💊 Dispensação</span>`;
+
+      // Badge Status Evento
+      const badgeStatus = e.status_evento === "BLOQUEADO"
+        ? `<span class="badge badge-bloqueado">⛔ BLOQUEADO</span>`
+        : `<span class="badge badge-liberado">⚠️ LIBERADO C/ JUST.</span>`;
+
+      // Badge Parecer CFT
+      let badgeParecer = `<span class="badge badge-pendente">⏳ PENDENTE</span>`;
+      if (e.parecer_cft === "HOMOLOGADO_CFT") badgeParecer = `<span class="badge badge-homologado">✅ HOMOLOGADO</span>`;
+      else if (e.parecer_cft === "RESSALVA_EDUCATIVA") badgeParecer = `<span class="badge badge-ressalva">📘 RESSALVA EDUC.</span>`;
+      else if (e.parecer_cft === "REJEITADO_CFT") badgeParecer = `<span class="badge badge-rejeitado">❌ REJEITADO</span>`;
+
+      // Parse dos alertas clínicos
+      let alertasTexto = "Alerta Clínico";
+      try {
+        const alts = JSON.parse(e.alertas_json || "[]");
+        if (alts.length > 0) {
+          alertasTexto = alts.map(a => a.titulo || a.mensagem || a.substancia).join("<br>");
+        }
+      } catch (_) {
+        alertasTexto = e.tipo_risco || "Interação/Alergia";
+      }
+
+      // Justificativa formatada
+      const justifHtml = e.justificativa_registrada 
+        ? `<div class="justificativa-box tem-texto" title="${escapeHtml(e.justificativa_registrada)}">"${escapeHtml(e.justificativa_registrada)}"</div>`
+        : `<div class="justificativa-box" style="color:var(--cinza-sub); font-style:italic;">Sem justificativa (Emissão Bloqueada)</div>`;
+
+      const leitoInfo = e.leito_id ? `<span style="font-size:0.75rem; color:var(--cinza-sub); display:block;">Leito: <b>${escapeHtml(e.leito_id)}</b></span>` : "";
+
+      return `
+        <tr>
+          <td style="white-space:nowrap; font-size:0.8rem; font-weight:700; color:var(--azul-escuro);">${dataHora}</td>
+          <td>${badgeOrigem}</td>
+          <td>
+            <b>${escapeHtml(e.paciente_nome)}</b>
+            ${leitoInfo}
+          </td>
+          <td>
+            <div style="font-weight:700;">${escapeHtml(e.profissional_nome)}</div>
+            <div style="font-size:0.75rem; color:var(--cinza-sub);">${escapeHtml(e.profissional_registro || e.profissional_tipo)}</div>
+          </td>
+          <td>
+            <div style="font-weight:700; color:#0f172a; margin-bottom:0.15rem;">
+              ${escapeHtml(e.medicamento_nome || (e.conteudo_prescricao ? e.conteudo_prescricao.slice(0, 45) + '...' : 'Prescrição'))}
+            </div>
+            <div style="font-size:0.75rem; color:var(--vermelho-alerta); line-height:1.2;">
+              ${alertasTexto}
+            </div>
+          </td>
+          <td>${badgeStatus}</td>
+          <td>${justifHtml}</td>
+          <td>${badgeParecer}</td>
+          <td style="text-align:center;">
+            <button class="btn-avaliar" onclick="abrirModalParecer('${e.id}')">
+              <span>⚖️</span> Parecer
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  // Abrir Modal de Deliberação CFT
+  function abrirModalParecer(id) {
+    const e = eventosMemoria.find(x => x.id === id);
+    if (!e) return;
+
+    document.getElementById("form-evento-id").value = e.id;
+    document.getElementById("m-id").textContent = e.id;
+    document.getElementById("m-data").textContent = e.criado_em ? new Date(e.criado_em).toLocaleString("pt-BR") : "-";
+    document.getElementById("m-paciente").textContent = `${e.paciente_nome} ${e.leito_id ? '(Leito: ' + e.leito_id + ')' : ''}`;
+    document.getElementById("m-profissional").textContent = `${e.profissional_nome} (${e.profissional_registro || e.profissional_tipo})`;
+
+    // Alerta
+    try {
+      const alts = JSON.parse(e.alertas_json || "[]");
+      document.getElementById("m-alerta").innerHTML = alts.map(a => `• ${a.titulo || ''}: ${a.mensagem || ''}`).join("<br>") || e.tipo_risco;
+    } catch (_) {
+      document.getElementById("m-alerta").textContent = e.tipo_risco;
+    }
+
+    // Justificativa
+    document.getElementById("m-justificativa").textContent = e.justificativa_registrada 
+      ? `"${e.justificativa_registrada}"`
+      : "Nenhuma justificativa apresentada. O evento foi sumariamente bloqueado pelo sistema de proteção ao paciente.";
+
+    // Preenchimento de campos existentes se houver
+    document.getElementById("form-parecer-select").value = e.parecer_cft || "HOMOLOGADO_CFT";
+    document.getElementById("form-relator").value = e.parecer_relator || "Dr. Carlos Silva da Cruz (Presidente CFT)";
+    document.getElementById("form-observacoes").value = e.parecer_observacoes || "";
+
+    document.getElementById("modal-parecer").classList.add("aberto");
+  }
+
+  function fecharModalParecer() {
+    document.getElementById("modal-parecer").classList.remove("aberto");
+  }
+
+  // Salvar Parecer da CFT
+  async function salvarParecerCft(evt) {
+    evt.preventDefault();
+    const btn = document.getElementById("btn-salvar-parecer");
+    btn.disabled = true;
+    btn.textContent = "Gravando...";
+
+    const id = document.getElementById("form-evento-id").value;
+    const parecerCft = document.getElementById("form-parecer-select").value;
+    const parecerRelator = document.getElementById("form-relator").value;
+    const parecerObservacoes = document.getElementById("form-observacoes").value;
+
+    try {
+      const token = obterToken();
+      const r = await fetch(`/api/cft/eventos/${id}/parecer`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ parecerCft, parecerRelator, parecerObservacoes })
+      });
+
+      if (r.ok) {
+        fecharModalParecer();
+        await carregarDadosCft();
+      } else {
+        const d = await r.json();
+        alert("Erro ao gravar parecer da CFT: " + (d.erro || "Falha na requisição"));
+      }
+    } catch (err) {
+      alert("Falha de conexão com o servidor: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "💾 Gravar Parecer Oficial da CFT";
+    }
+  }
+
+  // Exportar Relatório CSV Oficial
+  function exportarCsvCft() {
+    const token = obterToken();
+    window.location.href = `/api/cft/exportar-csv?token=${encodeURIComponent(token)}`;
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // Inicialização
+  document.addEventListener("DOMContentLoaded", () => {
+    carregarDadosCft();
+
+    // Sincronização Server-Sent Events (SSE)
+    if (!!window.EventSource) {
+      const sse = new EventSource("/api/eventos");
+      sse.addEventListener("farmacia_dispensacao_realizada", () => carregarDadosCft());
+      sse.addEventListener("documento_emitido", () => carregarDadosCft());
+      sse.onopen = () => {
+        document.getElementById("label-conexao").textContent = "Tempo Real Ativo";
+      };
+      sse.onerror = () => {
+        document.getElementById("label-conexao").textContent = "Polling Ativo";
+      };
+    }
+  });
+</script>
+
+</body>
+</html>

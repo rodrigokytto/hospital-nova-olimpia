@@ -3,7 +3,7 @@
 // Hospital e Maternidade Nova Olímpia · Protocolo ANVISA / CFT
 // Detecção Automática de Interações Medicamentosas (DDI) & Alergias
 // =============================================================
-import { query } from "./db.js";
+import { query, getDatabaseStatus } from "./db.js";
 
 // Mapeamento de famílias e sensibilidade cruzada
 const REGRAS_ALERGIAS_CRUZADAS = [
@@ -154,12 +154,17 @@ export async function validarSegurancaPrescricao({
   // 3. Buscar medicamentos recentes já administrados/dispensados ao paciente ou no leito nas últimas 24h
   let medicamentosAnteriores = [];
   try {
+    const statusDb = getDatabaseStatus ? getDatabaseStatus() : { driver: "sqlite" };
+    const condTempo = statusDb.driver === "pg"
+      ? "m.criado_em >= now() - interval '24 hours'"
+      : "m.criado_em >= datetime('now', '-24 hours')";
+
     const { rows: movs } = await query(`
       SELECT m.*, med.nome_comercial, med.principio_ativo
       FROM farmacia_movimentacoes m
       JOIN farmacia_medicamentos med ON med.id = m.medicamento_id
       WHERE m.tipo LIKE 'DISPENSACAO%'
-        AND (m.criado_em >= datetime('now', '-24 hours') OR m.criado_em >= now() - interval '24 hours')
+        AND ${condTempo}
         AND (
           ($1 != '' AND LOWER(m.paciente_nome) LIKE $2)
           OR ($3 != '' AND m.leito_id = $3)
