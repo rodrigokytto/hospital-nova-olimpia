@@ -882,7 +882,10 @@ async function gerarDocumentoOficial() {
 
     if (!r.ok) {
       if (data.bloqueioSeguranca) {
-        alert(`🚫 BLOQUEIO DE SEGURANÇA CLÍNICA:\n\n${data.erro}`);
+        const avisoCft = data.notificacaoCft && data.notificacaoCft.disparada
+          ? "\n\n🚨 NOTIFICAÇÃO AUTOMÁTICA CFT: A Comissão de Farmácia e Terapêutica foi notificada deste bloqueio em tempo real via canais de emergência (Painel, E-mail e WhatsApp)."
+          : "";
+        alert(`🚫 BLOQUEIO DE SEGURANÇA CLÍNICA:\n\n${data.erro}${avisoCft}`);
         document.getElementById("bloco-justificativa-prescricao").style.display = "block";
         document.getElementById("doc-justificativa-medica").focus();
       } else {

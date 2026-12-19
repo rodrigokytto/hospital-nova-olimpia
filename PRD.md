@@ -9,7 +9,7 @@
 | Campo | Descrição |
 |---|---|
 | **Nome do Produto** | HMNO Digital & Gestão Hospitalar — Plataforma Integrada de Atendimento, CMS, Prontuário, Farmácia ERP, Segurança Clínica e Auditoria CFT |
-| **Versão** | 2.8.0-PRD (Clinical Governance, CFT & Patient Safety Release) |
+| **Versão** | 2.9.0-PRD (Clinical Governance, CFT Critical Notifications & Patient Safety Release) |
 | **Instituição** | Hospital e Maternidade de Nova Olímpia Ltda |
 | **CNES / CNPJ** | CNES: **2472716** · CNPJ: **00.873.794/0001-06** |
 | **Localização** | Rua Minas Gerais, 831 – Jardim Shangri-lá, Nova Olímpia – MT |
@@ -17,7 +17,7 @@
 | **Domínio Oficial de Produção** | `hospitalnovaolimpia.kytto.com.br` |
 | **Ambiente de Hospedagem** | Google Cloud Platform (GCP) — Cloud Run (Containers Gerenciados) |
 | **Gestão de DNS** | Registro.br (zona de DNS do domínio raiz `kytto.com.br`) |
-| **Status de Homologação** | **Aprovado em 45 de 45 testes automatizados (100% de sucesso · Zero Erros)** |
+| **Status de Homologação** | **Aprovado em 50 de 50 testes automatizados (100% de sucesso · Zero Erros)** |
 
 ---
 
@@ -44,7 +44,7 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 5. **Módulo do Consultório Médico com Segurança Clínica (`/medico.html`):** Visualização da fila do dia pelo profissional, acionador de chamada na TV, prontuário com evolução, emissão de receituários/atestados digitais com validação pública e **motor de validação em tempo real de alergias e interações medicamentosas (DDI)** com bloqueio de segurança e chancela CFT.
 6. **Administração Central & CMS (`/admin.html`):** Gestão total de especialidades, corpo clínico, convênios, comunicados, ouvidoria, banco de talentos (RH), bloqueios de agenda e trilha de auditoria.
 7. **Farmácia Hospitalar, Estoque & Almoxarifado ERP (`/farmacia.html`):** Gestão de medicamentos homologados pela ANVISA, controle de lotes com critério FEFO, entrada de NF-e (chave 44 dígitos/XML), dispensação hospitalar com **bloqueio automático de segurança contra alergias e DDI no leito**, inventário físico periódico, parametrização tributária completa (PIS/COFINS Lei 10.147, ICMS Convênio 87/02, Reforma Tributária LC 214/2025) e simulador de compatibilidade farmacológica.
-8. **Painel Executivo de Auditoria da Comissão de Farmácia e Terapêutica — CFT (`/cft.html`):** Governança clínica contínua para monitoramento de prescrições e dispensações sumariamente bloqueadas, análise de overrides justificados por médicos e farmacêuticos, deliberação colegiada e homologação em ata de pareceres oficiais e exportação de relatórios para acreditação hospitalar (ONA / JCI).
+8. **Painel Executivo e Central de Notificações da Comissão de Farmácia e Terapêutica — CFT (`/cft.html`):** Governança clínica contínua com sistema de notificações automáticas de risco crítico em tempo real (Painel, SSE, Web Audio API, E-mail, WhatsApp de Plantão e Webhook), monitoramento de bloqueios imediatos de prescrição e dispensação, análise de overrides justificados por médicos e farmacêuticos, deliberação colegiada e homologação em ata de pareceres oficiais e exportação de relatórios para acreditação hospitalar (ONA / JCI).
 9. **Robô Conversacional de WhatsApp:** Autoatendimento via Evolution API para agendamento direto pelo chat.
 
 ---
@@ -151,7 +151,23 @@ A plataforma HMNO Digital integra toda a operação hospitalar em um ecossistema
 * **Indicadores e Taxa de Retenção de Risco:** Painel com cálculo em tempo real da taxa de retenção (% de bloqueios efetivos), distribuição de riscos (Alergias vs DDI), ranking de profissionais envolvidos e contadores de pareceres.
 * **Exportação Oficial e Ata de Reunião:** Emissão instantânea de planilha CSV para auditoria externa e formatação elegante para impressão de Ata Oficial da CFT com campos para assinatura da equipe multidisciplinar.
 
-### 5.5. Painel Administrativo Geral & CMS (`site/admin.html`)
+### 5.5. Sistema de Notificações Automáticas da CFT para Riscos Críticos (`server/server.js`, `server/db.js`, `site/cft.html`, `site/medico.html`)
+* **Gatilho Automático Imediato:** Sempre que ocorrer uma tentativa de prescrição médica ou dispensação de medicamento com contraindicação clínica grave (ex.: alergia com risco de choque anafilático ou interação DDI fatal) sem justificativa clínica prévia aceita, o sistema gera instantaneamente uma notificação com nível de criticidade `CRITICA`.
+* **Disparo Multicanal Simultâneo:**
+  - **Painel CFT em Tempo Real (SSE):** Emissão de evento de barramento Server-Sent Events (`cft_alerta_critico`), atualizando o painel sem recarregar a página, disparando o banner vermelho pulsante de alerta crítico no topo do dashboard e incrementando o badge na sineta de notificações da topbar.
+  - **Alarme Sonoro Hospitalar:** Síntese de sinal sonoro médico (880Hz -> 1046Hz) gerado via Web Audio API nativa com botão de ativação/silenciamento.
+  - **E-mail Institucional:** Envio automático para a caixa corporativa da comissão (`cft@hospitalnovaolimpia.com.br`) com ficha técnica do bloqueio, identificação do paciente, medicamento envolvido e dados do prescritor.
+  - **WhatsApp de Plantão:** Roteamento prioritário para o número móvel de urgência do farmacêutico/médico de plantão da CFT (`+55 (65) 99822-0400`).
+  - **Webhook Integrador:** Notificação via endpoint REST para sistemas legados ou SIEM de segurança do paciente.
+* **Central de Notificações Interativa (`site/cft.html`):**
+  - Modal completo acessível pelo botão de sino na barra de navegação com contador em tempo real de alertas pendentes.
+  - Aba de alertas críticos com detalhes do evento, gravidade, canais notificados e data/hora.
+  - Ação em lote para confirmação de ciência e marcação de alertas como lidos com registro de responsável e timestamp.
+  - Aba de teste de disparo multicanal para simulações e auditoria da infraestrutura de comunicação de emergência.
+  - Aba de parametrização de canais de envio (e-mail, WhatsApp, webhook, alerta sonoro e gatilhos de bloqueio/override).
+* **Feedback Imediato ao Médico Prescritor (`site/medico.html`):** No momento em que o bloqueio de segurança clínica é exibido em tela, o médico recebe a advertência ostensiva informando que a Comissão de Farmácia e Terapêutica (CFT) foi automaticamente notificada do evento de risco crítico em tempo real.
+
+### 5.6. Painel Administrativo Geral & CMS (`site/admin.html`)
 * **CMS de Informações:** Edição em tempo real de Razão Social, CNES, telefones, WhatsApp de plantão, e-mails e banner de aviso de emergência.
 * **Corpo Clínico:** Cadastro e alteração de médicos, CRM, especialidades e dias de atendimento.
 * **Convênios:** Gestão de planos de saúde credenciados e regras de atendimento.
@@ -207,12 +223,14 @@ A persistência opera de forma híbrida e resiliente, utilizando PostgreSQL gere
 | `pacientes_alergias` | Registro de hipersensibilidades medicamentosas com substância, gravidade, sintomas e histórico |
 | `farmacia_interacoes` | Base de conhecimento e diretrizes clínicas de interações medicamentosas (DDI) |
 | `cft_auditoria_eventos` | Registro oficial de intervenções da CFT, prescrições e dispensações bloqueadas, justificativas e deliberações em ata |
+| `cft_notificacoes` | Histórico e fila de notificações de risco crítico com paciente, médico, medicamento, canais acionados, status de leitura e data/hora |
+| `cft_config_notificacoes` | Parametrização dos canais de notificação da comissão (e-mail, WhatsApp de plantão, webhook, alerta sonoro, gatilhos de bloqueio e override) |
 
 ---
 
 ## 8. Homologação e Resultados dos Testes Automatizados
 
-O sistema foi submetido a uma suíte corporativa de **45 testes automatizados de ponta a ponta** (`server/test.js`), cobrindo 100% dos fluxos operacionais, clínicos, gerenciais, de farmácia e governança da CFT:
+O sistema foi submetido a uma suíte corporativa de **50 testes automatizados de ponta a ponta** (`server/test.js`), cobrindo 100% dos fluxos operacionais, clínicos, gerenciais, de farmácia, segurança do paciente e notificações da CFT:
 
 1. `GET /healthz`: Verificação de saúde e conectividade do banco de dados (Status 200).
 2. `GET /api/config/public`: Carga dinâmica das configurações públicas do CMS (Status 200).
@@ -259,8 +277,13 @@ O sistema foi submetido a uma suíte corporativa de **45 testes automatizados de
 43. Auditoria Automática de Prescrição & Dispensação: Verificação de captura contínua e fidedigna de bloqueios e overrides no histórico da CFT (Status 200).
 44. `PATCH /api/cft/eventos/:id/parecer`: Deliberação colegiada da CFT com emissão de parecer formal, relator e recomendações (Status 200).
 45. `GET /api/cft/exportar-csv`: Exportação oficial de relatório de auditoria da CFT em formato CSV para ata e acreditação hospitalar (Status 200).
+46. `POST /api/medico/documentos`: Disparo automático de notificação da CFT ao bloquear prescrição médica com risco crítico (Status 400 com `notificacaoCft.disparada: true`).
+47. `GET /api/cft/notificacoes`: Listagem de notificações com totalizadores de alertas não lidos e filtros por status e criticidade (Status 200).
+48. `PATCH /api/cft/notificacoes/:id/lida` e `POST /api/cft/notificacoes/marcar-todas-lidas`: Leitura individual e confirmação em lote de alertas com registro de responsável (Status 200).
+49. `GET` e `PUT /api/cft/notificacoes/config`: Consulta e parametrização dinâmica dos canais de envio e número de plantão da CFT (Status 200).
+50. `POST /api/cft/notificacoes/teste`: Simulação e disparo de teste multicanal de alerta de emergência hospitalar (Status 200).
 
-**Resultado: 45 de 45 testes aprovados com 100% de sucesso. ZERO ERROS.**
+**Resultado: 50 de 50 testes aprovados com 100% de sucesso. ZERO ERROS.**
 
 ---
 

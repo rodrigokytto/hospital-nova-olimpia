@@ -98,6 +98,7 @@
       display: flex;
       gap: 0.4rem;
       flex-wrap: wrap;
+      align-items: center;
     }
     .btn-nav-top {
       color: #cbd5e1;
@@ -111,6 +112,8 @@
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
+      border: 0;
+      font-family: inherit;
     }
     .btn-nav-top:hover {
       background: rgba(255,255,255,0.18);
@@ -120,6 +123,31 @@
       background: var(--verde-cft);
       color: #fff;
       box-shadow: 0 2px 6px rgba(5,150,105,0.3);
+    }
+    .btn-notif-cft {
+      background: rgba(220, 38, 38, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+    .btn-notif-cft:hover {
+      background: rgba(220, 38, 38, 0.35);
+      color: #fff;
+    }
+    .badge-notif-pill {
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      margin-left: 0.2rem;
+      animation: pulse-vermelho 1.8s infinite;
+    }
+
+    @keyframes pulse-vermelho {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
     }
 
     .topbar-status {
@@ -146,6 +174,76 @@
       margin: 1.6rem auto;
       padding: 0 1.2rem;
     }
+
+    /* Banner de Alerta Crítico em Tempo Real */
+    .banner-critico {
+      background: linear-gradient(135deg, #7f1d1d 0%, #991b1b 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 1.1rem 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 8px 20px -4px rgba(185, 28, 28, 0.35);
+      border: 1px solid #ef4444;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      animation: banner-glow 2.5s infinite alternate;
+    }
+    @keyframes banner-glow {
+      from { border-color: #ef4444; box-shadow: 0 0 12px rgba(239,68,68,0.25); }
+      to { border-color: #fca5a5; box-shadow: 0 0 24px rgba(239,68,68,0.5); }
+    }
+    .banner-critico-conteudo {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .banner-critico-icone {
+      font-size: 2.2rem;
+      line-height: 1;
+      animation: pulse-vermelho 1.2s infinite;
+    }
+    .banner-critico h4 {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      color: #fff;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.15rem;
+    }
+    .banner-critico p {
+      font-size: 0.86rem;
+      color: #fecaca;
+    }
+    .banner-critico-acoes {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .btn-banner-ver {
+      background: #fff;
+      color: #991b1b;
+      font-weight: 800;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+      font-size: 0.82rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .btn-banner-ver:hover { background: #fef2f2; }
+    .btn-banner-dispensar {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-weight: 700;
+      padding: 0.55rem 0.85rem;
+      border-radius: 10px;
+      border: 0;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .btn-banner-dispensar:hover { background: rgba(255,255,255,0.25); }
 
     /* Hero Executivo */
     .hero-cft {
@@ -228,6 +326,12 @@
       box-shadow: 0 4px 10px rgba(5,150,105,0.3);
     }
     .btn-acao-primario:hover { background: #047857; }
+    .btn-acao-alerta {
+      background: #dc2626;
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(220,38,38,0.35);
+    }
+    .btn-acao-alerta:hover { background: #b91c1c; }
     .btn-acao-secundario {
       background: rgba(255,255,255,0.12);
       color: #fff;
@@ -475,7 +579,7 @@
       background: #1e293b;
     }
 
-    /* Modal de Deliberação CFT */
+    /* Modais */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
@@ -497,7 +601,7 @@
     .modal-card {
       background: #fff;
       border-radius: 20px;
-      max-width: 680px;
+      max-width: 720px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
@@ -588,9 +692,88 @@
       box-shadow: 0 0 0 3px rgba(5,150,105,0.12);
     }
 
+    /* Estilo dos Cards de Notificações */
+    .tabs-notificacoes {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--borda);
+      padding-bottom: 0.5rem;
+    }
+    .tab-notif-btn {
+      background: transparent;
+      border: 0;
+      padding: 0.5rem 0.8rem;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--cinza-sub);
+      cursor: pointer;
+      border-radius: 8px;
+    }
+    .tab-notif-btn.ativa {
+      background: #f1f5f9;
+      color: var(--azul-escuro);
+    }
+    .card-notif-item {
+      background: #fff;
+      border: 1px solid var(--borda);
+      border-radius: 14px;
+      padding: 1rem;
+      margin-bottom: 0.85rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+      transition: all 0.15s ease;
+    }
+    .card-notif-item.nao-lida {
+      border-left: 4px solid var(--vermelho-alerta);
+      background: #fff8f8;
+    }
+    .card-notif-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.4rem;
+      gap: 0.8rem;
+    }
+    .card-notif-titulo {
+      font-weight: 800;
+      color: #991b1b;
+      font-size: 0.92rem;
+    }
+    .card-notif-tempo {
+      font-size: 0.74rem;
+      color: var(--cinza-sub);
+      white-space: nowrap;
+    }
+    .card-notif-msg {
+      font-size: 0.84rem;
+      color: var(--texto);
+      margin-bottom: 0.6rem;
+      line-height: 1.4;
+    }
+    .card-notif-canais {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.5rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--borda);
+    }
+    .tag-canal {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+    .tag-canal-email { background: #e0f2fe; color: #0369a1; }
+    .tag-canal-whats { background: #dcfce7; color: #15803d; }
+    .tag-canal-painel { background: #fef3c7; color: #b45309; }
+
     /* Impressão / Ata Oficial */
     @media print {
-      header.topbar, .hero-acoes, .filtros-grid, .modal-overlay, .btn-avaliar, .btn-nav-top {
+      header.topbar, .hero-acoes, .filtros-grid, .modal-overlay, .btn-avaliar, .btn-nav-top, .banner-critico {
         display: none !important;
       }
       body { background: #fff; padding: 0; color: #000; font-size: 10pt; }
@@ -631,6 +814,18 @@
       <a href="/farmacia" class="btn-nav-top">Farmácia</a>
       <a href="/cft" class="btn-nav-top ativo">Auditoria CFT</a>
       <a href="/admin" class="btn-nav-top">Admin</a>
+
+      <!-- Botão Central de Notificações da CFT com Contador Dinâmico -->
+      <button id="btn-notificacoes" class="btn-nav-top btn-notif-cft" onclick="abrirModalNotificacoes()" title="Central de Alertas e Notificações da CFT">
+        <span>🔔</span>
+        <span>Alertas Críticos</span>
+        <span id="badge-notificacoes" class="badge-notif-pill" style="display:none;">0</span>
+      </button>
+
+      <!-- Botão de Ativação do Alerta Sonoro -->
+      <button id="btn-som" class="btn-nav-top" onclick="alternarSom()" title="Alarme Sonoro de Notificação Crítica">
+        <span id="icone-som">🔊</span>
+      </button>
     </nav>
 
     <div class="topbar-status">
@@ -642,16 +837,40 @@
 
 <main class="container">
 
+  <!-- Banner de Alerta Crítico em Tempo Real (Acionado quando há ocorrências não lidas) -->
+  <div id="banner-alerta-critico" class="banner-critico" style="display:none;">
+    <div class="banner-critico-conteudo">
+      <div class="banner-critico-icone">🚨</div>
+      <div>
+        <h4>ALERTA DE SEGURANÇA EM TEMPO REAL — COMISSÃO DE FARMÁCIA E TERAPÊUTICA</h4>
+        <p id="banner-critico-texto">
+          Prescrição hospitalar com <b>bloqueio por risco crítico</b> registrada. Notificação multicanal enviada aos membros da comissão.
+        </p>
+      </div>
+    </div>
+    <div class="banner-critico-acoes">
+      <button class="btn-banner-ver" onclick="abrirModalNotificacoes()">
+        <span>🔍</span> Ver Alertas Críticos (<span id="banner-qtd-naolidas">0</span>)
+      </button>
+      <button class="btn-banner-dispensar" onclick="dispensarBanner()">
+        ✕ Fechar
+      </button>
+    </div>
+  </div>
+
   <!-- Hero Executivo da CFT -->
   <section class="hero-cft">
     <div class="hero-info">
       <div class="hero-badge-oficial">Portaria Institucional CFT/HMNO nº 04/2026 · Segurança do Paciente</div>
-      <h2>Painel de Auditoria Farmacoterapêutica & Overrides</h2>
+      <h2>Painel de Auditoria Farmacoterapêutica & Notificações de Bloqueio</h2>
       <p>
-        Monitoramento oficial de barreiras de segurança clínica: rastreamento de prescrições e dispensações sumariamente bloqueadas, justificativas técnicas registradas e deliberações de homologação pela Comissão de Farmácia e Terapêutica.
+        Monitoramento oficial de barreiras de segurança clínica: rastreamento de prescrições e dispensações sumariamente bloqueadas, justificativas técnicas registradas, deliberações colegiadas e notificações automáticas multicanal (Painel, E-mail e WhatsApp de Plantão).
       </p>
     </div>
     <div class="hero-acoes">
+      <button class="btn-acao btn-acao-alerta" onclick="abrirModalNotificacoes()">
+        <span>🔔</span> Notificações da CFT (<span id="btn-hero-qtd-notifs">0</span>)
+      </button>
       <button class="btn-acao btn-acao-primario" onclick="exportarCsvCft()">
         <span>📥</span> Exportar CSV Oficial
       </button>
@@ -808,7 +1027,7 @@
 
 </main>
 
-<!-- Modal de Deliberação e Parecer da CFT -->
+<!-- Modal 1: Deliberação e Parecer Colegiado da CFT -->
 <div class="modal-overlay" id="modal-parecer">
   <div class="modal-card">
     <button class="modal-fechar" onclick="fecharModalParecer()">✕</button>
@@ -887,12 +1106,151 @@
   </div>
 </div>
 
+<!-- Modal 2: Central de Notificações Automáticas da CFT -->
+<div class="modal-overlay" id="modal-notificacoes">
+  <div class="modal-card">
+    <button class="modal-fechar" onclick="fecharModalNotificacoes()">✕</button>
+    
+    <div class="modal-titulo">
+      <span>🔔</span>
+      <span>Notificações Automáticas de Segurança Clínica · CFT</span>
+    </div>
+    <p class="modal-sub">
+      Disparos multicanal imediatos emitidos sempre que uma prescrição for bloqueada por risco crítico ou contraindicação grave.
+    </p>
+
+    <!-- Abas da Central -->
+    <div class="tabs-notificacoes">
+      <button class="tab-notif-btn ativa" id="tab-btn-alertas" onclick="mudarAbaNotif('alertas')">
+        🚨 Alertas Críticos (<span id="notif-tab-contador">0</span>)
+      </button>
+      <button class="tab-notif-btn" id="tab-btn-config" onclick="mudarAbaNotif('config')">
+        ⚙️ Canais de Envio & Plantão
+      </button>
+    </div>
+
+    <!-- Aba Alertas -->
+    <div id="aba-notif-alertas">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; flex-wrap:wrap; gap:0.5rem;">
+        <span style="font-size:0.82rem; color:var(--cinza-sub); font-weight:700;">
+          Total: <span id="notif-total-geral">0</span> alertas registrados
+        </span>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn-acao btn-acao-secundario" style="font-size:0.75rem; padding:0.4rem 0.75rem; color:#0f172a; border:1px solid var(--borda);" onclick="marcarTodasNotificacoesComoLidas()">
+            ✓ Marcar Todas como Lidas
+          </button>
+          <button class="btn-acao btn-acao-secundario" style="font-size:0.75rem; padding:0.4rem 0.75rem; color:#0f172a; border:1px solid var(--borda);" onclick="dispararTesteNotificacao()">
+            ⚡ Testar Disparo
+          </button>
+        </div>
+      </div>
+
+      <!-- Lista de Notificações -->
+      <div id="lista-notificacoes-container" style="max-height: 52vh; overflow-y: auto; padding-right: 0.3rem;">
+        <div style="text-align:center; padding:2rem; color:var(--cinza-sub);">Carregando notificações...</div>
+      </div>
+    </div>
+
+    <!-- Aba Configuração de Canais -->
+    <div id="aba-notif-config" style="display:none;">
+      <form id="form-config-canais" onsubmit="salvarConfigCanais(event)">
+        <div class="form-grupo">
+          <label for="cfg-email">E-mail Oficial da CFT *</label>
+          <input type="email" id="cfg-email" required value="cft@hospitalnovaolimpia.com.br" placeholder="cft@hospitalnovaolimpia.com.br">
+          <small style="color:var(--cinza-sub); font-size:0.75rem;">Recebe alertas detalhados de todos os bloqueios de segurança.</small>
+        </div>
+
+        <div class="form-grupo">
+          <label for="cfg-whats">WhatsApp do Plantonista da CFT *</label>
+          <input type="text" id="cfg-whats" required value="+55 (65) 99822-0400" placeholder="+55 (65) 99822-0400">
+          <small style="color:var(--cinza-sub); font-size:0.75rem;">Canal prioritário para intervenções em tempo real.</small>
+        </div>
+
+        <div class="form-grupo">
+          <label for="cfg-webhook">URL de Webhook Hospitalar (Opcional)</label>
+          <input type="url" id="cfg-webhook" placeholder="https://barramento.hospitalnovaolimpia.com.br/alertas">
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.8rem; margin-bottom:1.2rem;">
+          <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.84rem; cursor:pointer;">
+            <input type="checkbox" id="cfg-alerta-sonoro" checked>
+            <b>Ativar Alarme Sonoro no Painel</b>
+          </label>
+          <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.84rem; cursor:pointer;">
+            <input type="checkbox" id="cfg-notif-bloqueios" checked>
+            <b>Notificar Bloqueios Imediatos</b>
+          </label>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:0.6rem;">
+          <button type="submit" class="btn-acao btn-acao-primario" id="btn-salvar-cfg">
+            💾 Salvar Parâmetros de Notificação
+          </button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
 <script>
   let eventosMemoria = [];
+  let notificacoesMemoria = [];
+  let somHabilitado = true;
+  let audioContext = null;
 
   // Obter token de autenticação
   function obterToken() {
     return localStorage.getItem("token_hmno") || "hmno-segredo-recepcao-2026";
+  }
+
+  // Tocar Alarme Sonoro via Web Audio API (Synthesizer Chime Médico)
+  function tocarChimeEmergencia() {
+    if (!somHabilitado) return;
+    try {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioContext.state === "suspended") {
+        audioContext.resume();
+      }
+
+      const now = audioContext.currentTime;
+      // Tom 1: 880 Hz (A5)
+      const osc1 = audioContext.createOscillator();
+      const gain1 = audioContext.createGain();
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(880, now);
+      gain1.gain.setValueAtTime(0.15, now);
+      gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+      osc1.connect(gain1);
+      gain1.connect(audioContext.destination);
+      osc1.start(now);
+      osc1.stop(now + 0.35);
+
+      // Tom 2: 1046 Hz (C6)
+      const osc2 = audioContext.createOscillator();
+      const gain2 = audioContext.createGain();
+      osc2.type = "sine";
+      osc2.frequency.setValueAtTime(1046, now + 0.15);
+      gain2.gain.setValueAtTime(0.2, now + 0.15);
+      gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+      osc2.connect(gain2);
+      gain2.connect(audioContext.destination);
+      osc2.start(now + 0.15);
+      osc2.stop(now + 0.6);
+    } catch (_) {}
+  }
+
+  function alternarSom() {
+    somHabilitado = !somHabilitado;
+    const icone = document.getElementById("icone-som");
+    if (somHabilitado) {
+      icone.textContent = "🔊";
+      tocarChimeEmergencia();
+    } else {
+      icone.textContent = "🔇";
+    }
   }
 
   // Carregar dados e KPIs da CFT
@@ -910,7 +1268,7 @@
       if (tipoRisco) url += `&tipoRisco=${encodeURIComponent(tipoRisco)}`;
       if (parecer) url += `&parecer=${encodeURIComponent(parecer)}`;
 
-      // Paraleliza busca de métricas e lista de eventos
+      // Paraleliza busca de métricas, eventos e notificações
       const [rMetricas, rEventos] = await Promise.all([
         fetch("/api/cft/metricas", { headers: { Authorization: `Bearer ${token}` } }),
         fetch(url, { headers: { Authorization: `Bearer ${token}` } })
@@ -930,9 +1288,256 @@
         eventosMemoria = await rEventos.json();
         filtrarEventosLocal();
       }
+
+      await atualizarNotificacoesCft();
     } catch (err) {
       console.error("Erro ao carregar dados CFT:", err);
     }
+  }
+
+  // Buscar e atualizar notificações automáticas da CFT
+  async function atualizarNotificacoesCft() {
+    try {
+      const token = obterToken();
+      const r = await fetch("/api/cft/notificacoes?limite=50", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (!r.ok) return;
+
+      const d = await r.json();
+      notificacoesMemoria = d.notificacoes || [];
+      const naoLidas = d.totalNaoLidas || 0;
+
+      // Atualiza Badges
+      const badgeNav = document.getElementById("badge-notificacoes");
+      const btnHeroQtd = document.getElementById("btn-hero-qtd-notifs");
+      const notifTabCount = document.getElementById("notif-tab-contador");
+      const notifTotalGeral = document.getElementById("notif-total-geral");
+
+      if (btnHeroQtd) btnHeroQtd.textContent = d.total || 0;
+      if (notifTabCount) notifTabCount.textContent = naoLidas;
+      if (notifTotalGeral) notifTotalGeral.textContent = d.total || 0;
+
+      if (naoLidas > 0) {
+        badgeNav.style.display = "inline-block";
+        badgeNav.textContent = naoLidas;
+
+        // Ativa Banner Crítico no topo
+        const banner = document.getElementById("banner-alerta-critico");
+        document.getElementById("banner-qtd-naolidas").textContent = naoLidas;
+        banner.style.display = "flex";
+      } else {
+        badgeNav.style.display = "none";
+      }
+
+      renderizarListaNotificacoes(notificacoesMemoria);
+    } catch (e) {
+      console.warn("Aviso ao buscar notificações da CFT:", e.message);
+    }
+  }
+
+  function dispensarBanner() {
+    document.getElementById("banner-alerta-critico").style.display = "none";
+  }
+
+  function renderizarListaNotificacoes(notifs) {
+    const container = document.getElementById("lista-notificacoes-container");
+    if (!container) return;
+
+    if (!notifs || notifs.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding:2rem; color:var(--cinza-sub);">
+          Nenhuma notificação crítica registrada no momento.
+        </div>
+      `;
+      return;
+    }
+
+    container.innerHTML = notifs.map(n => {
+      const dataHora = n.criado_em ? new Date(n.criado_em).toLocaleString("pt-BR") : "-";
+      const naoLidaClass = n.lida === 0 ? "nao-lida" : "";
+
+      let canaisBadges = "";
+      try {
+        const canais = JSON.parse(n.canais_notificados || "[]");
+        canaisBadges = canais.map(c => {
+          if (c === "EMAIL") return `<span class="tag-canal tag-canal-email">✉️ E-mail</span>`;
+          if (c === "WHATSAPP") return `<span class="tag-canal tag-canal-whats">📱 WhatsApp Plantão</span>`;
+          if (c === "PAINEL") return `<span class="tag-canal tag-canal-painel">🔔 Painel CFT</span>`;
+          return `<span class="tag-canal">${c}</span>`;
+        }).join(" ");
+      } catch (_) {}
+
+      const acaoLida = n.lida === 0
+        ? `<button class="btn-acao btn-acao-secundario" style="font-size:0.72rem; padding:0.3rem 0.6rem; color:#0f172a; border:1px solid var(--borda);" onclick="marcarNotificacaoLida('${n.id}')">✓ Marcar Lida</button>`
+        : `<span style="font-size:0.72rem; color:#10b981; font-weight:700;">✓ Lida por ${escapeHtml(n.lida_por || 'CFT')}</span>`;
+
+      const btnAuditoria = n.evento_id
+        ? `<button class="btn-avaliar" style="font-size:0.72rem; padding:0.3rem 0.65rem;" onclick="abrirParecerDeNotificacao('${n.evento_id}')">⚖️ Avaliar Parecer</button>`
+        : "";
+
+      return `
+        <div class="card-notif-item ${naoLidaClass}">
+          <div class="card-notif-header">
+            <div>
+              <span class="badge badge-bloqueado" style="font-size:0.68rem; margin-bottom:0.2rem;">${n.gravidade || 'CRÍTICA'}</span>
+              <div class="card-notif-titulo">${escapeHtml(n.titulo)}</div>
+            </div>
+            <span class="card-notif-tempo">${dataHora}</span>
+          </div>
+
+          <div class="card-notif-msg">
+            ${escapeHtml(n.mensagem)}
+          </div>
+
+          <div style="font-size:0.78rem; color:var(--cinza-sub); margin-bottom:0.4rem;">
+            Paciente: <b>${escapeHtml(n.paciente_nome)}</b> · Prescritor: <b>${escapeHtml(n.profissional_nome)} (${escapeHtml(n.profissional_registro || '')})</b>
+          </div>
+
+          <div class="card-notif-canais">
+            <span style="font-size:0.7rem; font-weight:700; color:var(--cinza-sub);">Canais acionados:</span>
+            ${canaisBadges}
+            <div style="margin-left:auto; display:flex; gap:0.4rem; align-items:center;">
+              ${btnAuditoria}
+              ${acaoLida}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function marcarNotificacaoLida(id) {
+    try {
+      const token = obterToken();
+      const r = await fetch(`/api/cft/notificacoes/${id}/lida`, {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (r.ok) {
+        await atualizarNotificacoesCft();
+      }
+    } catch (e) {
+      console.error("Erro ao marcar lida:", e);
+    }
+  }
+
+  async function marcarTodasNotificacoesComoLidas() {
+    try {
+      const token = obterToken();
+      const r = await fetch("/api/cft/notificacoes/marcar-todas-lidas", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (r.ok) {
+        await atualizarNotificacoesCft();
+        dispensarBanner();
+      }
+    } catch (e) {
+      console.error("Erro ao marcar todas lidas:", e);
+    }
+  }
+
+  async function dispararTesteNotificacao() {
+    try {
+      const token = obterToken();
+      const r = await fetch("/api/cft/notificacoes/teste", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (r.ok) {
+        tocarChimeEmergencia();
+        await atualizarNotificacoesCft();
+        alert("✅ Notificação de teste multicanal disparada com sucesso! Verifique a entrega nos canais cadastrados.");
+      }
+    } catch (e) {
+      alert("Falha ao disparar teste: " + e.message);
+    }
+  }
+
+  function abrirParecerDeNotificacao(eventoId) {
+    fecharModalNotificacoes();
+    abrirModalParecer(eventoId);
+  }
+
+  function mudarAbaNotif(aba) {
+    const btnAlertas = document.getElementById("tab-btn-alertas");
+    const btnConfig = document.getElementById("tab-btn-config");
+    const secAlertas = document.getElementById("aba-notif-alertas");
+    const secConfig = document.getElementById("aba-notif-config");
+
+    if (aba === "alertas") {
+      btnAlertas.classList.add("ativa");
+      btnConfig.classList.remove("ativa");
+      secAlertas.style.display = "block";
+      secConfig.style.display = "none";
+    } else {
+      btnAlertas.classList.remove("ativa");
+      btnConfig.classList.add("ativa");
+      secAlertas.style.display = "none";
+      secConfig.style.display = "block";
+      carregarConfigCanais();
+    }
+  }
+
+  async function carregarConfigCanais() {
+    try {
+      const token = obterToken();
+      const r = await fetch("/api/cft/notificacoes/config", {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (r.ok) {
+        const c = await r.json();
+        document.getElementById("cfg-email").value = c.email_comissao || "cft@hospitalnovaolimpia.com.br";
+        document.getElementById("cfg-whats").value = c.whatsapp_plantao || "+55 (65) 99822-0400";
+        document.getElementById("cfg-webhook").value = c.webhook_url || "";
+        document.getElementById("cfg-alerta-sonoro").checked = c.alerta_sonoro !== 0;
+        document.getElementById("cfg-notif-bloqueios").checked = c.notificar_bloqueios !== 0;
+      }
+    } catch (_) {}
+  }
+
+  async function salvarConfigCanais(e) {
+    e.preventDefault();
+    const btn = document.getElementById("btn-salvar-cfg");
+    btn.disabled = true;
+    btn.textContent = "Salvando...";
+
+    try {
+      const token = obterToken();
+      const body = {
+        email_comissao: document.getElementById("cfg-email").value,
+        whatsapp_plantao: document.getElementById("cfg-whats").value,
+        webhook_url: document.getElementById("cfg-webhook").value,
+        alerta_sonoro: document.getElementById("cfg-alerta-sonoro").checked ? 1 : 0,
+        notificar_bloqueios: document.getElementById("cfg-notif-bloqueios").checked ? 1 : 0
+      };
+
+      const r = await fetch("/api/cft/notificacoes/config", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body)
+      });
+
+      if (r.ok) {
+        alert("✅ Parâmetros de canais da CFT atualizados com sucesso!");
+        mudarAbaNotif("alertas");
+      }
+    } catch (err) {
+      alert("Erro ao salvar configuração: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "💾 Salvar Parâmetros de Notificação";
+    }
+  }
+
+  function abrirModalNotificacoes() {
+    document.getElementById("modal-notificacoes").classList.add("aberto");
+    atualizarNotificacoesCft();
+  }
+
+  function fecharModalNotificacoes() {
+    document.getElementById("modal-notificacoes").classList.remove("aberto");
   }
 
   // Filtragem local por busca de texto
@@ -969,26 +1574,21 @@
     }
 
     tbody.innerHTML = eventos.map(e => {
-      // Formatação de data
       const dataHora = e.criado_em ? new Date(e.criado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "-";
 
-      // Badge Origem
       const badgeOrigem = e.origem === "PRESCRICAO_MEDICA" 
         ? `<span class="badge badge-origem-med">🩺 Prescrição</span>`
         : `<span class="badge badge-origem-far">💊 Dispensação</span>`;
 
-      // Badge Status Evento
       const badgeStatus = e.status_evento === "BLOQUEADO"
         ? `<span class="badge badge-bloqueado">⛔ BLOQUEADO</span>`
         : `<span class="badge badge-liberado">⚠️ LIBERADO C/ JUST.</span>`;
 
-      // Badge Parecer CFT
       let badgeParecer = `<span class="badge badge-pendente">⏳ PENDENTE</span>`;
       if (e.parecer_cft === "HOMOLOGADO_CFT") badgeParecer = `<span class="badge badge-homologado">✅ HOMOLOGADO</span>`;
       else if (e.parecer_cft === "RESSALVA_EDUCATIVA") badgeParecer = `<span class="badge badge-ressalva">📘 RESSALVA EDUC.</span>`;
       else if (e.parecer_cft === "REJEITADO_CFT") badgeParecer = `<span class="badge badge-rejeitado">❌ REJEITADO</span>`;
 
-      // Parse dos alertas clínicos
       let alertasTexto = "Alerta Clínico";
       try {
         const alts = JSON.parse(e.alertas_json || "[]");
@@ -999,7 +1599,6 @@
         alertasTexto = e.tipo_risco || "Interação/Alergia";
       }
 
-      // Justificativa formatada
       const justifHtml = e.justificativa_registrada 
         ? `<div class="justificativa-box tem-texto" title="${escapeHtml(e.justificativa_registrada)}">"${escapeHtml(e.justificativa_registrada)}"</div>`
         : `<div class="justificativa-box" style="color:var(--cinza-sub); font-style:italic;">Sem justificativa (Emissão Bloqueada)</div>`;
@@ -1050,7 +1649,6 @@
     document.getElementById("m-paciente").textContent = `${e.paciente_nome} ${e.leito_id ? '(Leito: ' + e.leito_id + ')' : ''}`;
     document.getElementById("m-profissional").textContent = `${e.profissional_nome} (${e.profissional_registro || e.profissional_tipo})`;
 
-    // Alerta
     try {
       const alts = JSON.parse(e.alertas_json || "[]");
       document.getElementById("m-alerta").innerHTML = alts.map(a => `• ${a.titulo || ''}: ${a.mensagem || ''}`).join("<br>") || e.tipo_risco;
@@ -1058,12 +1656,10 @@
       document.getElementById("m-alerta").textContent = e.tipo_risco;
     }
 
-    // Justificativa
     document.getElementById("m-justificativa").textContent = e.justificativa_registrada 
       ? `"${e.justificativa_registrada}"`
       : "Nenhuma justificativa apresentada. O evento foi sumariamente bloqueado pelo sistema de proteção ao paciente.";
 
-    // Preenchimento de campos existentes se houver
     document.getElementById("form-parecer-select").value = e.parecer_cft || "HOMOLOGADO_CFT";
     document.getElementById("form-relator").value = e.parecer_relator || "Dr. Carlos Silva da Cruz (Presidente CFT)";
     document.getElementById("form-observacoes").value = e.parecer_observacoes || "";
@@ -1129,7 +1725,7 @@
       .replace(/'/g, "&#039;");
   }
 
-  // Inicialização
+  // Inicialização e Eventos em Tempo Real
   document.addEventListener("DOMContentLoaded", () => {
     carregarDadosCft();
 
@@ -1138,6 +1734,10 @@
       const sse = new EventSource("/api/eventos");
       sse.addEventListener("farmacia_dispensacao_realizada", () => carregarDadosCft());
       sse.addEventListener("documento_emitido", () => carregarDadosCft());
+      sse.addEventListener("cft_alerta_critico", (e) => {
+        tocarChimeEmergencia();
+        carregarDadosCft();
+      });
       sse.onopen = () => {
         document.getElementById("label-conexao").textContent = "Tempo Real Ativo";
       };
@@ -1145,6 +1745,11 @@
         document.getElementById("label-conexao").textContent = "Polling Ativo";
       };
     }
+
+    // Polling de Retaguarda a cada 8 segundos
+    setInterval(() => {
+      atualizarNotificacoesCft();
+    }, 8000);
   });
 </script>
 

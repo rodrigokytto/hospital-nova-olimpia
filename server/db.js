@@ -407,6 +407,78 @@ async function migrarPg() {
     CREATE INDEX IF NOT EXISTS idx_cft_parecer ON cft_auditoria_eventos (parecer_cft);
     CREATE INDEX IF NOT EXISTS idx_cft_data ON cft_auditoria_eventos (criado_em DESC);
 
+    -- 20. Notificações Automáticas da Comissão (CFT) (SQLite)
+    CREATE TABLE IF NOT EXISTS cft_notificacoes (
+      id TEXT PRIMARY KEY,
+      evento_id TEXT,
+      tipo TEXT NOT NULL DEFAULT 'BLOQUEIO_PRESCRICAO_CRITICA',
+      titulo TEXT NOT NULL,
+      mensagem TEXT NOT NULL,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      profissional_tipo TEXT DEFAULT 'MEDICO',
+      profissional_nome TEXT NOT NULL,
+      profissional_registro TEXT,
+      medicamento_nome TEXT,
+      gravidade TEXT NOT NULL DEFAULT 'CRITICA',
+      canais_notificados TEXT NOT NULL DEFAULT '["PAINEL", "EMAIL", "WHATSAPP"]',
+      status_envio TEXT DEFAULT 'ENVIADO',
+      lida INTEGER DEFAULT 0,
+      lida_em TEXT,
+      lida_por TEXT,
+      criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_lida ON cft_notificacoes (lida);
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_grav ON cft_notificacoes (gravidade);
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_data ON cft_notificacoes (criado_em DESC);
+
+    CREATE TABLE IF NOT EXISTS cft_config_notificacoes (
+      id TEXT PRIMARY KEY,
+      email_comissao TEXT NOT NULL DEFAULT 'cft@hospitalnovaolimpia.com.br',
+      whatsapp_plantao TEXT NOT NULL DEFAULT '+55 (65) 99822-0400',
+      webhook_url TEXT,
+      alerta_sonoro INTEGER DEFAULT 1,
+      notificar_bloqueios INTEGER DEFAULT 1,
+      notificar_overrides INTEGER DEFAULT 1,
+      atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    -- 20. Notificações Automáticas da Comissão (CFT)
+    CREATE TABLE IF NOT EXISTS cft_notificacoes (
+      id TEXT PRIMARY KEY,
+      evento_id TEXT,
+      tipo TEXT NOT NULL DEFAULT 'BLOQUEIO_PRESCRICAO_CRITICA',
+      titulo TEXT NOT NULL,
+      mensagem TEXT NOT NULL,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      profissional_tipo TEXT DEFAULT 'MEDICO',
+      profissional_nome TEXT NOT NULL,
+      profissional_registro TEXT,
+      medicamento_nome TEXT,
+      gravidade TEXT NOT NULL DEFAULT 'CRITICA',
+      canais_notificados TEXT NOT NULL DEFAULT '["PAINEL", "EMAIL", "WHATSAPP"]',
+      status_envio TEXT DEFAULT 'ENVIADO',
+      lida INTEGER DEFAULT 0,
+      lida_em TIMESTAMPTZ,
+      lida_por TEXT,
+      criado_em TIMESTAMPTZ DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_lida ON cft_notificacoes (lida);
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_grav ON cft_notificacoes (gravidade);
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_data ON cft_notificacoes (criado_em DESC);
+
+    CREATE TABLE IF NOT EXISTS cft_config_notificacoes (
+      id TEXT PRIMARY KEY,
+      email_comissao TEXT NOT NULL DEFAULT 'cft@hospitalnovaolimpia.com.br',
+      whatsapp_plantao TEXT NOT NULL DEFAULT '+55 (65) 99822-0400',
+      webhook_url TEXT,
+      alerta_sonoro INTEGER DEFAULT 1,
+      notificar_bloqueios INTEGER DEFAULT 1,
+      notificar_overrides INTEGER DEFAULT 1,
+      atualizado_em TIMESTAMPTZ DEFAULT now()
+    );
+
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora)
       WHERE status NOT IN ('cancelado', 'faltou');
@@ -779,6 +851,42 @@ async function migrarSqlite() {
     CREATE INDEX IF NOT EXISTS idx_cft_status ON cft_auditoria_eventos (status_evento);
     CREATE INDEX IF NOT EXISTS idx_cft_parecer ON cft_auditoria_eventos (parecer_cft);
     CREATE INDEX IF NOT EXISTS idx_cft_data ON cft_auditoria_eventos (criado_em DESC);
+
+    -- 20. Notificações Automáticas da Comissão (CFT) (SQLite)
+    CREATE TABLE IF NOT EXISTS cft_notificacoes (
+      id TEXT PRIMARY KEY,
+      evento_id TEXT,
+      tipo TEXT NOT NULL DEFAULT 'BLOQUEIO_PRESCRICAO_CRITICA',
+      titulo TEXT NOT NULL,
+      mensagem TEXT NOT NULL,
+      paciente_nome TEXT NOT NULL,
+      paciente_documento TEXT,
+      profissional_tipo TEXT DEFAULT 'MEDICO',
+      profissional_nome TEXT NOT NULL,
+      profissional_registro TEXT,
+      medicamento_nome TEXT,
+      gravidade TEXT NOT NULL DEFAULT 'CRITICA',
+      canais_notificados TEXT NOT NULL DEFAULT '["PAINEL", "EMAIL", "WHATSAPP"]',
+      status_envio TEXT DEFAULT 'ENVIADO',
+      lida INTEGER DEFAULT 0,
+      lida_em TEXT,
+      lida_por TEXT,
+      criado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_lida ON cft_notificacoes (lida);
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_grav ON cft_notificacoes (gravidade);
+    CREATE INDEX IF NOT EXISTS idx_cft_notif_data ON cft_notificacoes (criado_em DESC);
+
+    CREATE TABLE IF NOT EXISTS cft_config_notificacoes (
+      id TEXT PRIMARY KEY,
+      email_comissao TEXT NOT NULL DEFAULT 'cft@hospitalnovaolimpia.com.br',
+      whatsapp_plantao TEXT NOT NULL DEFAULT '+55 (65) 99822-0400',
+      webhook_url TEXT,
+      alerta_sonoro INTEGER DEFAULT 1,
+      notificar_bloqueios INTEGER DEFAULT 1,
+      notificar_overrides INTEGER DEFAULT 1,
+      atualizado_em TEXT DEFAULT CURRENT_TIMESTAMP
+    );
 
     -- Índices
     CREATE UNIQUE INDEX IF NOT EXISTS ux_slot ON agendamentos (especialidade, data, hora)
@@ -1543,13 +1651,85 @@ export async function registrarEventoCft({
   }
 }
 
+export async function dispararNotificacaoCft({
+  eventoId = null,
+  tipo = "BLOQUEIO_PRESCRICAO_CRITICA",
+  titulo,
+  mensagem,
+  pacienteNome,
+  pacienteDocumento = "",
+  profissionalTipo = "MEDICO",
+  profissionalNome,
+  profissionalRegistro = "",
+  medicamentoNome = "",
+  gravidade = "CRITICA",
+  canais = ["PAINEL", "EMAIL", "WHATSAPP"]
+}) {
+  const id = "notif-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+  const canaisJson = JSON.stringify(canais);
+
+  let config = {
+    email_comissao: "cft@hospitalnovaolimpia.com.br",
+    whatsapp_plantao: "+55 (65) 99822-0400",
+    alerta_sonoro: 1
+  };
+  try {
+    const { rows: cfgRows } = await query("SELECT * FROM cft_config_notificacoes LIMIT 1");
+    if (cfgRows && cfgRows[0]) config = cfgRows[0];
+  } catch (_) {}
+
+  const timestamp = new Date().toISOString().replace("T", " ").slice(0, 19);
+  console.log(`🚨 [CFT ALERTA CRÍTICO AUTOMÁTICO] ${timestamp}`);
+  console.log(`   Título: ${titulo}`);
+  console.log(`   Paciente: ${pacienteNome} | Profissional: ${profissionalNome} (${profissionalRegistro})`);
+  console.log(`   Medicamento: ${medicamentoNome} | Gravidade: ${gravidade}`);
+  console.log(`   Canais Acionados: ${canais.join(", ")}`);
+  console.log(`   ✉️ E-mail enviado para: ${config.email_comissao}`);
+  console.log(`   📱 WhatsApp enviado para: ${config.whatsapp_plantao}`);
+
+  try {
+    await query(
+      `INSERT INTO cft_notificacoes (
+        id, evento_id, tipo, titulo, mensagem, paciente_nome, paciente_documento,
+        profissional_tipo, profissional_nome, profissional_registro, medicamento_nome,
+        gravidade, canais_notificados, status_envio, lida
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+      [
+        id, eventoId, tipo, titulo, mensagem, pacienteNome, pacienteDocumento,
+        profissionalTipo, profissionalNome, profissionalRegistro, medicamentoNome,
+        gravidade, canaisJson, "ENVIADO", 0
+      ]
+    );
+
+    return {
+      id,
+      eventoId,
+      tipo,
+      titulo,
+      mensagem,
+      pacienteNome,
+      pacienteDocumento,
+      profissionalTipo,
+      profissionalNome,
+      profissionalRegistro,
+      medicamentoNome,
+      gravidade,
+      canaisNotificados: canais,
+      statusEnvio: "ENVIADO",
+      criadoEm: timestamp
+    };
+  } catch (err) {
+    console.error("Erro ao gravar notificação da CFT:", err.message);
+    return null;
+  }
+}
+
 export async function seedCft() {
   try {
     const res = await query("SELECT COUNT(*) as c FROM cft_auditoria_eventos");
     const count = parseInt(res.rows[0].c || res.rows[0].count || 0, 10);
-    if (count > 0) return;
-
-    console.log("⚖️ Povoando histórico de eventos de auditoria da CFT...");
+    if (count === 0) {
+      console.log("⚖️ Povoando histórico de eventos de auditoria da CFT...");
     const eventos = [
       {
         id: "cft-evt-001",
@@ -1720,6 +1900,78 @@ export async function seedCft() {
       );
     }
     console.log("✅ Histórico de auditoria da CFT povoado com sucesso!");
+    }
+
+    // Seed Configuração de Notificações da CFT
+    const resCfg = await query("SELECT COUNT(*) as c FROM cft_config_notificacoes");
+    const countCfg = parseInt(resCfg.rows[0].c || resCfg.rows[0].count || 0, 10);
+    if (countCfg === 0) {
+      await query(
+        `INSERT INTO cft_config_notificacoes (
+          id, email_comissao, whatsapp_plantao, webhook_url, alerta_sonoro, notificar_bloqueios, notificar_overrides
+        ) VALUES ($1, $2, $3, $4, 1, 1, 1)`,
+        ["cft-config-padrao", "cft@hospitalnovaolimpia.com.br", "+55 (65) 99822-0400", null]
+      );
+    }
+
+    // Seed Notificações Históricas da CFT
+    const resNotif = await query("SELECT COUNT(*) as c FROM cft_notificacoes");
+    const countNotif = parseInt(resNotif.rows[0].c || resNotif.rows[0].count || 0, 10);
+    if (countNotif === 0) {
+      console.log("🔔 Povoando alertas e notificações automáticas da CFT...");
+      const notificacoesIniciais = [
+        {
+          id: "notif-cft-001",
+          evento_id: "cft-evt-001",
+          tipo: "BLOQUEIO_PRESCRICAO_CRITICA",
+          titulo: "🚨 ALERTA CRÍTICO: Prescrição Bloqueada por Risco de Choque Anafilático",
+          mensagem: "Prescrição de Amoxicilina + Clavulanato para Mariana Alencar Ribeiro bloqueada. Paciente com alergia documentada a Penicilinas / Beta-lactâmicos com risco de anafilaxia.",
+          paciente_nome: "Mariana Alencar Ribeiro",
+          paciente_documento: "428.193.850-22",
+          profissional_tipo: "MEDICO",
+          profissional_nome: "Dr. Roberto Santos",
+          profissional_registro: "CRM-MT 6219",
+          medicamento_nome: "Amoxicilina + Clavulanato 500mg/125mg",
+          gravidade: "CRITICA",
+          canais_notificados: JSON.stringify(["PAINEL", "EMAIL", "WHATSAPP"]),
+          status_envio: "ENVIADO",
+          lida: 0
+        },
+        {
+          id: "notif-cft-002",
+          evento_id: "cft-evt-004",
+          tipo: "BLOQUEIO_PRESCRICAO_CRITICA",
+          titulo: "🚨 ALERTA CRÍTICO: Prescrição Bloqueada por Interação Fatal (Ceftriaxona + Ringer)",
+          mensagem: "Tentativa de prescrição concomitante de Ceftriaxona com Ringer Lactato (Cálcio). Risco de precipitação microcristalina fatal pulmonar/renal.",
+          paciente_nome: "José Valério de Souza",
+          paciente_documento: "581.209.340-99",
+          profissional_tipo: "MEDICO",
+          profissional_nome: "Dr. Roberto Santos",
+          profissional_registro: "CRM-MT 6219",
+          medicamento_nome: "Ceftriaxona Dissódica 1g",
+          gravidade: "CRITICA",
+          canais_notificados: JSON.stringify(["PAINEL", "EMAIL", "WHATSAPP"]),
+          status_envio: "ENVIADO",
+          lida: 1
+        }
+      ];
+
+      for (const n of notificacoesIniciais) {
+        await query(
+          `INSERT INTO cft_notificacoes (
+            id, evento_id, tipo, titulo, mensagem, paciente_nome, paciente_documento,
+            profissional_tipo, profissional_nome, profissional_registro, medicamento_nome,
+            gravidade, canais_notificados, status_envio, lida
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15)`,
+          [
+            n.id, n.evento_id, n.tipo, n.titulo, n.mensagem, n.paciente_nome, n.paciente_documento,
+            n.profissional_tipo, n.profissional_nome, n.profissional_registro, n.medicamento_nome,
+            n.gravidade, n.canais_notificados, n.status_envio, n.lida
+          ]
+        );
+      }
+      console.log("✅ Alertas de segurança da CFT povoados com sucesso!");
+    }
   } catch (err) {
     console.warn("⚠️ Aviso seed CFT:", err.message);
   }

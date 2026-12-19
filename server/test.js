@@ -829,6 +829,111 @@ async function runTests() {
   assert.ok(csvCftTexto.includes("Parecer CFT"), "CSV deve conter coluna de parecer CFT");
   console.log("   ✓ Exportação CSV oficial da CFT para ata de comitê homologada!");
 
+  // =============================================================
+  // SISTEMA DE NOTIFICAÇÕES AUTOMÁTICAS DA CFT (TESTES 46 A 50)
+  // =============================================================
+
+  // 46. Disparo Automático de Notificação da CFT no Bloqueio de Prescrição com Risco Crítico
+  console.log("46. Testando disparo automático de notificação da CFT ao bloquear prescrição médica com risco crítico...");
+  const rNotifPrescBloq = await fetch(`${BASE_URL}/api/medico/documentos`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      agendamentoId: dCriar.id,
+      pacienteNome: "Mariana Alencar Ribeiro",
+      crm: "CRM-MT 4812",
+      tipo: "receita",
+      conteudo: "1. Amoxicilina + Clavulanato 500mg 1 comp VO de 8/8h (Sem Justificativa)"
+    })
+  });
+  assert.strictEqual(rNotifPrescBloq.status, 400, "Deve retornar 400 com bloqueio e disparo de notificação");
+  const dNotifPrescBloq = await rNotifPrescBloq.json();
+  assert.strictEqual(dNotifPrescBloq.bloqueioSeguranca, true);
+  assert.ok(dNotifPrescBloq.notificacaoCft, "Deve conter payload de notificação automática da CFT");
+  assert.strictEqual(dNotifPrescBloq.notificacaoCft.disparada, true);
+  assert.ok(Array.isArray(dNotifPrescBloq.notificacaoCft.canais));
+  assert.ok(dNotifPrescBloq.notificacaoCft.canais.includes("PAINEL"));
+  assert.ok(dNotifPrescBloq.notificacaoCft.canais.includes("EMAIL"));
+  assert.ok(dNotifPrescBloq.notificacaoCft.canais.includes("WHATSAPP"));
+  console.log("   ✓ Disparo automático multicanal da CFT no bloqueio de prescrição validado com sucesso!");
+
+  // 47. Consulta de Notificações da CFT com Contadores de Não Lidas e Filtros
+  console.log("47. Testando GET /api/cft/notificacoes (Listagem e Contador de Alertas Não Lidos)...");
+  const rNotifs = await fetch(`${BASE_URL}/api/cft/notificacoes`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rNotifs.status, 200);
+  const dNotifs = await rNotifs.json();
+  assert.ok(typeof dNotifs.total === "number" && dNotifs.total >= 2, "Deve retornar total de notificações");
+  assert.ok(typeof dNotifs.totalNaoLidas === "number" && dNotifs.totalNaoLidas >= 1, "Deve contabilizar alertas não lidos");
+  assert.ok(Array.isArray(dNotifs.notificacoes));
+  const notifCritica = dNotifs.notificacoes.find(n => n.gravidade === "CRITICA");
+  assert.ok(notifCritica, "Deve conter notificação com gravidade CRITICA");
+  assert.ok(notifCritica.paciente_nome, "Notificação deve conter nome do paciente");
+  assert.ok(notifCritica.profissional_nome, "Notificação deve conter nome do prescritor");
+  console.log("   ✓ Consulta de notificações da CFT e contadores executivos validados!");
+
+  // 48. Marcação de Notificação como Lida e Marcação em Lote
+  console.log("48. Testando PATCH /api/cft/notificacoes/:id/lida e POST marcar-todas-lidas...");
+  const notifParaLer = dNotifs.notificacoes.find(n => n.lida === 0) || dNotifs.notificacoes[0];
+  const rMarcarLida = await fetch(`${BASE_URL}/api/cft/notificacoes/${notifParaLer.id}/lida`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rMarcarLida.status, 200);
+  const dMarcarLida = await rMarcarLida.json();
+  assert.strictEqual(dMarcarLida.lida, 1);
+  assert.ok(dMarcarLida.lida_em, "Deve registrar carimbo de data/hora de leitura");
+
+  const rMarcarTodas = await fetch(`${BASE_URL}/api/cft/notificacoes/marcar-todas-lidas`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rMarcarTodas.status, 200);
+  const dMarcarTodas = await rMarcarTodas.json();
+  assert.strictEqual(dMarcarTodas.sucesso, true);
+  console.log("   ✓ Leitura individual e confirmação em lote de notificações homologadas!");
+
+  // 49. Consulta e Atualização de Canais de Notificação da CFT
+  console.log("49. Testando GET e PUT /api/cft/notificacoes/config (Gestão de Canais e Plantão)...");
+  const rCfgGet = await fetch(`${BASE_URL}/api/cft/notificacoes/config`, {
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rCfgGet.status, 200);
+  const dCfgGet = await rCfgGet.json();
+  assert.ok(dCfgGet.email_comissao, "Deve conter email institucional da comissão");
+  assert.ok(dCfgGet.whatsapp_plantao, "Deve conter número de plantão da CFT");
+
+  const rCfgPut = await fetch(`${BASE_URL}/api/cft/notificacoes/config`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN_RECEPCAO}` },
+    body: JSON.stringify({
+      email_comissao: "cft.plantao@hospitalnovaolimpia.com.br",
+      whatsapp_plantao: "+55 (65) 99999-2026",
+      alerta_sonoro: 1,
+      notificar_bloqueios: 1,
+      notificar_overrides: 1
+    })
+  });
+  assert.strictEqual(rCfgPut.status, 200);
+  const dCfgPut = await rCfgPut.json();
+  assert.strictEqual(dCfgPut.email_comissao, "cft.plantao@hospitalnovaolimpia.com.br");
+  assert.strictEqual(dCfgPut.whatsapp_plantao, "+55 (65) 99999-2026");
+  console.log("   ✓ Parametrização dinâmica de canais da comissão validada com sucesso!");
+
+  // 50. Disparo de Teste de Notificação Multicanal da CFT
+  console.log("50. Testando POST /api/cft/notificacoes/teste (Simulação de Alerta de Emergência)...");
+  const rTesteNotif = await fetch(`${BASE_URL}/api/cft/notificacoes/teste`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN_RECEPCAO}` }
+  });
+  assert.strictEqual(rTesteNotif.status, 201);
+  const dTesteNotif = await rTesteNotif.json();
+  assert.strictEqual(dTesteNotif.sucesso, true);
+  assert.strictEqual(dTesteNotif.notificacao.tipo, "TESTE_COMUNICACAO_CFT");
+  assert.strictEqual(dTesteNotif.notificacao.statusEnvio, "ENVIADO");
+  console.log("   ✓ Teste de disparo multicanal da CFT concluído com sucesso!");
+
   // Limpeza final dos dados de teste da Farmácia
   await query("DELETE FROM farmacia_movimentacoes WHERE responsavel LIKE '%Teste%'");
   await query("DELETE FROM farmacia_inventario_itens WHERE inventario_id = $1", [dInv.inventarioId]);
@@ -844,7 +949,7 @@ async function runTests() {
   console.log("   ✓ Limpeza pós-teste concluída.");
 
   console.log("\n=======================================================");
-  console.log("🎉 TODOS OS 45 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
+  console.log("🎉 TODOS OS 50 TESTES DE PRODUÇÃO PASSARAM COM SUCESSO!");
   console.log("   ZERO ERROS · SISTEMA 100% HOMOLOGADO PARA O PRD");
   console.log("=======================================================");
 }

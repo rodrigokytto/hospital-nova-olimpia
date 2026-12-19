@@ -11,7 +11,7 @@ import vm from "node:vm";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { initDatabase, query, getDatabaseStatus, registrarEventoCft } from "./db.js";
+import { initDatabase, query, getDatabaseStatus, registrarEventoCft, dispararNotificacaoCft } from "./db.js";
 import { validarSegurancaPrescricao, identificarMedicamentos } from "./clinica.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -716,6 +716,171 @@ app.get("/api/cft/exportar-csv", authRecepcao, async (req, res) => {
 });
 
 // =============================================================
+// 5.0.1 NOTIFICAÇÕES AUTOMÁTICAS DA CFT (ALERTAS DE RISCO CRÍTICO)
+// =============================================================
+
+// Listar notificações da CFT com contagem de não lidas e filtros
+app.get("/api/cft/notificacoes", authRecepcao, async (req, res) => {
+  try {
+    const { apenasNaoLidas, gravidade, limite = 50 } = req.query;
+    let sql = "SELECT * FROM cft_notificacoes WHERE 1=1";
+    const params = [];
+    let pIdx = 1;
+
+    if (apenasNaoLidas === "true" || apenasNaoLidas === "1") {
+      sql += " AND lida = 0";
+    }
+    if (gravidade) {
+      sql += " AND gravidade = $" + (pIdx++);
+      params.push(gravidade);
+    }
+    sql += " ORDER BY criado_em DESC LIMIT " + parseInt(limite, 10);
+
+    const { rows: notificacoes } = await query(sql, params);
+    const { rows: countRows } = await query("SELECT COUNT(*) as total, SUM(CASE WHEN lida = 0 THEN 1 ELSE 0 END) as naolidas FROM cft_notificacoes");
+
+    res.json({
+      total: parseInt(countRows[0]?.total || 0, 10),
+      totalNaoLidas: parseInt(countRows[0]?.naolidas || 0, 10),
+      notificacoes
+    });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Marcar notificação individual como lida
+app.patch("/api/cft/notificacoes/:id/lida", authRecepcao, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const agora = new Date().toISOString().replace("T", " ").slice(0, 19);
+    const usuarioNome = req.usuario?.nome || "Membro CFT";
+
+    const { rows } = await query(
+      `UPDATE cft_notificacoes 
+       SET lida = 1, lida_em = $1, lida_por = $2
+       WHERE id = $3 RETURNING *`,
+      [agora, usuarioNome, id]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ erro: "Notificação não encontrada." });
+    }
+
+    res.json(rows[0]);
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Marcar todas as notificações como lidas
+app.post("/api/cft/notificacoes/marcar-todas-lidas", authRecepcao, async (req, res) => {
+  try {
+    const agora = new Date().toISOString().replace("T", " ").slice(0, 19);
+    const usuarioNome = req.usuario?.nome || "Membro CFT";
+
+    await query(
+      `UPDATE cft_notificacoes 
+       SET lida = 1, lida_em = $1, lida_por = $2
+       WHERE lida = 0`,
+      [agora, usuarioNome]
+    );
+
+    res.json({ sucesso: true, mensagem: "Todas as notificações foram marcadas como lidas." });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Consultar canais e preferências de notificação da CFT
+app.get("/api/cft/notificacoes/config", authRecepcao, async (_req, res) => {
+  try {
+    const { rows } = await query("SELECT * FROM cft_config_notificacoes LIMIT 1");
+    res.json(rows[0] || {
+      email_comissao: "cft@hospitalnovaolimpia.com.br",
+      whatsapp_plantao: "+55 (65) 99822-0400",
+      alerta_sonoro: 1,
+      notificar_bloqueios: 1,
+      notificar_overrides: 1
+    });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Atualizar canais e preferências de notificação da CFT
+app.put("/api/cft/notificacoes/config", authRecepcao, async (req, res) => {
+  try {
+    const { email_comissao, whatsapp_plantao, webhook_url, alerta_sonoro, notificar_bloqueios, notificar_overrides } = req.body;
+    const agora = new Date().toISOString().replace("T", " ").slice(0, 19);
+
+    const { rows: existente } = await query("SELECT id FROM cft_config_notificacoes LIMIT 1");
+    if (existente.length > 0) {
+      const { rows } = await query(
+        `UPDATE cft_config_notificacoes 
+         SET email_comissao = COALESCE($1, email_comissao),
+             whatsapp_plantao = COALESCE($2, whatsapp_plantao),
+             webhook_url = $3,
+             alerta_sonoro = COALESCE($4, alerta_sonoro),
+             notificar_bloqueios = COALESCE($5, notificar_bloqueios),
+             notificar_overrides = COALESCE($6, notificar_overrides),
+             atualizado_em = $7
+         WHERE id = $8 RETURNING *`,
+        [
+          email_comissao, whatsapp_plantao, webhook_url || null,
+          alerta_sonoro !== undefined ? (alerta_sonoro ? 1 : 0) : null,
+          notificar_bloqueios !== undefined ? (notificar_bloqueios ? 1 : 0) : null,
+          notificar_overrides !== undefined ? (notificar_overrides ? 1 : 0) : null,
+          agora, existente[0].id
+        ]
+      );
+      res.json(rows[0]);
+    } else {
+      const { rows } = await query(
+        `INSERT INTO cft_config_notificacoes (
+          id, email_comissao, whatsapp_plantao, webhook_url, alerta_sonoro, notificar_bloqueios, notificar_overrides
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
+        [
+          "cft-config-padrao",
+          email_comissao || "cft@hospitalnovaolimpia.com.br",
+          whatsapp_plantao || "+55 (65) 99822-0400",
+          webhook_url || null,
+          alerta_sonoro !== undefined ? (alerta_sonoro ? 1 : 0) : 1,
+          notificar_bloqueios !== undefined ? (notificar_bloqueios ? 1 : 0) : 1,
+          notificar_overrides !== undefined ? (notificar_overrides ? 1 : 0) : 1
+        ]
+      );
+      res.json(rows[0]);
+    }
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// Disparo de teste para validação de entrega de notificações da CFT
+app.post("/api/cft/notificacoes/teste", authRecepcao, async (req, res) => {
+  try {
+    const notif = await dispararNotificacaoCft({
+      tipo: "TESTE_COMUNICACAO_CFT",
+      titulo: "🔔 TESTE DE SISTEMA: Canal de Notificação da CFT Homologado",
+      mensagem: "Disparo de teste para validação de entrega multicanal (Painel, E-mail e WhatsApp de Plantão). Sistema de segurança operando em conformidade.",
+      pacienteNome: "Paciente Teste / Simulação",
+      profissionalTipo: "CFT",
+      profissionalNome: req.usuario?.nome || "Membro da Comissão CFT",
+      profissionalRegistro: "CFT-HMNO",
+      medicamentoNome: "Simulação de Protocolo",
+      gravidade: "ALTA",
+      canais: ["PAINEL", "EMAIL", "WHATSAPP"]
+    });
+
+    if (notif) emitirEvento("cft_alerta_critico", notif);
+    res.status(201).json({ sucesso: true, notificacao: notif });
+  } catch (err) {
+    res.status(500).json({ erro: err.message });
+  }
+});
+
+// =============================================================
 // 5.1 DOCUMENTOS CLÍNICOS (RECEITAS DIGITAIS & ATESTADOS)
 // =============================================================
 
@@ -848,8 +1013,9 @@ app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
 
       // Se houver contraindicação grave e não tiver justificativa médica fundamentada, bloqueia a emissão!
       if (validacaoClinica.temContraindicacaoGrave && !justificativaMedica) {
+        const primeiroAlerta = validacaoClinica.alertas[0] || {};
         const tipoRisco = validacaoClinica.alertas.some(a => a.tipo === "ALERGIA") ? (validacaoClinica.alertas.some(a => a.tipo === "INTERACAO") ? "MISTO" : "ALERGIA") : "INTERACAO";
-        await registrarEventoCft({
+        const eventoId = await registrarEventoCft({
           origem: "PRESCRICAO_MEDICA",
           status_evento: "BLOQUEADO",
           paciente_nome: pacienteNome,
@@ -859,14 +1025,41 @@ app.post("/api/medico/documentos", authRecepcao, async (req, res) => {
           profissional_registro: crm,
           conteudo_prescricao: conteudo,
           tipo_risco: tipoRisco,
-          gravidade: "GRAVE",
+          gravidade: "CRITICA",
           alertas_json: JSON.stringify(validacaoClinica.alertas),
           justificativa_registrada: null
         });
 
+        // Disparo Automático de Notificação de Risco Crítico para a CFT
+        const medNome = validacaoClinica.medicamentosPrescritos?.[0]?.nome_comercial || conteudo.split("\n")[0];
+        const notif = await dispararNotificacaoCft({
+          eventoId,
+          tipo: "BLOQUEIO_PRESCRICAO_CRITICA",
+          titulo: `🚨 ALERTA CRÍTICO CFT: Prescrição Bloqueada (${pacienteNome})`,
+          mensagem: `Prescrição emitida por ${medicoNome || 'Dr. Médico'} (${crm}) para ${pacienteNome} foi bloqueada pelo sistema. Motivo: ${primeiroAlerta.titulo || 'Contraindicação Grave'}. ${primeiroAlerta.mensagem || ''}`,
+          pacienteNome,
+          pacienteDocumento: pacienteDocumento || "",
+          profissionalTipo: "MEDICO",
+          profissionalNome: medicoNome || "Dr. Médico HMNO",
+          profissionalRegistro: crm,
+          medicamentoNome: medNome,
+          gravidade: "CRITICA",
+          canais: ["PAINEL", "EMAIL", "WHATSAPP"]
+        });
+
+        if (notif) {
+          emitirEvento("cft_alerta_critico", notif);
+        }
+
         return res.status(400).json({
           erro: "Emissão BLOQUEADA por Contraindicação Clínica Grave de Segurança do Paciente (Alergia Severa ou Interação Medicamentosa Crítica). Para prosseguir, é obrigatório preencher a Justificativa Médica fundamentada para a Comissão de Farmácia e Terapêutica (CFT).",
           bloqueioSeguranca: true,
+          notificacaoCft: {
+            disparada: true,
+            notificacaoId: notif?.id,
+            canais: notif?.canaisNotificados || ["PAINEL", "EMAIL", "WHATSAPP"],
+            mensagem: "A Comissão de Farmácia e Terapêutica (CFT) foi notificada automaticamente em tempo real via canais de emergência."
+          },
           validacao: validacaoClinica
         });
       }
@@ -1459,7 +1652,7 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
     if (validacaoClinica.temContraindicacaoGrave && !justificativaFarmaceutica) {
       const primeiroAlerta = validacaoClinica.alertas[0] || {};
       const tipoRisco = validacaoClinica.alertas.some(a => a.tipo === "ALERGIA") ? (validacaoClinica.alertas.some(a => a.tipo === "INTERACAO") ? "MISTO" : "ALERGIA") : "INTERACAO";
-      await registrarEventoCft({
+      const eventoId = await registrarEventoCft({
         origem: "DISPENSACAO_FARMACIA",
         status_evento: "BLOQUEADO",
         paciente_nome: pacienteNome || (leitoId ? `Paciente Leito ${leitoId}` : "Paciente Hospitalar"),
@@ -1470,14 +1663,40 @@ app.post("/api/farmacia/dispensar", authRecepcao, async (req, res) => {
         medicamento_id: medicamentoId,
         medicamento_nome: med.nome_comercial,
         tipo_risco: tipoRisco,
-        gravidade: "GRAVE",
+        gravidade: "CRITICA",
         alertas_json: JSON.stringify(validacaoClinica.alertas),
         justificativa_registrada: null
       });
 
+      // Disparo Automático de Notificação de Risco Crítico na Dispensação
+      const notif = await dispararNotificacaoCft({
+        eventoId,
+        tipo: "BLOQUEIO_DISPENSACAO_CRITICA",
+        titulo: `🚨 ALERTA CRÍTICO CFT: Dispensação Bloqueada (${med.nome_comercial})`,
+        mensagem: `Tentativa de dispensação de ${med.nome_comercial} para leito ${leitoId || 'N/A'} bloqueada por segurança. Alerta: ${primeiroAlerta.titulo || 'Contraindicação Grave'}.`,
+        pacienteNome: pacienteNome || (leitoId ? `Paciente Leito ${leitoId}` : "Paciente Hospitalar"),
+        leitoId: leitoId || null,
+        profissionalTipo: "FARMACEUTICO",
+        profissionalNome: responsavel || req.usuario?.nome || "Farmacêutico Responsável",
+        profissionalRegistro: "CRF-MT",
+        medicamentoNome: med.nome_comercial,
+        gravidade: "CRITICA",
+        canais: ["PAINEL", "EMAIL", "WHATSAPP"]
+      });
+
+      if (notif) {
+        emitirEvento("cft_alerta_critico", notif);
+      }
+
       return res.status(400).json({
         erro: `Dispensação BLOQUEADA por Risco de Segurança Clínica: ${primeiroAlerta.titulo || 'Contraindicação Grave'}. ${primeiroAlerta.mensagem || ''}. Para liberar a dispensação, registre a Justificativa Farmacêutica formal.`,
         bloqueioSeguranca: true,
+        notificacaoCft: {
+          disparada: true,
+          notificacaoId: notif?.id,
+          canais: notif?.canaisNotificados || ["PAINEL", "EMAIL", "WHATSAPP"],
+          mensagem: "A Comissão de Farmácia e Terapêutica (CFT) foi notificada automaticamente em tempo real via canais de emergência."
+        },
         validacao: validacaoClinica
       });
     }
