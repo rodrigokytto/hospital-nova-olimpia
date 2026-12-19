@@ -19,6 +19,16 @@ if ! command -v gcloud &> /dev/null; then
   exit 1
 fi
 
+# 1.1 Verifica se há conta autenticada
+ACTIVE_ACCOUNT=$(gcloud auth list --filter=status:ACTIVE --format="value(account)" 2>/dev/null || true)
+if [ -z "$ACTIVE_ACCOUNT" ]; then
+  echo "⚠️ Nenhuma conta ativa encontrada no Google Cloud SDK."
+  echo "👉 Execute o comando de login abaixo antes de prosseguir:"
+  echo "   gcloud auth login"
+  echo ""
+  read -rp "Pressione ENTER após autenticar sua conta Google ou Ctrl+C para sair..."
+fi
+
 # 2. Verifica projeto GCP ativo
 PROJECT_ID=$(gcloud config get-value project 2>/dev/null || true)
 if [ -z "$PROJECT_ID" ] || [ "$PROJECT_ID" = "(unset)" ]; then
@@ -35,14 +45,20 @@ REGION=${REGION:-"southamerica-east1"}
 echo "📍 Região de publicação: $REGION (São Paulo)"
 
 # 4. Habilita APIs necessárias no Google Cloud
-echo "⚙️ Habilitando APIs do Cloud Run e Cloud Build..."
+echo "⚙️ Habilitando APIs do Cloud Run, Cloud Build e Artifact Registry..."
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com --project="$PROJECT_ID"
 
 # 5. Variáveis de ambiente de produção
 PAINEL_TOKEN=${PAINEL_TOKEN:-"hmno-segredo-recepcao-2026"}
 PAINEL_SENHA=${PAINEL_SENHA:-"recepcao@hmno"}
+ADMIN_SENHA=${ADMIN_SENHA:-"admin@hmno2026"}
 
-echo "🚀 Iniciando build e deploy no Google Cloud Run..."
+ENV_VARS="NODE_ENV=production,SERVIR_SITE=1,PAINEL_TOKEN=$PAINEL_TOKEN,PAINEL_SENHA=$PAINEL_SENHA,ADMIN_SENHA=$ADMIN_SENHA"
+if [ -n "$DATABASE_URL" ]; then
+  ENV_VARS="$ENV_VARS,DATABASE_URL=$DATABASE_URL"
+fi
+
+echo "🚀 Iniciando build e deploy no Google Cloud Run (Node 22 LTS)..."
 gcloud run deploy hmno \
   --source . \
   --region "$REGION" \
@@ -53,7 +69,7 @@ gcloud run deploy hmno \
   --min-instances 0 \
   --max-instances 10 \
   --port 8080 \
-  --set-env-vars "NODE_ENV=production,SERVIR_SITE=1,PAINEL_TOKEN=$PAINEL_TOKEN,PAINEL_SENHA=$PAINEL_SENHA" \
+  --set-env-vars "$ENV_VARS" \
   --project "$PROJECT_ID"
 
 # 6. Obtém a URL do serviço no Cloud Run

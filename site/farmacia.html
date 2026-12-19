@@ -1063,7 +1063,12 @@
   let dispensacaoValidacaoAtual = null;
   let timerVerificacaoDispensacao = null;
   let rapidoValidacaoAtual = null;
+  let rapidoValidacaoAtual = null;
   let timerVerificacaoRapida = null;
+
+  function obterTokenAuth() {
+    return localStorage.getItem("token") || localStorage.getItem("painel_token") || "hmno-segredo-recepcao-2026";
+  }
 
   // Inicialização
   document.addEventListener("DOMContentLoaded", () => {
@@ -1245,6 +1250,9 @@
       renderizarTabelaAnvisa(listaMedicamentos);
       popularSelectMedicamentosDispensacao();
       popularSimuladorDdi();
+      if (document.querySelectorAll("#container-itens-nfe > div").length === 0) {
+        adicionarLinhaItemNfe();
+      }
     } catch (e) {
       console.warn("Erro ao carregar medicamentos:", e);
     }
@@ -1374,7 +1382,7 @@
     try {
       const res = await fetch("/api/farmacia/dispensar", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({
           medicamentoId, quantidade, loteId, setorDestino, leitoId,
           pacienteNome, prescricaoCodigo, motivo, responsavel,
@@ -1440,7 +1448,7 @@
     try {
       const res = await fetch("/api/farmacia/dispensar", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({
           medicamentoId, loteId, quantidade,
           setorDestino: destino,
@@ -1600,7 +1608,7 @@
     try {
       const res = await fetch("/api/farmacia/nfe/entrada", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({
           chaveAcessoNfe, numeroNota, serie, dataEmissao, cfop,
           fornecedorNome, fornecedorCnpj, valorTotalProdutos: valorTotalNota, valorTotalNota,
@@ -1719,7 +1727,7 @@
     try {
       const res = await fetch("/api/farmacia/inventario", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({ responsavel, tipo, observacoes, itens })
       });
       const data = await res.json();
@@ -1867,7 +1875,7 @@
     try {
       const res = await fetch("/api/farmacia/medicamentos", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify(dados)
       });
       const ret = await res.json();
@@ -1948,7 +1956,7 @@
     try {
       const res = await fetch("/api/clinica/validar-prescricao", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({
           medicamentosIds: [medId],
           pacienteNome,
@@ -2017,7 +2025,7 @@
     try {
       const res = await fetch("/api/clinica/validar-prescricao", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({
           medicamentosIds: [medId],
           pacienteNome,
@@ -2064,7 +2072,7 @@
   async function carregarBaseInteracoes() {
     try {
       const res = await fetch("/api/farmacia/interacoes", {
-        headers: { Authorization: "Bearer hmno-segredo-recepcao-2026" }
+        headers: { Authorization: "Bearer " + obterTokenAuth() }
       });
       listaDdi = await res.json();
       const tbody = document.getElementById("corpo-tabela-ddi");
@@ -2093,7 +2101,7 @@
   async function carregarAlergiasFarmacia() {
     try {
       const res = await fetch("/api/pacientes/alergias", {
-        headers: { Authorization: "Bearer hmno-segredo-recepcao-2026" }
+        headers: { Authorization: "Bearer " + obterTokenAuth() }
       });
       listaAlergias = await res.json();
       renderizarTabelaAlergiasFarmacia(listaAlergias);
@@ -2158,7 +2166,7 @@
     try {
       const res = await fetch("/api/pacientes/alergias", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({
           pacienteNome, substancia, gravidade, categoria, reacao,
           registradoPor: "Dra. Camila Valente - Farmacêutica Clínica CRF/SP 48.912"
@@ -2182,7 +2190,7 @@
     try {
       const res = await fetch(`/api/pacientes/alergias/${id}`, {
         method: "DELETE",
-        headers: { Authorization: "Bearer hmno-segredo-recepcao-2026" }
+        headers: { Authorization: "Bearer " + obterTokenAuth() }
       });
       if (res.ok) {
         mostrarToast("Alergia removida do prontuário.");
@@ -2223,7 +2231,7 @@
 
       const res = await fetch("/api/clinica/validar-prescricao", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer hmno-segredo-recepcao-2026" },
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + obterTokenAuth() },
         body: JSON.stringify({
           medicamentosIds: [m1, m2]
         })

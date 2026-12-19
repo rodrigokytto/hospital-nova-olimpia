@@ -9,7 +9,7 @@ Este guia detalha o procedimento completo para colocar o sistema do **Hospital e
 A arquitetura escolhida utiliza serviços modernos e gerenciados para garantir alta disponibilidade, segurança e baixo custo operacional:
 
 * **Computação Serverless:** Google Cloud Run (executa o container Docker em ambiente gerenciado, escalando automaticamente de zero a dezenas de instâncias conforme a demanda).
-* **Camada de Aplicação:** Node.js 20+ Express servindo a API REST, o robô de WhatsApp e as páginas estáticas/PWA.
+* **Camada de Aplicação:** Node.js 22 LTS Express (com suporte nativo ao driver node:sqlite) servindo a API REST, o robô de WhatsApp e as páginas estáticas/PWA.
 * **Persistência de Dados:**
   * Modo Padrão / Cloud: Banco de dados relacional PostgreSQL gerenciado (Google Cloud SQL ou provedores compatíveis como Neon, Supabase ou Render).
   * Modo Standalone / Fallback: Banco SQLite persistente com driver nativo do Node.js 22.
@@ -175,5 +175,36 @@ Após a propagação, todos os canais estarão operacionais no domínio:
 | **Site Institucional** | `https://hospitalnovaolimpia.kytto.com.br` | Portal para pacientes, história, especialidades e exames |
 | **App do Paciente (PWA)** | `https://hospitalnovaolimpia.kytto.com.br/app` | Aplicativo instalável no celular para agendamento |
 | **Painel da Recepção** | `https://hospitalnovaolimpia.kytto.com.br/painel` | Painel de controle da equipe com atualização em tempo real |
+| **Consultório Médico Digital** | `https://hospitalnovaolimpia.kytto.com.br/medico` | Prontuário, prescrição digital e validação clínica de alergias/DDI |
+| **Farmácia Hospitalar & ERP** | `https://hospitalnovaolimpia.kytto.com.br/farmacia` | Entrada de NF-e 44 dígitos, dispensação FEFO, inventário e ANVISA |
+| **Auditoria e Notificações CFT**| `https://hospitalnovaolimpia.kytto.com.br/cft` | Comitê de Farmácia e Terapêutica com alertas críticos e pareceres |
+| **Chamada na TV (Sala de Espera)**| `https://hospitalnovaolimpia.kytto.com.br/tv` | Painel visual e sonoro em tela cheia para recepção |
+| **Administração Geral CMS** | `https://hospitalnovaolimpia.kytto.com.br/admin` | Gestão de médicos, convênios, RH, ouvidoria e auditoria |
 | **Verificação de Saúde** | `https://hospitalnovaolimpia.kytto.com.br/healthz` | Endpoint de monitoramento de disponibilidade e banco |
 | **Webhook do WhatsApp** | `https://hospitalnovaolimpia.kytto.com.br/webhook/whatsapp` | Endpoint de integração com o robô de mensagens |
+
+
+---
+
+## 7. Solução de Problemas Comuns no Deploy (Troubleshooting)
+
+### 7.1. Erro de Compilação: Módulo `node:sqlite` Não Encontrado
+* **Causa:** O driver relacional de alto desempenho utiliza a biblioteca interna `node:sqlite` introduzida na versão **Node.js 22.5.0**. Versões anteriores (como Node 18 ou 20) falham na inicialização.
+* **Solução Aplicada:** O `Dockerfile` e o `package.json` raiz foram fixados na versão oficial **Node.js 22 LTS Alpine** (`FROM node:22-alpine`), garantindo compatibilidade imediata no Cloud Run e Docker.
+
+### 7.2. Erro "No buildpack detected" no Google Cloud Run
+* **Causa:** Quando o deploy é realizado via `gcloud run deploy --source .` em ambientes sem imagem pré-construída, o Cloud Build tenta identificar o framework pelo diretório raiz.
+* **Solução Aplicada:** Foi criado o arquivo `package.json` na raiz do projeto com scripts redirecionados (`"start": "node server/server.js"`, `"engines": { "node": ">=22.0.0" }`), permitindo que tanto o Dockerfile quanto os buildpacks do GCP detectem o projeto automaticamente.
+
+### 7.3. Erro "No credentialed accounts" no gcloud CLI
+* **Causa:** O terminal onde o deploy está sendo executado não possui uma sessão ativa do Google Cloud.
+* **Solução:**
+  1. Execute `gcloud auth login` no terminal para autenticar com sua conta Google (`rrodrigoyon@gmail.com`).
+  2. Defina o projeto: `gcloud config set project SEU_PROJECT_ID`.
+  3. Reexecute `./deploy-gcp.sh`.
+
+### 7.4. Garantia Operacional dos Módulos de Farmácia, NF-e e Estoque
+* **Entrada de NF-e:** Validação estrita de 44 dígitos da chave SEFAZ, extração automática via XML colado e geração instantânea de lotes com critério FEFO.
+* **Dispensação Hospitalar:** Baixa de estoque automática por lote mais antigo ou lote selecionado, conferência de hipersensibilidades do paciente e bloqueio de segurança clínica caso não haja justificativa.
+* **Inventário e Balanço:** Conferência física cega ou assistida com apuração de sobras/faltas e gravação de movimentações do tipo `AJUSTE_INVENTARIO`.
+* **Persistência de Dados:** Arquivo de banco de dados SQLite persistente armazenado com segurança em `server/data/hmno.db` ou banco de dados gerenciado PostgreSQL configurado na variável `DATABASE_URL`.

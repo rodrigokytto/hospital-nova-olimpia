@@ -1,16 +1,17 @@
 # =============================================================
 # Dockerfile HMNO — Hospital e Maternidade Nova Olímpia
 # Multi-stage build otimizado para Google Cloud Run e Docker
+# Node.js 22 LTS (necessário para suporte nativo a node:sqlite)
 # =============================================================
 
 # Estágio 1: Dependências
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 WORKDIR /app
-COPY server/package.json server/package-lock.json* ./
-RUN npm ci --omit=dev || npm install --omit=dev
+COPY server/package.json server/package-lock.json* ./server/
+RUN cd server && (npm ci --omit=dev || npm install --omit=dev)
 
 # Estágio 2: Imagem final de Produção
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
 # Variáveis de ambiente padrão
@@ -26,9 +27,11 @@ RUN addgroup --system --gid 1001 nodejs && \
 RUN mkdir -p /app/server/data && chown -R hmno:nodejs /app
 
 # Copia dependências e código-fonte
-COPY --from=deps --chown=hmno:nodejs /app/node_modules ./server/node_modules
+COPY --from=deps --chown=hmno:nodejs /app/server/node_modules ./server/node_modules
+COPY --from=deps --chown=hmno:nodejs /app/server/node_modules ./node_modules
 COPY --chown=hmno:nodejs server ./server
 COPY --chown=hmno:nodejs site ./site
+COPY --chown=hmno:nodejs package.json* ./
 
 USER hmno
 
